@@ -211,6 +211,15 @@ svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-widt
 @media (max-width:980px){.lgx{grid-template-columns:1fr;justify-items:center;background-position:30% center;padding-bottom:60px}.lgx::before{background:rgba(4,10,30,.55)}.lgx-l{display:none}.lgx-c{width:100%;max-width:470px}}
 @media (max-width:420px){.lgx-c{padding:26px 20px}.lgx-c .lgx-mk img{height:38px}.lgx-c .lgx-mk b{font-size:28px}.lgx-c h2{font-size:23px;margin-top:26px}}
 /* responsivo */
+.app.npv{grid-template-columns:248px minmax(0,1fr)}.np{display:grid;grid-template-columns:320px minmax(0,1fr) 290px;height:100vh;min-width:0;background:var(--bg)}
+.np-l{background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}.np-l h2{display:flex;align-items:center;gap:8px;margin:0;padding:16px 16px 10px;font-size:18px}.np-l h2 small{font-size:11px;font-weight:700;color:#fff;background:linear-gradient(135deg,#2E8BFF,#1663F0);border-radius:6px;padding:2px 7px;letter-spacing:.06em}
+.np-b{overflow:auto;flex:1}.np-i{display:block;width:100%;text-align:left;border:0;background:none;padding:12px 16px;border-bottom:1px solid var(--line2);cursor:pointer}.np-i:hover{background:var(--soft)}.np-i.on{background:var(--pri-s)}.np-i b{font-size:14px}.np-i .s{font-size:12px;color:var(--mut)}
+.np-c{display:flex;flex-direction:column;min-height:0;min-width:0}.np-h{background:#fff;border-bottom:1px solid var(--line);padding:12px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.np-m{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:8px}
+.np-bb{max-width:72%;padding:9px 13px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word;font-size:14px}.np-bb small{display:block;font-size:10.5px;opacity:.7;margin-top:3px}.np-bb.cliente{align-self:flex-start;background:#fff;border:1px solid var(--line)}.np-bb.bot{align-self:flex-start;background:#EEF2FF;color:#3730A3;font-size:13px}.np-bb.equipe{align-self:flex-end;background:var(--pri);color:#fff}
+.np-f{display:flex;gap:8px;padding:12px;background:#fff;border-top:1px solid var(--line)}.np-pr{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px 0;background:#fff}.np-pr button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer}
+.np-p{background:#fff;border-left:1px solid var(--line);padding:16px;overflow:auto}.np-p h4{margin:14px 0 6px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}.np-p .lin{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:5px 0;border-bottom:1px solid var(--line2)}.np-p .lin span{color:var(--mut)}
+.np-v{margin:auto;text-align:center;color:var(--mut);padding:30px}.np-st{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--soft);color:var(--mut)}.np-st.FILA{background:var(--warn-s);color:var(--warn)}.np-st.ATENDIMENTO{background:var(--pri-s);color:var(--pri)}.np-st.BOT{background:#EEF2FF;color:#3730A3}
+@media (max-width:1280px){.np{grid-template-columns:300px minmax(0,1fr)}.np-p{display:none}}@media (max-width:900px){.app.npv{grid-template-columns:1fr}.np{grid-template-columns:1fr;height:auto;min-height:100vh}.np.sel .np-l{display:none}.np:not(.sel) .np-c{display:none}}
 @media (max-width:1280px){.app,.emb .app{grid-template-columns:220px minmax(280px,340px) minmax(0,1fr)}.pf{display:none}.pf.aberto{display:block;position:fixed;right:0;top:0;bottom:0;width:330px;z-index:40;box-shadow:-10px 0 40px rgba(10,23,51,.15)}.kb{grid-column:2/4}}
 @media (max-width:900px){.app,.emb .app{grid-template-columns:1fr}.nav{display:none}.nav.aberto{display:flex;position:fixed;inset:0 25% 0 0;z-index:45;box-shadow:20px 0 50px rgba(0,0,0,.3)}.lst{border:0}.app.chat .lst{display:none}.app:not(.chat) .ch{display:none}.voltar{display:inline-flex}.kb{grid-column:1}.kb-c{grid-template-columns:repeat(4,86vw);padding:12px}.m{max-width:86%}.ch-b{padding:14px 10px}.menu-m{display:inline-flex!important}.ch-h select{min-width:0;max-width:120px}.ch-acoes .tx-b{display:none}.lg{grid-template-columns:1fr}.lg-art{display:none}}
 
@@ -383,7 +392,7 @@ function ouvir() {
   on(FB.db.doc('plataforma/whatsapp'), s => { C.waCfg = s.exists ? s.data() : {}; desenharChatTopo(); });
   on(FB.db.doc('plataforma/waWebStatus'), s => { C.web = s.exists ? s.data() : {}; desenharNav(); desenharChatTopo(); if ($('#qr-box')) pintarQr(); });
   if (dono()) on(FB.db.doc('segredos/waWeb'), s => { C.webQr = s.exists ? s.data() : {}; if ($('#qr-box')) pintarQr(); });
-  FB.db.doc('plataforma/publico').get().then(s => { C.asaasUrl = String((s.exists && s.data().asaasUrl) || '').replace(/\/+$/, ''); }).catch(() => { });
+  FB.db.doc('plataforma/publico').get().then(s => { C.asaasUrl = String((s.exists && s.data().asaasUrl) || '').replace(/\/+$/, ''); C.payUrl = String((s.exists && s.data().payUrl) || '').replace(/\/+$/, ''); npayBadge(); }).catch(() => { });
   FB.db.doc('plataforma/ia').get().then(s => { C.iaKey = (s.exists && s.data().groqKey) || ''; }).catch(() => { });
   FB.db.doc('plataforma/suporte').get().then(s => { C.minhas = ((s.exists && s.data().lista) || []); }).catch(() => { });
   on(FB.db.doc('plataforma/crm'), s => { const d = s.exists ? s.data() : {}; C.robo = d.robo || {}; C.filaMsgs = d.filas || {}; C.atalhos = d.atalhos || []; C.followup = d.followup || null; C.artigos = d.artigos || []; C.pesquisa = d.pesquisa || null; C.recuperacao = d.recuperacao || null; if (C.sel && $('#pf')) desenharPerfil(); });
@@ -400,11 +409,12 @@ function mudou() {
   _primeira = false;
   const sr = l.filter(i => i.etapa !== 'fim' && i.ultimaDe === 'cliente').length; document.title = (sr ? `(${sr}) ` : '') + 'CRM NEXUM';
   try { if (EMBED && parent !== window) parent.postMessage({ crmnx: true, semResposta: sr }, location.origin); else if (window.opener && !window.opener.closed) window.opener.postMessage({ crmnx: true, semResposta: sr }, location.origin); } catch (e) { }
-  if ($('.app')) { desenharNav(); if (C.view === 'kanban') desenharKanban(); else { desenharLista(); const a = atual(); if (a && $('#ch') && !$('#ch-h')) return abrir(C.sel); if (a && a.canal === 'sistema') desenharMsgs(); desenharChatTopo(); if (a) desenharPerfil(); } }
+  if ($('.app')) { desenharNav(); if (C.view === 'npay') return; if (C.view === 'kanban') desenharKanban(); else { desenharLista(); const a = atual(); if (a && $('#ch') && !$('#ch-h')) return abrir(C.sel); if (a && a.canal === 'sistema') desenharMsgs(); desenharChatTopo(); if (a) desenharPerfil(); } }
 }
 
 /* ---------------- casca ---------------- */
 function desenhar() {
+  if (C.view === 'npay') { $('#root').innerHTML = '<div class="app npv"><nav class="nav" id="nav"></nav><section class="np" id="np"></section></div>'; desenharNav(); return desenharNpay(); }
   $('#root').innerHTML = `<div class="app ${C.sel && C.view === 'inbox' ? 'chat' : ''} ${C.pfOculto ? 'sem-pf' : ''}"><nav class="nav" id="nav"></nav>${C.view === 'kanban' ? '<section class="kb" id="kb"></section>' : '<section class="lst" id="lst"></section><section class="ch" id="ch"></section><aside class="pf" id="pf"></aside><button class="pf-aba" id="pf-aba" title="Mostrar perfil do cliente" aria-label="Mostrar perfil do cliente">' + I('seta') + '</button>'}</div>`;
   const aba = $('#pf-aba'); if (aba) aba.onclick = () => alternarPerfil(true);
   desenharNav(); if (C.view === 'kanban') desenharKanban(); else { desenharLista(); desenharChat(); }
@@ -422,7 +432,7 @@ function desenharNav() {
   const dot = c => `<i class="dot" style="background:${c}"></i>`, meus = ab.filter(i => i.atendenteEmail === C.user.email).length, nRisco = ab.filter(i => riscoDe(i).length).length, [nRt, atrRt] = contaRetornos(), nVc = podeFin() ? vencidas().length : 0, online = membros().filter(m => m.st === 'disponivel').length, stMeu = C.meuStatus;
   const waSt = webOn() ? ['#2BD576', 'WhatsApp conectado'] : C.web.status === 'qr' && webVivo() ? ['#F5B700', 'Ler QR code do WhatsApp'] : ['#8E8BA8', 'WhatsApp desconectado'];
   el.innerHTML = `<div class="brand"><img src="${LOGO}" alt="NEXUM"><span>CRM</span></div>
-    <button data-vw="inbox" class="${C.view === 'inbox' ? 'on' : ''}">${I('inbox')}<span>Caixa de entrada</span></button><button data-vw="kanban" class="${C.view === 'kanban' ? 'on' : ''}">${I('kanban')}<span>Kanban</span></button>
+    <button data-vw="inbox" class="${C.view === 'inbox' ? 'on' : ''}">${I('inbox')}<span>Caixa de entrada</span></button><button data-vw="kanban" class="${C.view === 'kanban' ? 'on' : ''}">${I('kanban')}<span>Kanban</span></button>${podeNpay() ? `<button data-vw="npay" class="${C.view === 'npay' ? 'on' : ''}">${I('cartao')}<span>Atendimento Nexum Pay</span>${C.npayN ? `<span class="n r" title="Esperando resposta">${C.npayN}</span>` : ''}</button>` : ''}
     <button id="nv-meus" class="${C.f.meus ? 'on' : ''}">${I('assumir')}<span>Atribuídos a mim</span>${meus ? `<span class="n">${meus}</span>` : ''}</button>
     <button id="nv-rt">${I('calendario')}<span>Retornos</span>${nRt ? `<span class="n ${atrRt ? 'r' : ''}" title="${atrRt ? 'Tem retorno atrasado' : 'Retornos de hoje'}">${nRt}</span>` : ''}</button>
     <button id="nv-risco" class="${C.f.risco ? 'on' : ''}">${I('alerta')}<span>Clientes em risco</span>${nRisco ? `<span class="n r">${nRisco}</span>` : ''}</button>${podeFin() ? `<button id="nv-vc">${I('moeda')}<span>Cobranças vencidas</span>${nVc ? `<span class="n r">${nVc}</span>` : ''}</button>` : ''}
@@ -463,6 +473,76 @@ function desenharLista() {
   $$('[data-it]', el).forEach(d => { d.onclick = () => abrir(d.dataset.it); d.onkeydown = e => { if (e.key === 'Enter') abrir(d.dataset.it); }; });
   $('#ls-nova', el).onclick = novaConversa; $('#ls-menu', el).onclick = () => $('#nav').classList.toggle('aberto');
 }
+/* ---------------- Atendimento Nexum Pay (chamados do app pay.nexumdp.com.br, separados do WhatsApp) ---------------- */
+const NP = { lista: null, sel: '', f: 'abertos', t: null };
+const NP_PRONTAS = ['Olá! Aqui é da equipe NEXUM, já estou verificando para você.', 'Seu acesso ao Nexum Pay foi liberado! Entre com a matrícula e a senha inicial 123456.', 'O pagamento foi confirmado e a baixa já foi feita. Obrigado!', 'Gerei um novo boleto/PIX: veja em Faturas no app.', 'Voltei a sua senha para 123456. Ao entrar, crie uma nova.', 'Posso ajudar em algo mais?'];
+const NP_ORG = { NEXUMCELL: 'NexumCell', NEXUM_RH: 'NEXUM RH', DATACON: 'DATACON', AVULSO: 'Avulso' }, NP_ST = { BOT: 'Assistente', FILA: 'Aguardando', ATENDIMENTO: 'Em atendimento', ENCERRADO: 'Encerrado' };
+async function npApi(rota, d = {}) {
+  if (!C.payUrl) throw new Error('O servidor do Nexum Pay ainda não foi ligado (Portal do Dono do Nexum Pay).');
+  const r = await fetch(`${C.payUrl}/api/dono/${rota}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await token() }, body: JSON.stringify(d) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.erro || 'Erro ' + r.status); return j;
+}
+async function npayBadge() {
+  if (!podeNpay() || !C.payUrl) return;
+  try { const r = await npApi('chamados'); NP.lista = r.itens; const n = r.itens.filter(c => ['FILA', 'ATENDIMENTO'].includes(c.status) && c.naoLidasDono).length; if (n !== C.npayN) { C.npayN = n; desenharNav(); } } catch (e) { }
+}
+setInterval(() => { if (!document.hidden && C.user) npayBadge().then(() => { if (C.view === 'npay' && $('#np')) desenharNpayLista(); }); }, 20000);
+async function desenharNpay() {
+  const el = $('#np'); if (!el) return;
+  el.className = 'np' + (NP.sel ? ' sel' : '');
+  el.innerHTML = `<div class="np-l"><h2><button class="ib menu-m" id="np-menu" aria-label="Menu">${I('menu')}</button>Atendimento <small>NEXUM PAY</small></h2>
+    <div style="padding:0 16px 10px"><div class="tabs">${[['abertos', 'Abertos'], ['fila', 'Aguardando'], ['fim', 'Encerrados']].map(([k, n]) => `<button data-npf="${k}" class="${NP.f === k ? 'on' : ''}">${n}</button>`).join('')}</div></div><div class="np-b" id="np-b"></div></div>
+    <div class="np-c" id="np-c"><div class="np-v">${I('cartao')}<p>Chamados abertos pelos clientes no app Nexum Pay (mensalidades da NexumCell, do NEXUM RH e do DATACON).<br>A assistente responde primeiro; aqui chegam os pedidos de atendente.</p></div></div><aside class="np-p" id="np-p"></aside>`;
+  $('#np-menu').onclick = () => $('#nav').classList.toggle('aberto');
+  $$('[data-npf]', el).forEach(b => b.onclick = () => { NP.f = b.dataset.npf; desenharNpay(); });
+  if (!C.payUrl) { try { const x = await FB.db.doc('plataforma/publico').get(); C.payUrl = String((x.exists && x.data().payUrl) || '').replace(/\/+$/, ''); } catch (e) { } }
+  if (!C.payUrl) { $('#np-b').innerHTML = '<div class="np-v">O servidor do Nexum Pay ainda não foi ligado (Portal do Dono do Nexum Pay → endereço do servidor).</div>'; return; }
+  if (!NP.lista) await npayBadge();
+  desenharNpayLista(); if (NP.sel) npAbrir(NP.sel);
+}
+function desenharNpayLista() {
+  const b = $('#np-b'); if (!b) return;
+  const l = (NP.lista || []).filter(c => NP.f === 'fim' ? c.status === 'ENCERRADO' : NP.f === 'fila' ? c.status === 'FILA' || (c.status === 'ATENDIMENTO' && c.naoLidasDono) : c.status !== 'ENCERRADO');
+  b.innerHTML = l.length ? l.map(c => `<button class="np-i ${NP.sel === c.id ? 'on' : ''}" data-npc="${esc(c.id)}"><div style="display:flex;justify-content:space-between;gap:6px"><b>${esc(c.nome)}</b>${c.naoLidasDono ? `<i class="nlq">${c.naoLidasDono}</i>` : `<time class="s">${quando(c.atualizadoEm)}</time>`}</div>
+    <div class="s">${esc(NP_ORG[c.origem] || '')} · ${esc(c.matricula)} · protocolo ${esc(c.protocolo)}</div><div style="display:flex;gap:6px;align-items:center;margin-top:4px"><span class="np-st ${c.status}">${NP_ST[c.status] || c.status}</span><span class="s" style="overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${esc(c.ultimaMsg || '')}</span></div></button>`).join('')
+    : `<div class="np-v">${NP.lista ? 'Nenhum atendimento aqui.' : 'Carregando…'}</div>`;
+  $$('[data-npc]', b).forEach(x => x.onclick = () => { NP.sel = x.dataset.npc; $('#np').classList.add('sel'); $$('[data-npc]').forEach(y => y.classList.toggle('on', y === x)); npAbrir(NP.sel); });
+}
+async function npAbrir(id) {
+  clearInterval(NP.t);
+  const desenhar = async () => {
+    const c = $('#np-c'); if (!c || NP.sel !== id || C.view !== 'npay') return clearInterval(NP.t);
+    const r = await npApi('chamado', { id }), ch = r.chamado, cl = r.cliente, ms = $('.np-m', c), fim = !ms || ms.scrollHeight - ms.scrollTop - ms.clientHeight < 40, rasc = $('#np-t')?.value || '';
+    c.innerHTML = `<div class="np-h"><button class="ib" id="np-volta" title="Voltar" style="display:none">${I('voltar')}</button><div style="flex:1;min-width:0"><b>${esc(cl.nome || ch.nome)}</b> <span class="np-st ${ch.status}">${NP_ST[ch.status] || ''}</span><div class="s" style="font-size:12px;color:var(--mut)">Protocolo ${esc(ch.protocolo)} · ${esc(NP_ORG[ch.origem] || '')} · matrícula ${esc(ch.matricula)}${ch.atendente ? ' · ' + esc(ch.atendente) : ''}</div></div>
+      ${ch.status !== 'ENCERRADO' ? `<button class="btn sec sm" id="np-enc">${I('okc')}Encerrar</button>` : ''}</div>
+      <div class="np-m">${ch.msgs.map(m => `<div class="np-bb ${m.de}">${esc(m.t)}<small>${m.de === 'equipe' ? esc(m.por || 'Equipe') + ' · ' : m.de === 'bot' ? 'Assistente · ' : ''}${new Date(m.em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small></div>`).join('')}</div>
+      <div class="np-pr">${NP_PRONTAS.map((p, i) => `<button data-npp="${i}">${esc(p.slice(0, 32))}…</button>`).join('')}</div>
+      <form class="np-f" id="np-fr"><input class="inp" id="np-t" placeholder="${ch.status === 'ENCERRADO' ? 'Responder reabre o atendimento…' : 'Responder ao cliente no app Nexum Pay…'}" autocomplete="off"><button class="btn">${I('enviar')}Enviar</button></form>`;
+    $('#np-t').value = rasc; const m2 = $('.np-m', c); if (fim) m2.scrollTop = m2.scrollHeight;
+    if (matchMedia('(max-width:900px)').matches) { const v = $('#np-volta'); v.style.display = ''; v.onclick = () => { NP.sel = ''; $('#np').classList.remove('sel'); clearInterval(NP.t); }; }
+    $('#np-fr').onsubmit = async e => { e.preventDefault(); const t = $('#np-t').value.trim(); if (!t) return; $('#np-t').value = ''; try { await npApi('responder', { id, texto: t }); } catch (er) { toast(er.message, true); } desenhar(); npayBadge().then(desenharNpayLista); };
+    $$('[data-npp]', c).forEach(b => b.onclick = () => { $('#np-t').value = NP_PRONTAS[+b.dataset.npp]; $('#np-t').focus(); });
+    const enc = $('#np-enc'); if (enc) enc.onclick = async () => { try { await npApi('responder', { id, texto: '', encerrar: true }); toast('Atendimento encerrado.'); } catch (er) { toast(er.message, true); } await npayBadge(); desenharNpayLista(); desenhar(); };
+    npFicha(cl);
+  };
+  try { await desenhar(); } catch (e) { const c = $('#np-c'); if (c) c.innerHTML = `<div class="np-v">${esc(e.message)}</div>`; }
+  NP.t = setInterval(() => { if (!document.hidden && !$('.modal')) desenhar().catch(() => { }); }, 6000);
+}
+function npFicha(cl) {
+  const p = $('#np-p'); if (!p) return; const brl = v => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const acesso = { LIBERADO: ['Liberado', 'var(--ok)'], PENDENTE: ['Aguardando liberação', 'var(--warn)'], BLOQUEADO: ['Bloqueado', 'var(--bad)'] }[cl.situacaoAcesso] || [cl.situacaoAcesso, 'var(--mut)'];
+  p.innerHTML = `<div style="display:flex;gap:10px;align-items:center"><div class="av" style="background:${cor(cl.nome || '')}">${esc(ini(cl.nome || ''))}</div><div><b>${esc(cl.nome || '')}</b><div style="font-size:12px;color:var(--mut)">${esc(NP_ORG[cl.origem] || '')}</div></div></div>
+    <h4>Acesso ao Nexum Pay</h4><div class="lin"><span>Matrícula</span><b>${esc(cl.matricula)}</b></div><div class="lin"><span>Situação</span><b style="color:${acesso[1]}">${esc(acesso[0])}</b></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${cl.situacaoAcesso !== 'LIBERADO' && cl.situacaoAcesso !== 'BLOQUEADO' ? '<button class="btn ok sm" data-npa="liberar">Liberar acesso</button>' : ''}${cl.situacaoAcesso === 'LIBERADO' ? '<button class="btn sec sm" data-npa="reenviar">Reenviar acesso</button>' : ''}<button class="btn sec sm" data-npa="resetar">Senha 123456</button></div>
+    <h4>Empresa</h4><div class="lin"><span>CNPJ/CPF</span><b>${esc(cl.doc || '—')}</b></div><div class="lin"><span>Responsável</span><b>${esc(cl.responsavel || '—')}</b></div><div class="lin"><span>E-mail</span><b style="word-break:break-all">${esc(cl.email || '—')}</b></div><div class="lin"><span>WhatsApp</span><b>${esc(cl.telefone || '—')}</b></div>
+    <h4>Mensalidade</h4><div class="lin"><span>Valor</span><b>${brl(cl.valorMensal)}</b></div><div class="lin"><span>Vencimento</span><b>dia ${esc(cl.diaVencimento || '')}</b></div><div id="np-fat" style="font-size:12.5px;color:var(--mut);margin-top:6px">Carregando faturas…</div>`;
+  $$('[data-npa]', p).forEach(b => b.onclick = async () => { const a = b.dataset.npa; if (a === 'resetar' && !confirm('A senha do cliente volta para 123456 e ele recebe o aviso por e-mail. Continuar?')) return; b.disabled = true;
+    try { await npApi('acesso', { acao: a, matricula: cl.matricula }); toast({ liberar: 'Acesso liberado e enviado por e-mail e WhatsApp.', reenviar: 'Acesso reenviado.', resetar: 'Senha voltou para 123456.' }[a]); npAbrir(NP.sel); } catch (er) { toast(er.message, true); b.disabled = false; } });
+  npApi('cliente', { matricula: cl.matricula }).then(r => { const f = $('#np-fat'); if (!f) return; const ab = r.faturas.filter(x => x.situacao === 'ABERTA').sort((a, b) => a.vencimento.localeCompare(b.vencimento)), hj = new Date().toISOString().slice(0, 10);
+    f.innerHTML = `<div class="lin"><span>Em aberto</span><b>${brl(r.emAberto)}</b></div><div class="lin"><span>Em atraso</span><b style="color:${r.emAtraso ? 'var(--bad)' : 'inherit'}">${brl(r.emAtraso)}</b></div><div class="lin"><span>Último pagamento</span><b>${r.ultimoPagamento ? r.ultimoPagamento.split('-').reverse().join('/') : '—'}</b></div>
+      ${ab.slice(0, 4).map(x => `<div class="lin"><span>${x.vencimento.split('-').reverse().join('/')}${x.vencimento < hj ? ' (vencida)' : ''}</span><b>${brl(x.valor)}</b></div>`).join('')}`; }).catch(() => { const f = $('#np-fat'); if (f) f.textContent = ''; });
+}
+
 /* ---------------- conversa ---------------- */
 function abrir(key) {
   C.sel = key; C.nota = false; if (C.unMsgs) { C.unMsgs(); C.unMsgs = null; } C.msgs = [];
@@ -999,6 +1079,7 @@ const PLANOS = { essencial: ['Ponto Essencial', 99, 'até 10 funcionários, só 
 const PRECO_RS = 289;
 const diasEntre = (a, b) => Math.round((Date.parse(String(b).slice(0, 10)) - Date.parse(String(a).slice(0, 10))) / 864e5);
 const podeFin = () => dono() || C.papel === 'financeiro';
+const podeNpay = () => dono() || ['suporte', 'financeiro'].includes(C.papel);
 
 /* ---------- status da equipe (plataforma/presenca) ---------- */
 const PRES = { disponivel: ['Disponível', '#16A34A'], pausa: ['Em pausa', '#D97706'], ausente: ['Ausente', '#94A3B8'], offline: ['Offline', '#CBD5E1'] };
