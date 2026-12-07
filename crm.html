@@ -482,8 +482,15 @@ async function npApi(rota, d = {}) {
   const r = await fetch(`${C.payUrl}/api/dono/${rota}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await token() }, body: JSON.stringify(d) });
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.erro || 'Erro ' + r.status); return j;
 }
+/* endereço do servidor do Nexum Pay: plataforma/publico.payUrl ou o arquivo api.json do site do Nexum Pay */
+async function npUrl() {
+  if (C.payUrl) return C.payUrl;
+  try { const x = await FB.db.doc('plataforma/publico').get(); C.payUrl = String((x.exists && x.data().payUrl) || '').replace(/\/+$/, ''); } catch (e) { }
+  if (!C.payUrl) { try { const j = await (await fetch('https://pay.nexumdp.com.br/api.json', { cache: 'no-store' })).json(); C.payUrl = String(j.api || '').replace(/\/+$/, ''); } catch (e) { } }
+  return C.payUrl;
+}
 async function npayBadge() {
-  if (!podeNpay() || !C.payUrl) return;
+  if (!podeNpay() || !(await npUrl())) return;
   try { const r = await npApi('chamados'); NP.lista = r.itens; const n = r.itens.filter(c => ['FILA', 'ATENDIMENTO'].includes(c.status) && c.naoLidasDono).length; if (n !== C.npayN) { C.npayN = n; desenharNav(); } } catch (e) { }
 }
 setInterval(() => { if (!document.hidden && C.user) npayBadge().then(() => { if (C.view === 'npay' && $('#np')) desenharNpayLista(); }); }, 20000);
@@ -495,7 +502,7 @@ async function desenharNpay() {
     <div class="np-c" id="np-c"><div class="np-v">${I('cartao')}<p>Chamados abertos pelos clientes no app Nexum Pay (mensalidades da NexumCell, do NEXUM RH e do DATACON).<br>A assistente responde primeiro; aqui chegam os pedidos de atendente.</p></div></div><aside class="np-p" id="np-p"></aside>`;
   $('#np-menu').onclick = () => $('#nav').classList.toggle('aberto');
   $$('[data-npf]', el).forEach(b => b.onclick = () => { NP.f = b.dataset.npf; desenharNpay(); });
-  if (!C.payUrl) { try { const x = await FB.db.doc('plataforma/publico').get(); C.payUrl = String((x.exists && x.data().payUrl) || '').replace(/\/+$/, ''); } catch (e) { } }
+  await npUrl();
   if (!C.payUrl) { $('#np-b').innerHTML = '<div class="np-v">O servidor do Nexum Pay ainda não foi ligado (Portal do Dono do Nexum Pay → endereço do servidor).</div>'; return; }
   if (!NP.lista) await npayBadge();
   desenharNpayLista(); if (NP.sel) npAbrir(NP.sel);
