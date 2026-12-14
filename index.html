@@ -431,7 +431,7 @@ const DONO_EMAILS = ['wevellenerrera21@gmail.com'];
 /* ---- 3) Link de pagamento enviado na cobrança (opcional) ---- */
 const LINK_PAGAMENTO = '';
 /* ---- 4) Mesmo SEGREDO do nexum_rh.html (chaves do modo local) ---- */
-const SEGREDO = 'nx-fed54b4be9eec3be635eaadb';
+const SEGREDO = ''; /* as chaves agora são geradas no servidor da NEXUM (worker nexum-rh) */
 
 const PLANOS = {
   essencial:    { nome: 'Ponto Essencial', limite: 10,  preco: 99 },
@@ -1954,9 +1954,12 @@ function vChave(el) {
     <div class="fld"><label for="k-p">Plano</label><select class="inp" id="k-p">${opts(Object.entries(PLANOS).map(([k, p]) => [k, `${p.nome} — ${brl(p.preco)}/mês`]), 'profissional')}</select></div>
     <div class="fld"><label for="k-m">Período</label><select class="inp" id="k-m">${opts([[1, '1 mês'], [3, '3 meses'], [6, '6 meses'], [12, '12 meses']], 1)}</select></div></div>
     <div class="row end"><button class="btn" id="k-g">Gerar chave</button></div><div id="k-r"></div></section>
-    <p class="note">A chave vale só para o código informado. O SEGREDO no início deste arquivo precisa ser igual ao do nexum_rh.html.</p>`;
-  $('#k-g', el).onclick = () => { const t = $('#k-t', el).value.trim().toLowerCase(); if (!/^[a-z0-9]{3,}$/.test(t)) return toast('Informe o código da empresa (só letras minúsculas e números).', true);
-    const k = gerarChave(t, $('#k-p', el).value, +$('#k-m', el).value);
+    <p class="note">A chave vale só para o código informado. A chave é gerada no servidor da NEXUM.</p>`;
+  $('#k-g', el).onclick = async () => { const t = $('#k-t', el).value.trim().toLowerCase(); if (!/^[a-z0-9]{3,}$/.test(t)) return toast('Informe o código da empresa (só letras minúsculas e números).', true);
+    let k; try { const u = FB && FB.auth && FB.auth.currentUser; if (!u) return toast('Entre de novo no Painel para gerar a chave.', true);
+      const r = await fetch((window.NEXUM_IA_URL || 'https://nexum-rh.nexumrh1.workers.dev') + '/api/licenca/gerar', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await u.getIdToken() }, body: JSON.stringify({ tenantId: t, plano: $('#k-p', el).value, meses: +$('#k-m', el).value }) });
+      const j = await r.json().catch(() => ({})); if (!r.ok || !j.chave) return toast((j.error && j.error.message) || 'O servidor não gerou a chave. Tente de novo.', true); k = j.chave;
+    } catch (e) { return toast('Sem conexão com o servidor da NEXUM. Tente de novo.', true); }
     $('#k-r', el).innerHTML = `<div class="chave"><code>${k}</code><button class="btn sec sm" id="k-c">Copiar</button></div><p class="hint">${PLANOS[$('#k-p', el).value].nome} por ${+$('#k-m', el).value * 30} dias para a empresa <b>${esc(t)}</b>.</p>`;
     $('#k-c', el).onclick = async () => { try { await navigator.clipboard.writeText(k); toast('Chave copiada.'); } catch (e) { toast('Selecione e copie a chave manualmente.', true); } }; };
 }
