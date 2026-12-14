@@ -856,7 +856,7 @@ const LINKS_NX = [
   ['Sistema do RH', 'https://rh.nexumdp.com.br/'], ['Portal do Colaborador', 'https://rh.nexumdp.com.br/nexum_portal.html'], ['Recrutamento e Seleção', 'https://recrutamento.nexumdp.com.br/'],
   ['Site de vendas', 'https://vendas.nexumdp.com.br/'], ['Planos e preços', 'https://vendas.nexumdp.com.br/#planos'], ['Seleção terceirizada', 'https://vendas.nexumdp.com.br/#selecao'],
   ['Demonstração sem cadastro', 'https://rh.nexumdp.com.br/#demo'], ['Guia trabalhista', 'https://vendas.nexumdp.com.br/blog.html'],
-  ['Treinamento em vídeo (guia e videoaulas)', 'https://nexumrh.github.io/treinamento/'], ['Agendar demonstração', 'https://vendas.nexumdp.com.br/demo.html'], ['Status do sistema', 'https://rh.nexumdp.com.br/status.html'], ['Guia de reunião (slides)', 'https://rh.nexumdp.com.br/guia.html'],
+  ['Treinamento em vídeo (guia e videoaulas)', 'https://nexumrh.github.io/treinamento/'], ['Agendar demonstração', 'https://vendas.nexumdp.com.br/demo.html'], ['Status do sistema', 'https://rh.nexumdp.com.br/status.html'], ['Guia de reunião (slides)', 'https://nexumrh.github.io/treinamento/'],
   ['Contrato de prestação de serviços', 'https://rh.nexumdp.com.br/contrato.html'], ['Termos de uso', 'https://rh.nexumdp.com.br/termos.html'], ['Política de privacidade', 'https://rh.nexumdp.com.br/privacidade.html'],
   ['Painel do Dono', 'https://adm.nexumdp.com.br/'], ['Portal da Equipe NEXUM', 'https://adm.nexumdp.com.br/?equipe'], ['Firebase do NEXUM RH', 'https://console.firebase.google.com/project/nexum-30044/overview'], ['Firebase do Recrutamento', 'https://console.firebase.google.com/project/recrutamento-bed5d/overview']
 ];
@@ -3108,7 +3108,7 @@ setTimeout(() => { try { if (A.user && document.getElementById('view') && !docum
    ===================================================================== */
 const MEET_PADRAO = 'https://meet.google.com/ovn-pahy-hcx';
 async function meetPadrao() { if (A.meetPadrao) return A.meetPadrao; try { const s = await FB.db.doc('plataforma/salaMeet').get(); A.meetPadrao = (s.exists && s.data().meet) || MEET_PADRAO; } catch (e) { A.meetPadrao = MEET_PADRAO; } return A.meetPadrao; }
-const REUN_URL = 'https://rh.nexumdp.com.br/reuniao.html?r=', GUIA_URL = 'https://rh.nexumdp.com.br/guia.html';
+const REUN_URL = 'https://rh.nexumdp.com.br/reuniao.html?r=', GUIA_URL = 'https://nexumrh.github.io/treinamento/';
 const REUN_PAUTA = ['Boas-vindas e apresentação da equipe NEXUM', 'Primeiro acesso, menu e Painel inicial', 'Cadastrar funcionários (um por um ou pela planilha)', 'Escalas, lojas e ponto pelo rosto', 'Liberar o Portal do Colaborador para a equipe', 'Banco de horas, atestados e férias', 'Fechar a folha e enviar ao contador', 'Onde pedir ajuda: suporte, videoaulas e guia', 'Dúvidas'];
 try { ICO.reun = '<rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3z"/>'; } catch (e) { }
 { const i = NAV.findIndex(n => n[0] === 'trein'); NAV.splice(i > -1 ? i + 1 : NAV.length, 0, ['reun', 'Reuniões de treinamento']); }
