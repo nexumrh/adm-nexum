@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><script>/* IA do NEXUM RH: as chaves ficam guardadas no servidor (Cloudflare), nunca nesta página. */var NEXUM_IA_URL="https://nexum-rh.nexumrh1.workers.dev";async function iaFetch(r,o){o=o||{};var h=Object.assign({},o.headers||{});delete h.Authorization;delete h.authorization;try{var u="undefined"!=typeof FB&&FB&&FB.auth&&FB.auth.currentUser;if(u)h.Authorization="Bearer "+await u.getIdToken()}catch(e){}return fetch(NEXUM_IA_URL+r,Object.assign({},o,{headers:h}))}</script>
+<head><script>/* Erros engolidos: um catch vazio esconde falha de programação. Sem mudar o que a tela faz, os erros de código (TypeError, ReferenceError, RangeError) vão para o Painel do Dono > Erros de tela. Falhas de rede, permissão, armazenamento e leitura de dados ficam de fora. */
+function __eng(e){try{if(!e||typeof e!=="object"||!/^(TypeError|ReferenceError|RangeError)$/.test(e.name)||e.__eng)return;var m=String(e.message||"");if(/fetch|network|load failed|abort|cancel|permission|quota|offline|timeout|script error/i.test(m))return;e.__eng=1;var w=window,f=w.erroTela38;if(!f){if((w.__engP=(w.__engP||0)+1)<6)w.setTimeout(function(){e.__eng=0;w.erroTela38&&__eng(e)},4000);return}w.__engN=(w.__engN||0)+1;if(w.__engN>5)return;f("Erro engolido: "+e.name+": "+m,e.stack)}catch(_){}}</script>
+<script>/* IA do NEXUM RH: as chaves ficam guardadas no servidor (Cloudflare), nunca nesta página. */var NEXUM_IA_URL="https://nexum-rh.nexumrh1.workers.dev";async function iaFetch(r,o){o=o||{};var h=Object.assign({},o.headers||{});delete h.Authorization;delete h.authorization;try{var u="undefined"!=typeof FB&&FB&&FB.auth&&FB.auth.currentUser;if(u)h.Authorization="Bearer "+await u.getIdToken()}catch(e){self.__eng&&__eng(e)}return fetch(NEXUM_IA_URL+r,Object.assign({},o,{headers:h}))}</script>
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -11,7 +13,7 @@
 var SENTRY_DSN = '';
 (function () { if (!SENTRY_DSN || location.protocol !== 'https:') return; var s = document.createElement('script'); s.src = 'https://browser.sentry-cdn.com/8.33.1/bundle.min.js'; s.crossOrigin = 'anonymous';
   s.onload = function () { try { Sentry.init({ dsn: SENTRY_DSN, environment: 'producao', release: 'nexum@' + (document.title || 'app'), sendDefaultPii: false, tracesSampleRate: 0,
-    beforeSend: function (ev) { if (ev.user) ev.user = {}; if (ev.request) { delete ev.request.cookies; delete ev.request.headers; } return ev; } }); Sentry.setTag('sistema', location.pathname.split('/').pop() || 'index'); } catch (e) { } };
+    beforeSend: function (ev) { if (ev.user) ev.user = {}; if (ev.request) { delete ev.request.cookies; delete ev.request.headers; } return ev; } }); Sentry.setTag('sistema', location.pathname.split('/').pop() || 'index'); } catch(e){self.__eng&&__eng(e)} };
   document.head.appendChild(s); })();
 </script>
 
@@ -46,13 +48,13 @@ var SENTRY_DSN = '';
   function ativar(app) {
     try { if (!app || feitos[app.name]) return; var p = app.options && app.options.projectId; if (!CFG[p] || !CHAVES[p] || typeof app.appCheck !== 'function') return;
       app.appCheck().activate(new firebase.appCheck.ReCaptchaEnterpriseProvider(CHAVES[p]), true); feitos[app.name] = 1; if (!porProj[p]) porProj[p] = app; window.AC41.ligado = true;
-    } catch (e) { try { console.warn('App Check:', e && e.message); } catch (x) { } }
+    } catch (e) { try { console.warn('App Check:', e && e.message); } catch(x){self.__eng&&__eng(x)} }
   }
   function ligarSdk() {
     if (!window.firebase || !firebase.initializeApp || firebase.__ac41) return;
     firebase.__ac41 = true; var _ini = firebase.initializeApp;
     firebase.initializeApp = function () { var a = _ini.apply(this, arguments); ativar(a); return a; };
-    try { (firebase.apps || []).forEach(ativar); } catch (e) { }
+    try { (firebase.apps || []).forEach(ativar); } catch(e){self.__eng&&__eng(e)}
   }
   function carregar(src) { return new Promise(function (ok, er) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = er; document.head.appendChild(s); }); }
   /* páginas que já têm o Firebase: liga já (antes de o sistema criar o app). Páginas sem: baixa só o necessário quando precisar */
@@ -70,14 +72,14 @@ var SENTRY_DSN = '';
   /* selo do App Check para um projeto (no máximo 3 segundos; sem selo, segue sem) */
   window.AC41.token = function (p) {
     p = p || PADRAO; if (!CFG[p] || !CHAVES[p]) return Promise.resolve('');
-    var t = garantirSdk().then(function () { var a = appDe(p); return a && a.appCheck ? a.appCheck().getToken(false).then(function (r) { return (r && r.token) || ''; }) : ''; }).catch(function () { return ''; });
+    var t = garantirSdk().then(function () { var a = appDe(p); return a && a.appCheck ? a.appCheck().getToken(false).then(function (r) { return (r && r.token) || ''; }) : ''; }).catch(__e=>(self.__eng&&__eng(__e),''));
     return Promise.race([t, new Promise(function (ok) { setTimeout(function () { ok(''); }, 3000); })]);
   };
   /* chamadas feitas "à mão" (sem o SDK): banco de dados, login e o conector levam o selo */
   function alvo(url) {
     var m = /^https:\/\/firestore\.googleapis\.com\/v1\/projects\/([\w-]+)\//.exec(url); if (m) return CFG[m[1]] ? m[1] : '';
     if (/^https:\/\/(identitytoolkit|securetoken)\.googleapis\.com\//.test(url)) { var k = /[?&]key=([\w-]+)/.exec(url); return k && projDaChave[k[1]] || ''; }
-    var bases = [window.NX_ASAAS, window.__acWorker]; try { bases.push(PAY.url); } catch (e) { } try { bases.push(PUSH.url); } catch (e) { } try { bases.push(RS_AV.base); } catch (e) { } try { bases.push(localStorage.getItem('nx:asaasUrl')); } catch (e) { }
+    var bases = [window.NX_ASAAS, window.__acWorker]; try { bases.push(PAY.url); } catch(e){self.__eng&&__eng(e)} try { bases.push(PUSH.url); } catch(e){self.__eng&&__eng(e)} try { bases.push(RS_AV.base); } catch(e){self.__eng&&__eng(e)} try { bases.push(localStorage.getItem('nx:asaasUrl')); } catch(e){self.__eng&&__eng(e)}
     for (var i = 0; i < bases.length; i++) { var w = String(bases[i] || '').replace(/\/+$/, ''); if (/^https:\/\//.test(w) && url.indexOf(w + '/') === 0) return PADRAO; }
     if (/^https:\/\/[\w.-]+\.workers\.dev\//.test(url)) return PADRAO;
     return '';
@@ -90,7 +92,7 @@ var SENTRY_DSN = '';
       var h = new Headers((init && init.headers) || {}); if (h.has('X-Firebase-AppCheck')) return _f.apply(this, arguments);
       var self = this;
       var r = window.AC41.token(p).then(function (t) { if (!t) return _f.call(self, input, init); h.set('X-Firebase-AppCheck', t); var i2 = Object.assign({}, init || {}); i2.headers = h; return _f.call(self, input, i2).catch(function () { return _f.call(self, input, init); }); });
-      if (/\/documents\/plataforma\/publico(\?|$)/.test(url)) r.then(function (res) { try { res.clone().json().then(function (j) { var u = j && j.fields && j.fields.asaasUrl && j.fields.asaasUrl.stringValue; if (u) window.__acWorker = u; }).catch(function () { }); } catch (e) { } }, function () { });
+      if (/\/documents\/plataforma\/publico(\?|$)/.test(url)) r.then(function (res) { try { res.clone().json().then(function (j) { var u = j && j.fields && j.fields.asaasUrl && j.fields.asaasUrl.stringValue; if (u) window.__acWorker = u; }).catch(__e=>{self.__eng&&__eng(__e)}); } catch(e){self.__eng&&__eng(e)} }, function () { });
       return r;
     } catch (e) { return _f.apply(this, arguments); }
   };
@@ -563,7 +565,7 @@ async function contarColab() {
       .catch(() => { A.colab[t.id] = '—'; });
   }
 }
-async function lerPix() { A.pix = A.pix || {}; await Promise.all(A.tenants.map(t => FB.db.doc(`tenants/${t.id}/meta/pix`).get().then(s => { if (s.exists && s.data().status === 'informado') A.pix[t.id] = s.data(); else delete A.pix[t.id]; }).catch(() => { }))); redesenhar(); }
+async function lerPix() { A.pix = A.pix || {}; await Promise.all(A.tenants.map(t => FB.db.doc(`tenants/${t.id}/meta/pix`).get().then(s => { if (s.exists && s.data().status === 'informado') A.pix[t.id] = s.data(); else delete A.pix[t.id]; }).catch(__e=>{self.__eng&&__eng(__e)}))); redesenhar(); }
 function redesenhar() { if (!$('#view') || $('#modal-root').innerHTML) return; go(A.view, true); }
 
 /* ---------- ações ---------- */
@@ -593,7 +595,7 @@ function renovar(t, pre) {
           await atualizarTenant(t, { plano, trial: false, suspenso: false, bloqueado: false, ...(pre && pre.recrutamento ? { recrutamento: true } : {}), expiraTs: firebase.firestore.Timestamp.fromDate(addD(fim, 1)) });
           await FB.db.collection('pagamentos').add({ tid: t.id, empresa: t.nome, plano, meses, valor, forma: $('#rn-f', m).value, data: $('#rn-d', m).value || iso(hoje()), obs: $('#rn-o', m).value.trim(), validadeAte: iso(fim), registradoEm: new Date().toISOString() });
           if (t.revenda && valor > 0) await registrarComissao(t.revenda, t, valor, plano, 'Renovação');
-          if (pre) { await FB.db.doc(`tenants/${t.id}/meta/pix`).set({ ...pre, status: 'confirmado', confirmadoEm: new Date().toISOString() }).catch(() => { }); delete (A.pix || {})[t.id]; }
+          if (pre) { await FB.db.doc(`tenants/${t.id}/meta/pix`).set({ ...pre, status: 'confirmado', confirmadoEm: new Date().toISOString() }).catch(__e=>{self.__eng&&__eng(__e)}); delete (A.pix || {})[t.id]; }
           closeModal(); toast(`${t.nome} renovada até ${fim.toLocaleDateString('pt-BR')}.`);
         } catch (e) { b.disabled = false; }
       };
@@ -653,11 +655,11 @@ function detalhes(t) {
     foot: '<button class="btn sec" id="dt-w">Cobrar no WhatsApp</button><button class="btn" id="dt-r">Renovar / registrar pagamento</button>', onMount: async m => {
       fichaCliente(m, t);
       $('#dt-r', m).onclick = () => renovar(t); $('#dt-w', m).onclick = () => cobrar(t); $('#dt-x', m).onclick = () => excluirEmpresa(t);
-      $('#dt-s', m).onclick = async () => { await atualizarTenant(t, { telefone: $('#dt-tel', m).value.trim(), obs: $('#dt-o', m).value.trim(), plano: $('#dt-pl', m).value }, 'Dados salvos.').catch(() => { }); };
-      $('#dt-7', m).onclick = async () => { const base = pd(t.expira) >= hoje() ? addD(pd(t.expira), 1) : hoje(); await atualizarTenant(t, { expiraTs: firebase.firestore.Timestamp.fromDate(addD(base, 7)) }, 'Mais 7 dias liberados.').catch(() => { }); closeModal(); };
-      $('#dt-bq', m).onclick = () => confirmar(t.bloqueado ? `Desbloquear <b>${esc(t.nome)}</b>? O acesso volta a seguir a data de vencimento.` : `Bloquear <b>${esc(t.nome)}</b> agora? O sistema do RH e o Portal do Colaborador ficam bloqueados até você desbloquear. O administrador da empresa ainda consegue baixar o backup, como manda a lei.`, () => atualizarTenant(t, { bloqueado: !t.bloqueado }, t.bloqueado ? 'Empresa desbloqueada.' : 'Empresa bloqueada.').then(() => closeModal()).catch(() => { }), t.bloqueado ? 'Desbloquear' : 'Bloquear', !t.bloqueado);
-      $('#dt-5', m).onclick = async () => { if (pd(t.expira) >= addD(hoje(), 5)) return toast('A licença já vale por mais de 5 dias.', true); await atualizarTenant(t, { expiraTs: firebase.firestore.Timestamp.fromDate(addD(hoje(), 6)), bloqueado: false }, 'Liberado por mais 5 dias.').catch(() => { }); closeModal(); };
-      $('#dt-sus', m).onclick = () => confirmar(t.suspenso ? `Reativar o acesso de <b>${esc(t.nome)}</b>?` : `Suspender <b>${esc(t.nome)}</b>? O RH e o portal ficam só para leitura até você reativar.`, () => atualizarTenant(t, { suspenso: !t.suspenso }, t.suspenso ? 'Acesso reativado.' : 'Empresa suspensa.').catch(() => { }), t.suspenso ? 'Reativar' : 'Suspender', !t.suspenso);
+      $('#dt-s', m).onclick = async () => { await atualizarTenant(t, { telefone: $('#dt-tel', m).value.trim(), obs: $('#dt-o', m).value.trim(), plano: $('#dt-pl', m).value }, 'Dados salvos.').catch(__e=>{self.__eng&&__eng(__e)}); };
+      $('#dt-7', m).onclick = async () => { const base = pd(t.expira) >= hoje() ? addD(pd(t.expira), 1) : hoje(); await atualizarTenant(t, { expiraTs: firebase.firestore.Timestamp.fromDate(addD(base, 7)) }, 'Mais 7 dias liberados.').catch(__e=>{self.__eng&&__eng(__e)}); closeModal(); };
+      $('#dt-bq', m).onclick = () => confirmar(t.bloqueado ? `Desbloquear <b>${esc(t.nome)}</b>? O acesso volta a seguir a data de vencimento.` : `Bloquear <b>${esc(t.nome)}</b> agora? O sistema do RH e o Portal do Colaborador ficam bloqueados até você desbloquear. O administrador da empresa ainda consegue baixar o backup, como manda a lei.`, () => atualizarTenant(t, { bloqueado: !t.bloqueado }, t.bloqueado ? 'Empresa desbloqueada.' : 'Empresa bloqueada.').then(() => closeModal()).catch(__e=>{self.__eng&&__eng(__e)}), t.bloqueado ? 'Desbloquear' : 'Bloquear', !t.bloqueado);
+      $('#dt-5', m).onclick = async () => { if (pd(t.expira) >= addD(hoje(), 5)) return toast('A licença já vale por mais de 5 dias.', true); await atualizarTenant(t, { expiraTs: firebase.firestore.Timestamp.fromDate(addD(hoje(), 6)), bloqueado: false }, 'Liberado por mais 5 dias.').catch(__e=>{self.__eng&&__eng(__e)}); closeModal(); };
+      $('#dt-sus', m).onclick = () => confirmar(t.suspenso ? `Reativar o acesso de <b>${esc(t.nome)}</b>?` : `Suspender <b>${esc(t.nome)}</b>? O RH e o portal ficam só para leitura até você reativar.`, () => atualizarTenant(t, { suspenso: !t.suspenso }, t.suspenso ? 'Acesso reativado.' : 'Empresa suspensa.').catch(__e=>{self.__eng&&__eng(__e)}), t.suspenso ? 'Reativar' : 'Suspender', !t.suspenso);
       if (!t.email && t.ownerUid) { try { const u = await FB.db.doc(`users/${t.ownerUid}`).get(); const e = $('#dt-em', m); if (e) e.textContent = u.exists ? u.data().email : '—'; } catch (e) { const x = $('#dt-em', m); if (x) x.textContent = '—'; } }
       else { const e = $('#dt-em', m); if (e && !t.email) e.textContent = '—'; }
     } });
@@ -714,7 +716,7 @@ function painelErro() {
       : `<p style="margin-top:0">Código do erro: <b>${esc(e.code)}</b>. Verifique a internet e se o Firestore Database foi criado no projeto.</p>`}
     <div class="row"><button class="btn" id="dg-re">Testar de novo</button><button class="btn sec" onclick="location.reload()">Recarregar a página</button></div></section>`;
 }
-function ligarErro(el) { const b = $('#dg-re', el); if (b) b.onclick = async () => { b.disabled = true; b.textContent = 'Testando…'; try { await FB.auth.currentUser.getIdToken(true); } catch (e) { } A.erro = null; A.carregado = false; ouvir(); setTimeout(() => go(A.view, true), 1500); }; }
+function ligarErro(el) { const b = $('#dg-re', el); if (b) b.onclick = async () => { b.disabled = true; b.textContent = 'Testando…'; try { await FB.auth.currentUser.getIdToken(true); } catch(e){self.__eng&&__eng(e)} A.erro = null; A.carregado = false; ouvir(); setTimeout(() => go(A.view, true), 1500); }; }
 function vGeral(el) {
   if (A.erro && !A.tenants.length) { el.innerHTML = painelErro(); ligarErro(el); return; }
   if (!A.carregado) { el.innerHTML = '<div class="panel empty">Carregando empresas…</div>'; return; }
@@ -941,7 +943,7 @@ function supChat(prot) {
     <div id="sc-rp" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px"></div><div class="row" style="gap:8px;margin-top:8px;align-items:flex-end"><textarea class="inp" id="sc-t" rows="2" placeholder="Responder ao cliente..." style="flex:1"></textarea><button class="btn" id="sc-env">Enviar</button></div>
     <div class="row" style="gap:8px;margin-top:10px"><label class="hint" for="sc-st">Situação</label><select class="inp" id="sc-st" style="width:auto">${opts(Object.entries(SUP_ST), x0.status)}</select></div>`,
     { size: 'lg', onMount: m => {
-      A.supAberto = des; des(); if (x0.naoLidoDono) FB.db.doc(`suporte/${prot}`).update({ naoLidoDono: false }).catch(() => {});
+      A.supAberto = des; des(); if (x0.naoLidoDono) FB.db.doc(`suporte/${prot}`).update({ naoLidoDono: false }).catch(__e=>{self.__eng&&__eng(__e)});
       const env = async () => { const t = $('#sc-t', m).value.trim(); if (!t) return; const x = A.sup.find(y => y.protocolo === prot), msg = { id: Math.random().toString(36).slice(2, 10), de: 'dono', t, em: new Date().toISOString(), por: nomeEu(), porEmail: emailEu() };
         try { await FB.db.doc(`suporte/${prot}`).update({ msgs: firebase.firestore.FieldValue.arrayUnion(msg), naoLidoRh: true, naoLidoDono: false, atualizadoEm: msg.em, ...(x.status === 'bot' ? { status: 'analise' } : {}), ...(!x.atendenteEmail ? { atendente: nomeEu(), atendenteEmail: emailEu() } : {}) }); $('#sc-t', m).value = ''; logEq('sup-msg', `Respondeu o protocolo ${prot} · ${x.empresa || ''}`); } catch (e) { toast('Não foi possível enviar: ' + (e.code || e.message), true); } };
       const rps = () => { const minhas = (A.respostas || {}).lista || [], l = [...RESP_PADRAO, ...minhas]; let k = 0; $('#sc-rp', m).innerHTML = `<select class="inp" id="sc-rsel" style="width:auto;max-width:100%" aria-label="Respostas prontas"><option value="">Respostas prontas…</option>${RESP_GRUPOS.map(([g, gl]) => `<optgroup label="${g}">${gl.map(([t]) => `<option value="${k++}">${esc(t)}</option>`).join('')}</optgroup>`).join('')}${minhas.length ? `<optgroup label="Minhas respostas">${minhas.map(r => `<option value="${k++}">${esc(r.titulo)}</option>`).join('')}</optgroup>` : ''}</select><select class="inp" id="sc-lsel" style="width:auto" aria-label="Inserir link"><option value="">Inserir link…</option>${LINKS_NX.slice(0, LINKS_CLIENTE).map(([t], i) => `<option value="${i}">${t}</option>`).join('')}</select>` + '<button type="button" class="btn ghost sm" id="sc-rps" style="border:1px dashed var(--line);border-radius:999px">Salvar como resposta pronta</button>';
@@ -957,15 +959,15 @@ function supChat(prot) {
         try { await FB.db.doc(`suporte/${prot}`).update({ status: v, msgs: firebase.firestore.FieldValue.arrayUnion(msg), naoLidoRh: true, atualizadoEm: msg.em, ...(v === 'concluido' ? { concluidoEm: msg.em, concluidoPor: emailEu() } : {}) }); toast(`Protocolo ${prot}: ${SUP_ST[v]}.`); logEq('sup-status', `Protocolo ${prot}: ${SUP_ST[v]}`); } catch (er) { toast('Não foi possível mudar: ' + (er.code || er.message), true); } }; } });
 }
 async function painelIA(el) {
-  if ($('#ia-p', el)) return; let antigas = false; try { const d = (await FB.db.doc('plataforma/ia').get()).data() || {}; antigas = !!(d.groqKey || d.claudeKey || d.workspace); } catch (e) { }
+  if ($('#ia-p', el)) return; let antigas = false; try { const d = (await FB.db.doc('plataforma/ia').get()).data() || {}; antigas = !!(d.groqKey || d.claudeKey || d.workspace); } catch(e){self.__eng&&__eng(e)}
   el.insertAdjacentHTML('beforeend', `<section class="panel" id="ia-p"><h2 style="margin-bottom:4px">Assistente de IA</h2><p class="hint" style="margin-top:0">As chaves da Groq e da Anthropic ficam guardadas como segredos no servidor do NEXUM RH (Cloudflare), e não no código nem no banco. Para trocar uma chave, troque o segredo no painel da Cloudflare. O servidor confere o login e limita o uso por pessoa.</p>
     <div class="row" style="gap:8px"><button class="btn sec" id="ia-t">Testar a IA</button>${antigas ? '<button class="btn danger" id="ia-del">Apagar chaves antigas do banco</button>' : ''}</div><p class="hint" id="ia-r" style="margin:8px 0 0">${antigas ? 'Ainda há chaves antigas guardadas no banco (plataforma/ia). Elas não são mais usadas e podem ser apagadas.' : 'Nenhuma chave guardada no banco.'}</p></section>`);
   const del = $('#ia-del', el); if (del) del.onclick = async () => { try { const F = firebase.firestore.FieldValue; await FB.db.doc('plataforma/ia').set({ groqKey: F.delete(), claudeKey: F.delete(), workspace: F.delete(), atualizadoEm: new Date().toISOString() }, { merge: true }); del.remove(); $('#ia-r', el).textContent = 'Chaves antigas apagadas do banco.'; toast('Chaves antigas apagadas.'); } catch (e) { toast('Não foi possível apagar: ' + (e.code || e.message), true); } };
   $('#ia-t', el).onclick = async () => { const r0 = $('#ia-r', el); r0.textContent = 'Testando…';
     const msg = (r) => r.ok ? 'funcionando' : r.status === 401 ? 'login recusado' : r.status === 503 ? 'sem chave no servidor' : r.status === 429 ? 'limite de uso atingido' : `erro ${r.status}`;
     let g = 'sem conexão', c = 'sem conexão';
-    try { g = msg(await iaFetch('/ia/groq', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'openai/gpt-oss-120b', max_tokens: 20, messages: [{ role: 'user', content: 'Responda só: ok' }] }) })); } catch (e) { }
-    try { c = msg(await iaFetch('/ia/claude', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 20, messages: [{ role: 'user', content: 'Responda só: ok' }] }) })); } catch (e) { }
+    try { g = msg(await iaFetch('/ia/groq', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'openai/gpt-oss-120b', max_tokens: 20, messages: [{ role: 'user', content: 'Responda só: ok' }] }) })); } catch(e){self.__eng&&__eng(e)}
+    try { c = msg(await iaFetch('/ia/claude', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 20, messages: [{ role: 'user', content: 'Responda só: ok' }] }) })); } catch(e){self.__eng&&__eng(e)}
     r0.textContent = `Groq: ${g}. Anthropic: ${c}.`; };
 }
 
@@ -1004,7 +1006,7 @@ function confirmarPedido(p) {
           await FB.db.collection('pagamentos').add({ tid: t.id, empresa: t.nome, plano: p.plano, meses: p.meses, valor: +p.total || 0, forma: p.forma === 'cartao' ? 'cartão' : 'link de pagamento', data: iso(hoje()), obs: `Pedido ${p.numero} do site`, validadeAte: iso(fim), registradoEm: new Date().toISOString() }); }
         const i = $('#cp-i', m); if (i && i.checked && ind) { const bi = pd(ind.expira) >= hoje() ? pd(ind.expira) : hoje(); await FB.db.doc(`tenants/${ind.id}`).update({ expiraTs: firebase.firestore.Timestamp.fromDate(addD(bi, 31)) }); }
         await FB.db.doc(`contratacoes/${p.id}`).update({ status: 'pago', pagoEm: new Date().toISOString(), tenantId: tid, indicacaoCreditada: !!(i && i.checked && ind) });
-        if (p.cupom) await FB.db.doc(`cupons/${String(p.cupom).toUpperCase()}`).update({ usos: firebase.firestore.FieldValue.increment(1) }).catch(() => { });
+        if (p.cupom) await FB.db.doc(`cupons/${String(p.cupom).toUpperCase()}`).update({ usos: firebase.firestore.FieldValue.increment(1) }).catch(__e=>{self.__eng&&__eng(__e)});
         { const tt = A.tenants.find(x => x.id === tid), cod = p.revenda || (tt && tt.revenda); if (tt && cod) await registrarComissao(cod, tt, +p.total || 0, p.plano, `Pedido ${p.numero} do site`); }
         closeModal(); toast(so ? 'Pedido marcado como pago.' : 'Pagamento confirmado e licença liberada.');
       } catch (e) { b.disabled = false; toast('Não foi possível confirmar: ' + (e.code || e.message), true); } } });
@@ -1029,7 +1031,7 @@ async function registrarComissao(cod, t, valor, plano, obs) {
     await FB.db.doc(`revendaClientes/${t.id}`).set({ codigo: c.revCodigo, contadorUid: c.id, tid: t.id, empresa: t.nome, plano: plano || t.plano, desde: (REV.cli.find(x => x.id === t.id) || {}).desde || agora, atualizadoEm: agora });
     const d = { codigo: c.revCodigo, contadorUid: c.id, contador: c.nome, tid: t.id, empresa: t.nome, plano: plano || t.plano, valor: +valor, pct, comissao: Math.round(+valor * pct) / 100, status: 'a_pagar', em: agora, obs: obs || '' };
     const r = await FB.db.collection('revendaComissoes').add(d); REV.com.push({ id: r.id, ...d }); if (!REV.cli.some(x => x.id === t.id)) REV.cli.push({ id: t.id, contadorUid: c.id, empresa: t.nome });
-    if (t.revenda !== c.revCodigo) await FB.db.doc(`tenants/${t.id}`).update({ revenda: c.revCodigo }).catch(() => { });
+    if (t.revenda !== c.revCodigo) await FB.db.doc(`tenants/${t.id}`).update({ revenda: c.revCodigo }).catch(__e=>{self.__eng&&__eng(__e)});
     toast(`Comissão de ${brl(d.comissao)} registrada para ${c.nome}.`);
   } catch (e) { console.warn('[revenda]', e); toast('Não foi possível registrar a comissão: ' + (e.code || e.message), true); }
 }
@@ -1076,9 +1078,9 @@ const iso30 = () => new Date(Date.now() - 30 * 864e5).toISOString(), isoD = n =>
 A.saude = A.saude || {};
 async function medirSaude(t) {
   const [lg, pt, co] = await Promise.all([
-    FB.db.collection(`tenants/${t.id}/logins`).where('em', '>=', iso30()).get().catch(() => null),
-    FB.db.collection(`tenants/${t.id}/ponto`).where('data', '>=', isoD(7)).get().catch(() => null),
-    FB.db.collection(`tenants/${t.id}/colab`).get().catch(() => null)]);
+    FB.db.collection(`tenants/${t.id}/logins`).where('em', '>=', iso30()).get().catch(__e=>(self.__eng&&__eng(__e),null)),
+    FB.db.collection(`tenants/${t.id}/ponto`).where('data', '>=', isoD(7)).get().catch(__e=>(self.__eng&&__eng(__e),null)),
+    FB.db.collection(`tenants/${t.id}/colab`).get().catch(__e=>(self.__eng&&__eng(__e),null))]);
   const logins = lg ? lg.docs.map(d => d.data()) : [], rh = logins.filter(x => x.tipo === 'rh'), ult = logins.map(x => x.em).sort().pop() || '', ultRh = rh.map(x => x.em).sort().pop() || '';
   const colab = co ? co.docs.map(d => d.data()).filter(c => c.status !== 'desligado') : [], portal = colab.filter(c => c.portal && c.portal.ativo !== false).length, batidas = pt ? pt.docs.reduce((s, d) => s + ((d.data().marc || []).length), 0) : 0;
   const sup = (A.sup || []).filter(x => x.tid === t.id && ['bot', 'analise'].includes(x.status)).length;
@@ -1163,7 +1165,7 @@ async function vNF(el) {
     { size: 'lg', foot: '<button class="btn sec" data-close>Cancelar</button><button class="btn" id="ne-ok">Salvar</button>', onMount: m => $('#ne-ok', m).onclick = async () => { const d = { cnpj: $('#ne-c', m).value.trim(), razao: $('#ne-r', m).value.trim(), im: $('#ne-i', m).value.trim(), municipio: $('#ne-m', m).value.trim(), servico: $('#ne-s', m).value.trim(), aliquota: num($('#ne-a', m).value), descricao: $('#ne-d', m).value.trim(), portal: $('#ne-u', m).value.trim(), consulta: $('#ne-k', m).value.trim() };
       try { await FB.db.doc('plataforma/nfse').set(d); closeModal(); toast('Dados do emissor salvos.'); vNF(el); } catch (e) { toast(e.code || e.message, true); } } });
   const emitir = async p => {
-    const t = tById(p.tid) || { nome: p.empresa, cnpj: '', email: '' }; let emp = {}; try { const c = await FB.db.doc(`tenants/${p.tid}/meta/config`).get(); emp = (c.exists && c.data().empresa) || {}; if (typeof emp === 'string') emp = JSON.parse(emp.slice(2)); } catch (e) { }
+    const t = tById(p.tid) || { nome: p.empresa, cnpj: '', email: '' }; let emp = {}; try { const c = await FB.db.doc(`tenants/${p.tid}/meta/config`).get(); emp = (c.exists && c.data().empresa) || {}; if (typeof emp === 'string') emp = JSON.parse(emp.slice(2)); } catch(e){self.__eng&&__eng(e)}
     const fim = p.validadeAte ? new Date(p.validadeAte + 'T12:00') : null, ini = fim ? addD(fim, -(30 * (p.meses || 1) - 1)) : null, f = d => d ? d.toLocaleDateString('pt-BR') : '';
     const desc = String(cfg.descricao || 'Licença de uso do software NEXUM RH ({plano}), referente ao período de {inicio} a {fim}.').replace('{plano}', (PLANOS[p.plano] || {}).nome || p.plano || '').replace('{inicio}', f(ini)).replace('{fim}', f(fim)).replace('{empresa}', t.nome);
     const iss = cfg.aliquota ? Math.round(num(p.valor) * cfg.aliquota) / 100 : 0;
@@ -1282,7 +1284,7 @@ async function vEquipeNx(el) {
   if (A.papel !== 'dono') { el.innerHTML = '<div class="panel empty"><b>Acesso só do proprietário</b></div>'; return; }
   let d = {}; try { const s = await FB.db.doc('plataforma/equipe').get(); d = s.exists ? s.data() : {}; } catch (e) { el.innerHTML = `<section class="panel"><p style="margin:0">Não foi possível ler a equipe (${esc(e.code || e.message)}). Publique as regras novas do Firestore.</p></section>`; return; }
   const m = d.membros || {}; let l = Object.entries(m).sort((a, b) => (a[1].nome || a[0]).localeCompare(b[1].nome || b[0]));
-  { const sem = l.filter(([, x]) => !nxMat68(x)); if (sem.length) { const us = l.map(([, x]) => nxMat68(x)).filter(Boolean); sem.forEach(([e]) => { const id = nxId68(us), ant = m[e].id; us.push(id); m[e] = { ...m[e], id, matricula: id, ...(ant && !m[e].idAntigo ? { idAntigo: ant } : {}) }; }); try { await FB.db.doc('plataforma/equipe').set({ membros: m, atualizadoEm: new Date().toISOString() }); } catch (e) { } l = Object.entries(m).sort((a, b) => (a[1].nome || a[0]).localeCompare(b[1].nome || b[0])); } }
+  { const sem = l.filter(([, x]) => !nxMat68(x)); if (sem.length) { const us = l.map(([, x]) => nxMat68(x)).filter(Boolean); sem.forEach(([e]) => { const id = nxId68(us), ant = m[e].id; us.push(id); m[e] = { ...m[e], id, matricula: id, ...(ant && !m[e].idAntigo ? { idAntigo: ant } : {}) }; }); try { await FB.db.doc('plataforma/equipe').set({ membros: m, atualizadoEm: new Date().toISOString() }); } catch(e){self.__eng&&__eng(e)} l = Object.entries(m).sort((a, b) => (a[1].nome || a[0]).localeCompare(b[1].nome || b[0])); } }
   el.innerHTML = `<section class="panel"><div class="row" style="gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:260px"><h2 style="margin:0 0 4px">Equipe da NEXUM</h2><p class="hint" style="margin:0">Dê acesso para quem trabalha com você, cada um vendo só a sua parte. O e-mail e a senha de proprietário continuam só com você.</p></div><button class="btn" id="eq-n">Adicionar pessoa</button></div>
     <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--pri-s,#EEF3FF)"><span style="flex:1;min-width:220px"><b>Link do Portal da Equipe</b><br><span class="hint">${esc(URL_EQUIPE)}</span></span><a class="btn sec sm" href="${esc(URL_EQUIPE)}" target="_blank" rel="noopener">Abrir</a><button class="btn sm" id="eq-cp">Copiar link</button></div>
     <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-radius:10px"><span style="flex:1;min-width:220px"><b>NEX: metas e comissões da equipe</b><br><span class="hint">Cada pessoa instala no celular como app e entra com a matrícula e a senha, que vão por e-mail em "Mandar acesso" ou "Nova senha". Em "Metas do mês" (aqui no Painel) você coloca a meta de cada um. ${esc(URL_NEX68)}</span></span><button class="btn sec sm" id="eq-mt">Metas do mês</button><button class="btn sm" id="eq-nx">Copiar link</button></div></section>
@@ -1297,7 +1299,7 @@ async function vEquipeNx(el) {
   $('#eq-n', el).onclick = () => modal('Adicionar pessoa à equipe', `<div class="grid"><div class="fld"><label for="en-n">Nome</label><input class="inp" id="en-n"></div><div class="fld"><label for="en-e">E-mail</label><input class="inp" type="email" id="en-e"></div><div class="fld"><label for="en-p">Função</label><select class="inp" id="en-p">${opts(Object.entries(PAPEL_NX).map(([k, v]) => [k, v[0]]), 'suporte')}</select></div><div class="fld"><label for="en-s">Senha inicial</label><input class="inp" id="en-s" value="${Math.random().toString(36).slice(2, 10)}"></div></div><p class="hint">Se a pessoa já tiver conta com este e-mail, a senha é ignorada: ela entra com a senha que já usa.</p>`,
     { foot: '<button class="btn sec" data-close>Cancelar</button><button class="btn" id="en-ok">Adicionar</button>', onMount: md => $('#en-ok', md).onclick = async () => { const e = $('#en-e', md).value.trim().toLowerCase(), nm = $('#en-n', md).value.trim(), s = $('#en-s', md).value; if (!/^\S+@\S+\.\S+$/.test(e) || nm.length < 2) return toast('Informe nome e e-mail válidos.', true); if (DONO_EMAILS.map(x => x.toLowerCase()).includes(e)) return toast('Este e-mail já é de proprietário.', true);
       const b = $('#en-ok', md); b.disabled = true; let criado = false;
-      try { const aux = firebase.initializeApp(FIREBASE_CONFIG, 'nx-eq-' + Date.now()).auth(); await aux.setPersistence(firebase.auth.Auth.Persistence.NONE); try { await aux.createUserWithEmailAndPassword(e, s); criado = true; } catch (er) { if (er.code !== 'auth/email-already-in-use') throw er; } await aux.signOut().catch(() => { });
+      try { const aux = firebase.initializeApp(FIREBASE_CONFIG, 'nx-eq-' + Date.now()).auth(); await aux.setPersistence(firebase.auth.Auth.Persistence.NONE); try { await aux.createUserWithEmailAndPassword(e, s); criado = true; } catch (er) { if (er.code !== 'auth/email-already-in-use') throw er; } await aux.signOut().catch(__e=>{self.__eng&&__eng(__e)});
         const ant = m[e] || {}, nid = nxMat68(ant) || nxId68(Object.values(m).map(x => nxMat68(x)).filter(Boolean));
         await grava({ ...m, [e]: { nome: nm, papel: $('#en-p', md).value, ativo: true, desde: new Date().toISOString(), id: nid, matricula: nid, ...(ant.id && ant.id !== nid ? { idAntigo: ant.id } : (ant.idAntigo ? { idAntigo: ant.idAntigo } : {})) } }); closeModal();
         let enviado = ''; try { await emailAcesso68(e, criado ? s : ''); enviado = `<p style="margin-top:0">Mandei para <b>${esc(e)}</b> a matrícula${criado ? ' e a senha' : ''} por e-mail. Se preferir, passe também:</p>`; } catch (er) { enviado = `<p class="hint" style="margin-top:0">Não foi possível mandar o e-mail (${esc(er.message)}). Envie para ${esc(nm)}:</p>`; }
@@ -1429,14 +1431,14 @@ const waAgo = s => { const d = (Date.now() - new Date(s).getTime()) / 60e3; if (
 const waRef = id => FB.db.collection('wa_conversas').doc(id);
 
 async function crmCfg() {
-  if (CRM.cfg) return CRM.cfg; let c = {}; try { const s = await FB.db.doc('plataforma/crm').get(); c = s.exists ? s.data() : {}; } catch (e) { }
+  if (CRM.cfg) return CRM.cfg; let c = {}; try { const s = await FB.db.doc('plataforma/crm').get(); c = s.exists ? s.data() : {}; } catch(e){self.__eng&&__eng(e)}
   const f = {}; Object.keys(CRM_FILAS).forEach(k => { const x = (c.filas || {})[k] || {}; f[k] = { msgs: Array.isArray(x.msgs) && x.msgs.length ? x.msgs : CRM_MSG_PADRAO[k].map(([t, txt]) => ({ t, txt })) }; });
   const r = c.robo || {}, robo = { ...WA_ROBO, ...r, transf: { ...WA_ROBO.transf, ...(r.transf || {}) } };
   robo.opcoes = WA_ROBO.opcoes.map(o => { const x = (r.opcoes || []).find(y => y.fila === o.fila); return x ? { ...o, ...x } : o; });
   if (Array.isArray(r.opcoes) && r.opcoes.length) { const ord = r.opcoes.map(o => o.fila); robo.opcoes.sort((a, b) => (ord.indexOf(a.fila) + 99) % 99 - (ord.indexOf(b.fila) + 99) % 99); }
   return CRM.cfg = { filas: f, robo };
 }
-function waBeep() { try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = 880; g.gain.value = .06; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + .18); setTimeout(() => c.close(), 400); } catch (e) { } }
+function waBeep() { try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = 880; g.gain.value = .06; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + .18); setTimeout(() => c.close(), 400); } catch(e){self.__eng&&__eng(e)} }
 function waOuvir() {
   if (WA.ini || !FB_ON) return; WA.ini = true; let prim = true;
   const u2 = FB.db.collection('wa_conversas').orderBy('atualizadoEm', 'desc').limit(400).onSnapshot(s => {
@@ -1458,7 +1460,7 @@ async function waIA(sistema, usuario, max = 400) {
   const k = await waChaveIA(); if (!k) return null;
   for (const modelo of ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b']) {
     try { const r = await iaFetch('/ia/groq', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: modelo, temperature: .3, max_tokens: max, messages: [{ role: 'system', content: sistema }, { role: 'user', content: usuario }] }) });
-      if (r.ok) { const j = await r.json(), t = j.choices && j.choices[0] && j.choices[0].message.content; if (t) return String(t).trim(); } } catch (e) { } }
+      if (r.ok) { const j = await r.json(), t = j.choices && j.choices[0] && j.choices[0].message.content; if (t) return String(t).trim(); } } catch(e){self.__eng&&__eng(e)} }
   return null;
 }
 /* a IA descobre o assunto: número do menu ou texto livre */
@@ -1537,11 +1539,11 @@ function waChat(id) {
       onClose: () => { un.forEach(f => f()); WA.aberto = null; setTimeout(redesenhar, 50); } });
   const ta = $('#wc-t', m), add = t => { ta.value = (ta.value.trim() ? ta.value.trim() + '\n\n' : '') + t; ta.focus(); };
   const notas = () => { $('#wc-nl', m).innerHTML = (c.notas || []).slice().reverse().map(n => `<li style="display:block;padding:6px 0"><div>${esc(n.t)}</div><div class="hint" style="font-size:12px">${new Date(n.em).toLocaleString('pt-BR').slice(0, 17)} · ${esc(String(n.por || '').split('@')[0])}</div></li>`).join('') || '<li class="hint">Nenhuma anotação.</li>'; };
-  notas(); if ((+c.naoLidas || 0) > 0) waRef(id).set({ naoLidas: 0 }, { merge: true }).catch(() => { });
+  notas(); if ((+c.naoLidas || 0) > 0) waRef(id).set({ naoLidas: 0 }, { merge: true }).catch(__e=>{self.__eng&&__eng(__e)});
   const ouvirMsgs = cid => { un.forEach(f => f()); un = [];
     un.push(waRef(cid).collection('msgs').orderBy('em', 'desc').limit(150).onSnapshot(s => { const box = $('#wc-m'); if (!box) return; const l = s.docs.map(d => d.data()).reverse(); ult = l; const fim = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
       box.innerHTML = l.map(bal).join('') || '<p class="hint">Nenhuma mensagem ainda. Escreva abaixo para começar.</p>'; if (fim || !box.dataset.ok) { box.scrollTop = box.scrollHeight; box.dataset.ok = 1; } }, () => { }));
-    un.push(waRef(cid).onSnapshot(s => { if (!s.exists) return; const d = { id: s.id, ...s.data() }; if (d.movidoPara) { WA.aberto = d.movidoPara; id = d.movidoPara; ouvirMsgs(d.movidoPara); return; } c = d; notas(); const sc = $('#wc-col'); if (sc && document.activeElement !== sc) sc.value = c.coluna || 'ia'; if ((+c.naoLidas || 0) > 0 && WA.aberto === c.id) waRef(c.id).set({ naoLidas: 0 }, { merge: true }).catch(() => { }); }, () => { })); };
+    un.push(waRef(cid).onSnapshot(s => { if (!s.exists) return; const d = { id: s.id, ...s.data() }; if (d.movidoPara) { WA.aberto = d.movidoPara; id = d.movidoPara; ouvirMsgs(d.movidoPara); return; } c = d; notas(); const sc = $('#wc-col'); if (sc && document.activeElement !== sc) sc.value = c.coluna || 'ia'; if ((+c.naoLidas || 0) > 0 && WA.aberto === c.id) waRef(c.id).set({ naoLidas: 0 }, { merge: true }).catch(__e=>{self.__eng&&__eng(__e)}); }, () => { })); };
   ouvirMsgs(id);
   const enviar = async () => { const t = ta.value.trim(); if (!t) return; const b = $('#wc-env', m); b.disabled = true; try { if (await waEnviar(c, t)) ta.value = ''; } catch (e) { toast(crmErro(e), true); } b.disabled = false; ta.focus(); };
   $('#wc-env', m).onclick = enviar; ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); enviar(); } };
@@ -1663,7 +1665,7 @@ if (!document.getElementById('wa-css')) document.head.insertAdjacentHTML('before
 .wq-a{border:1px solid var(--line,#DDE3F0);border-radius:12px;padding:12px 14px;background:#F7F9FD}.wq-a p{margin:6px 0 0;font-size:13.5px}
 #wq svg{width:100%;height:auto;display:block}
 </style>`);
-setInterval(() => { try { if (FB_ON && A.user && (A.papel === 'dono' || podeVer('crm'))) { waOuvir(); waBadge(); waLeads(); } } catch (e) { } }, 4000);
+setInterval(() => { try { if (FB_ON && A.user && (A.papel === 'dono' || podeVer('crm'))) { waOuvir(); waBadge(); waLeads(); } } catch(e){self.__eng&&__eng(e)} }, 4000);
 
 /* ---------- Implantação ---------- */
 const IMPL_PASSOS = [
@@ -1676,9 +1678,9 @@ const IMPL_PASSOS = [
   ['holerite', 'Holerite no portal', 'Publicar os holerites no portal, para a equipe assinar pelo celular.']
 ];
 async function medirImpl(t) {
-  const c = FB.db.collection.bind(FB.db), lim = p => c(p).limit(1).get().then(s => !s.empty).catch(() => false);
-  const [cfg, co, pt, fo, ho] = await Promise.all([FB.db.doc(`tenants/${t.id}/meta/config`).get().catch(() => null), c(`tenants/${t.id}/colab`).get().catch(() => null), lim(`tenants/${t.id}/ponto`), lim(`tenants/${t.id}/folhas`), lim(`tenants/${t.id}/holerites`)]);
-  let cf = cfg && cfg.exists ? cfg.data() : {}; if (typeof cf.v === 'string') { try { cf = JSON.parse(cf.v); } catch (e) { } }
+  const c = FB.db.collection.bind(FB.db), lim = p => c(p).limit(1).get().then(s => !s.empty).catch(__e=>(self.__eng&&__eng(__e),false));
+  const [cfg, co, pt, fo, ho] = await Promise.all([FB.db.doc(`tenants/${t.id}/meta/config`).get().catch(__e=>(self.__eng&&__eng(__e),null)), c(`tenants/${t.id}/colab`).get().catch(__e=>(self.__eng&&__eng(__e),null)), lim(`tenants/${t.id}/ponto`), lim(`tenants/${t.id}/folhas`), lim(`tenants/${t.id}/holerites`)]);
+  let cf = cfg && cfg.exists ? cfg.data() : {}; if (typeof cf.v === 'string') { try { cf = JSON.parse(cf.v); } catch(e){self.__eng&&__eng(e)} }
   const e = cf.empresa || {}, cols = co ? co.docs.map(d => d.data()).filter(x => x.status !== 'desligado') : [];
   const ok = { empresa: !!(e.cnpj && e.cidade), colab: cols.length > 0, loja: (cf.lojas || []).length > 0, portal: cols.some(x => x.portal && x.portal.ativo), ponto: pt, folha: fo, holerite: ho };
   const feitos = IMPL_PASSOS.filter(p => ok[p[0]]).map(p => p[0]);
@@ -1692,7 +1694,7 @@ async function vImpl(el) {
   for (const t of ts) if (!A.impl[t.id] || Date.now() - A.impl[t.id].em > 10 * 60000) {
     try { A.impl[t.id] = await medirImpl(t); } catch (e) { A.impl[t.id] = { ok: {}, feitos: [], pct: 0, colab: 0, em: Date.now(), erro: true }; }
     const ant = t.implantacao || {}, m = A.impl[t.id];
-    if (A.papel === 'dono' && !m.erro && ant.pct !== m.pct) { const agora = new Date().toISOString(), mud = ant.pct == null && m.pct === 0 && t.criadoEm ? new Date(t.criadoEm + (t.criadoEm.length <= 10 ? 'T12:00:00' : '')).toISOString() : agora; t.implantacao = { pct: m.pct, feitos: m.feitos, mudouEm: mud, atualizadoEm: agora }; FB.db.doc(`tenants/${t.id}`).update({ implantacao: t.implantacao }).catch(() => { }); }
+    if (A.papel === 'dono' && !m.erro && ant.pct !== m.pct) { const agora = new Date().toISOString(), mud = ant.pct == null && m.pct === 0 && t.criadoEm ? new Date(t.criadoEm + (t.criadoEm.length <= 10 ? 'T12:00:00' : '')).toISOString() : agora; t.implantacao = { pct: m.pct, feitos: m.feitos, mudouEm: mud, atualizadoEm: agora }; FB.db.doc(`tenants/${t.id}`).update({ implantacao: t.implantacao }).catch(__e=>{self.__eng&&__eng(__e)}); }
   }
   if (A.view !== 'impl' || !$('#im-b', el)) return;
   const dias = s => s ? Math.max(0, Math.floor((Date.now() - new Date(s)) / 864e5)) : null;
@@ -1839,14 +1841,14 @@ function painelLeadsSup(el) {
   $$('[data-ldc]', el).forEach(b => b.onclick = () => { const x = A.leads.find(y => y.id === b.dataset.ldc); modal(`Conversa · ${esc(x.nome || '')}`, `<div style="display:flex;flex-direction:column;gap:8px">${(x.conversa || []).map(m => `<div style="align-self:${m.r === 'u' ? 'flex-end' : 'flex-start'};background:${m.r === 'u' ? 'var(--pri-s,#E8F0FF)' : '#F4F6FB'};padding:8px 12px;border-radius:12px;max-width:85%;white-space:pre-wrap">${esc(m.t)}</div>`).join('') || '<p class="hint">Sem conversa registrada.</p>'}</div>`, { size: 'lg', foot: `<a class="btn" target="_blank" rel="noopener" href="${waLead(x)}">Responder no WhatsApp</a><button class="btn sec" data-close>Fechar</button>` }); });
   const g = $('[data-goleads]', el); if (g) g.onclick = () => go('leads');
 }
-{ const _ou8 = ouvir; ouvir = function () { const r = _ou8.apply(this, arguments); try { ouvirLeads(); } catch (e) { } return r; }; }
-{ const _ra8 = renderApp; renderApp = function () { const r = _ra8.apply(this, arguments); try { badgeLeads(); } catch (e) { } return r; }; }
+{ const _ou8 = ouvir; ouvir = function () { const r = _ou8.apply(this, arguments); try { ouvirLeads(); } catch(e){self.__eng&&__eng(e)} return r; }; }
+{ const _ra8 = renderApp; renderApp = function () { const r = _ra8.apply(this, arguments); try { badgeLeads(); } catch(e){self.__eng&&__eng(e)} return r; }; }
 
 /* ---------- Links fixos do Mercado Pago (aparecem na aba Plano do RH dos clientes) ---------- */
 const MP_PLANOS = [['essencial', 'Essencial'], ['profissional', 'Profissional'], ['empresa', 'Empresa'], ['recrutamento', 'Recrutamento e Seleção (adicional)']], MP_MESES = [1, 3, 6, 12];
 async function painelLinksMP(el) {
   if (A.papel !== 'dono' || $('#mpl-p', el)) return; let mp = {};
-  try { const s = await FB.db.doc('plataforma/mp').get(); mp = s.exists ? s.data() : {}; } catch (e) { }
+  try { const s = await FB.db.doc('plataforma/mp').get(); mp = s.exists ? s.data() : {}; } catch(e){self.__eng&&__eng(e)}
   const L = mp.links || {};
   el.insertAdjacentHTML('beforeend', `<section class="panel" id="mpl-p" style="max-width:920px"><h2 style="margin-bottom:4px">Links de pagamento do Mercado Pago</h2>
     <p class="hint" style="margin-top:0">Crie cada link no app do Mercado Pago (<b>Cobrar &gt; Link de pagamento</b>, com valor fixo) e cole aqui. Eles aparecem na aba <b>Plano</b> do RH dos clientes, ao lado do PIX. Quando o cliente pagar, o Mercado Pago avisa você e você renova o período em <b>Empresas</b>. O que ficar em branco não aparece.</p>
@@ -1875,7 +1877,7 @@ async function backupCompleto(onProg) {
   out.falhas = falhas; return out;
 }
 async function painelBackup(el) {
-  if (A.papel !== 'dono' || $('#bk-p', el)) return; let ult = ''; try { ult = localStorage.getItem('nexum:backup:ultimo') || ''; } catch (e) { }
+  if (A.papel !== 'dono' || $('#bk-p', el)) return; let ult = ''; try { ult = localStorage.getItem('nexum:backup:ultimo') || ''; } catch(e){self.__eng&&__eng(e)}
   el.insertAdjacentHTML('beforeend', `<section class="panel" id="bk-p" style="max-width:720px"><h2 style="margin-bottom:4px">Backup completo</h2>
     <p class="hint" style="margin-top:0">Baixa todos os dados do NEXUM RH (empresas, funcionários, ponto, folhas, documentos, pagamentos, pedidos, suporte e configurações) em um arquivo <b>.json</b>. Guarde no seu computador e também em um lugar fora dele (Google Drive, pen drive). O ideal é fazer uma vez por semana.</p>
     <div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn" id="bk-go">Baixar backup completo</button><span class="hint" id="bk-st" role="status">${ult ? 'Último backup neste computador: ' + new Date(ult).toLocaleString('pt-BR') : 'Nenhum backup feito neste computador ainda.'}</span></div>
@@ -1883,7 +1885,7 @@ async function painelBackup(el) {
   $('#bk-go', el).onclick = async () => { const b = $('#bk-go', el), st = $('#bk-st', el); b.disabled = true;
     try { const d = await backupCompleto(m => { st.textContent = m; }); const txt = JSON.stringify(d), blob = new Blob([txt], { type: 'application/json' }), url = URL.createObjectURL(blob), a2 = document.createElement('a');
       a2.href = url; a2.download = `nexum-backup-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a2); a2.click(); a2.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
-      const agora = new Date().toISOString(); try { localStorage.setItem('nexum:backup:ultimo', agora); } catch (e) { }
+      const agora = new Date().toISOString(); try { localStorage.setItem('nexum:backup:ultimo', agora); } catch(e){self.__eng&&__eng(e)}
       const n = Object.keys(d.empresas).length, kb = Math.round(txt.length / 1024);
       st.textContent = `Pronto: ${n} empresa(s), ${kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB'}.${d.falhas.length ? ` ${d.falhas.length} parte(s) não puderam ser lidas.` : ''}`;
       toast(d.falhas.length ? 'Backup baixado, mas algumas partes não foram lidas. Publique as regras novas do Firestore.' : 'Backup baixado.', !!d.falhas.length); }
@@ -2007,7 +2009,7 @@ function supDestaque() {
   if (!bar) { main.insertAdjacentHTML('afterbegin', `<div id="sup-alerta" role="status">${tx}</div>`); bar = $('#sup-alerta'); } else if (bar.dataset.n !== String(n)) bar.innerHTML = tx;
   bar.dataset.n = n; const ir = $('#sa-ir'); if (ir) ir.onclick = () => go('sup');
 }
-setInterval(() => { try { if (A.user) supDestaque(); } catch (e) { } }, 1500);
+setInterval(() => { try { if (A.user) supDestaque(); } catch(e){self.__eng&&__eng(e)} }, 1500);
 document.head.insertAdjacentHTML('beforeend', `<style>
 .side .nav button.nav-sup{position:relative;background:rgba(43,123,255,.14);border:1px solid rgba(90,150,255,.35);margin:4px 0 8px}
 .side .nav button.nav-sup.pend{background:rgba(220,38,38,.16);border-color:rgba(248,113,113,.55)}
@@ -2037,7 +2039,7 @@ function anexoAbrir(data, nome) {
 A.anxCache = A.anxCache || {};
 async function anexoBuscar(prot, id) { if (A.anxCache[id]) return A.anxCache[id]; const s = await FB.db.doc(`suporte/${prot}/anexos/${id}`).get(); if (!s.exists) throw new Error('Anexo não encontrado.'); return A.anxCache[id] = s.data(); }
 function anexoChip(prot, m) { const a = m.anexo; if (!a) return ''; const img = /^image\//.test(a.tipo); return `<button type="button" class="sc-anx" data-anx="${esc(prot)}|${esc(a.id)}" title="Abrir ${esc(a.nome)}">${img ? `<span data-thumb="${esc(a.id)}">🖼️ Foto</span>` : '📎'} ${img ? '' : esc(a.nome)}</button>`; }
-function anexoThumbs(box, prot) { $$('[data-thumb]', box).forEach(async sp => { try { const x = await anexoBuscar(prot, sp.dataset.thumb); sp.outerHTML = `<img src="${x.data}" alt="${esc(x.nome)}">`; } catch (e) { } }); }
+function anexoThumbs(box, prot) { $$('[data-thumb]', box).forEach(async sp => { try { const x = await anexoBuscar(prot, sp.dataset.thumb); sp.outerHTML = `<img src="${x.data}" alt="${esc(x.nome)}">`; } catch(e){self.__eng&&__eng(e)} }); }
 document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('[data-anx]'); if (!b) return; const [prot, id] = b.dataset.anx.split('|'); try { const x = await anexoBuscar(prot, id); anexoAbrir(x.data, x.nome); } catch (er) { toast(er.message || 'Não foi possível abrir o anexo.', true); } });
 /* o chat do suporte ganha o botão de anexo e mostra os anexos */
 { const _sc = supChat; supChat = function (prot) {
@@ -2155,7 +2157,7 @@ function pedirAoAdm(t, acao0) {
   const inf = $('#dt-o', m); if (inf) inf.closest('.grid').insertAdjacentHTML('afterend', '<p class="hint" style="margin:8px 0 0;padding:10px 12px;border-radius:10px;background:var(--warn-s,#FFF4E5)">Você está em modo consulta. Para bloquear, suspender, liberar prazo, renovar ou trocar o plano, use <b>Pedir ao administrador</b>.</p>');
   const pe = $('#dt-pe', m); if (pe) pe.onclick = () => pedirAoAdm(t); }; }
 /* na lista de empresas, a equipe não vê os botões de renovar */
-setInterval(() => { try { document.body.classList.toggle('eq-ro', !!A.user && papelAtual() !== 'dono'); } catch (e) { } }, 1000);
+setInterval(() => { try { document.body.classList.toggle('eq-ro', !!A.user && papelAtual() !== 'dono'); } catch(e){self.__eng&&__eng(e)} }, 1000);
 document.head.insertAdjacentHTML('beforeend', '<style>body.eq-ro [data-r],body.eq-ro [data-px]{display:none!important}#pe-alerta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#FFF7E6;border-bottom:1px solid #FCD9A0;color:#8A4B00;padding:10px 24px;font-size:14px;position:sticky;top:0;z-index:19}</style>');
 /* proprietária: recebe e responde os pedidos */
 function peOuvir() {
@@ -2188,7 +2190,7 @@ function pedidosEquipeModal() {
 /* equipe: acompanha os próprios pedidos na central */
 { const _vc = vCentral; vCentral = async function (el) { await _vc(el); if (!(A.pe || []).length) return; const sec = $$('.panel', el).slice(-1)[0];
   sec.insertAdjacentHTML('beforebegin', `<section class="panel"><h2 style="margin:0 0 8px">Meus pedidos à proprietária</h2><ul class="list">${(A.pe || []).slice(0, 8).map(x => `<li><div class="t"><div><b>${esc(PE_ACOES[x.acao] || x.acao)}</b> · ${esc(x.empresa)}</div><div>${new Date(x.em).toLocaleString('pt-BR').slice(0, 17)}${x.resposta ? ' · Resposta: ' + esc(x.resposta) : ''}</div></div><span class="pill ${PE_ST[x.status][1]}">${PE_ST[x.status][0]}</span></li>`).join('')}</ul></section>`); }; }
-setInterval(() => { try { if (A.user && FB_ON) { peOuvir(); peAviso(); } } catch (e) { } }, 2000);
+setInterval(() => { try { if (A.user && FB_ON) { peOuvir(); peAviso(); } } catch(e){self.__eng&&__eng(e)} }, 2000);
 
 /* =====================================================================
    LOTE 16: gestão da equipe — histórico de ações, avaliação do atendimento,
@@ -2196,7 +2198,7 @@ setInterval(() => { try { if (A.user && FB_ON) { peOuvir(); peAviso(); } } catch
    ===================================================================== */
 function nomeEu() { return (A.membro && A.membro.nome) || (A.papel === 'dono' ? 'Proprietária' : (A.user && A.user.email) || 'NEXUM'); }
 function emailEu() { return (A.user && A.user.email) || ''; }
-function logEq(acao, txt) { if (!FB_ON || !A.uid) return; FB.db.collection('logEquipe').add({ uid: A.uid, email: emailEu(), nome: nomeEu(), papel: A.papel === 'dono' ? 'dono' : A.papel, acao, txt: String(txt || '').slice(0, 300), em: new Date().toISOString() }).catch(() => { }); }
+function logEq(acao, txt) { if (!FB_ON || !A.uid) return; FB.db.collection('logEquipe').add({ uid: A.uid, email: emailEu(), nome: nomeEu(), papel: A.papel === 'dono' ? 'dono' : A.papel, acao, txt: String(txt || '').slice(0, 300), em: new Date().toISOString() }).catch(__e=>{self.__eng&&__eng(__e)}); }
 const LOG_ROT = { login: 'Entrou no sistema', 'sup-msg': 'Respondeu no suporte', 'sup-status': 'Mudou a situação do suporte', 'sup-anexo': 'Enviou anexo no suporte', 'wa-msg': 'Mensagem no WhatsApp', 'wa-move': 'Transferiu no WhatsApp', pedido: 'Pediu ao administrador', 'pedido-resp': 'Respondeu pedido da equipe', empresa: 'Alterou empresa', retorno: 'Agendou retorno', 'retorno-ok': 'Concluiu retorno', recado: 'Publicou recado' };
 const DIAS_PL = [['dom', 'Dom'], ['seg', 'Seg'], ['ter', 'Ter'], ['qua', 'Qua'], ['qui', 'Qui'], ['sex', 'Sex'], ['sab', 'Sáb']];
 function emHorarioBR(d = new Date()) { const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', weekday: 'short', hour: 'numeric', minute: 'numeric', hour12: false }).formatToParts(d).map(x => [x.type, x.value])); const mn = (+p.hour % 24) * 60 + +p.minute; if (['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].includes(p.weekday)) return mn >= 540 && mn < 1080; if (p.weekday === 'Sat') return mn >= 540 && mn < 780; return false; }
@@ -2207,7 +2209,7 @@ const estrelas = n => '★★★★★'.slice(0, Math.round(n)) + '☆☆☆☆�
 { const _we = waEnviar; waEnviar = async function (c, t) { const r = await _we(c, t); if (r) logEq('wa-msg', `${c.nome || c.numero || ''}: ${String(t).slice(0, 90)}`); return r; }; }
 { const _wm = waMover; waMover = function (c, col, d) { return _wm(c, col, () => { logEq('wa-move', `${c.nome || c.numero || ''} → ${WA_NOME_COL[col] || col}`); if (d) d(); }); }; }
 { const _at = atualizarTenant; atualizarTenant = async function (t, d, msg) { const r = await _at(t, d, msg); logEq('empresa', `${t.nome}: ${msg || Object.keys(d || {}).join(', ')}`); return r; }; }
-{ const _ra = renderApp; renderApp = function () { _ra(); try { const k = 'nx:login:' + (A.uid || ''); if (A.uid && !sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); logEq('login', modoEq() ? 'Portal da Equipe' : 'Painel do Dono'); } } catch (e) { } }; }
+{ const _ra = renderApp; renderApp = function () { _ra(); try { const k = 'nx:login:' + (A.uid || ''); if (A.uid && !sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); logEq('login', modoEq() ? 'Portal da Equipe' : 'Painel do Dono'); } } catch(e){self.__eng&&__eng(e)} }; }
 
 /* ---------- dados ao vivo: plantão, membros, retornos, recados ---------- */
 function g16Ouvir() {
@@ -2242,7 +2244,7 @@ function supAtrasoAviso() {
   const bar = $('#sup-alerta'); if (!bar) return; const pend = supPend(), w = Math.max(0, ...pend.map(esperaMin)); let sp = bar.querySelector('.sa-at');
   if (w < 60 || !emHorarioBR()) { if (sp) sp.remove(); return; } const txt = `⏰ há ${minFmt(w)} sem resposta`;
   if (!sp) { bar.querySelector('b').insertAdjacentHTML('afterend', `<span class="sa-at"></span>`); sp = bar.querySelector('.sa-at'); } sp.textContent = txt;
-  const k = pend.filter(x => esperaMin(x) >= 60).map(x => x.protocolo).join(','); if (k && A._atrasoAvisado !== k) { A._atrasoAvisado = k; waBeep(); try { if (document.hidden && 'Notification' in window && Notification.permission === 'granted') new Notification('Suporte NEXUM', { body: `Cliente esperando resposta ${txt.replace('⏰ ', '')}` }); } catch (e) { } }
+  const k = pend.filter(x => esperaMin(x) >= 60).map(x => x.protocolo).join(','); if (k && A._atrasoAvisado !== k) { A._atrasoAvisado = k; waBeep(); try { if (document.hidden && 'Notification' in window && Notification.permission === 'granted') new Notification('Suporte NEXUM', { body: `Cliente esperando resposta ${txt.replace('⏰ ', '')}` }); } catch(e){self.__eng&&__eng(e)} }
 }
 
 /* ---------- agenda de retorno ---------- */
@@ -2262,8 +2264,8 @@ async function retornoFeito(r) { try { await FB.db.doc(`retornos/${r.id}`).updat
 async function retornoAdiar(r) { const d = new Date(Math.max(Date.now(), new Date(r.quando).getTime()) + 864e5); try { await FB.db.doc(`retornos/${r.id}`).update({ quando: d.toISOString() }); toast('Adiado para ' + d.toLocaleString('pt-BR').slice(0, 17) + '.'); } catch (e) { toast('Não foi possível adiar.', true); } }
 function retornosAvisar() {
   let vis; try { vis = new Set(JSON.parse(localStorage.getItem('nx:retAvis') || '[]')); } catch (e) { vis = new Set(); }
-  (A.ret || []).filter(r => r.uid === A.uid && !r.feito && new Date(r.quando) <= new Date() && !vis.has(r.id + r.quando)).forEach(r => { vis.add(r.id + r.quando); toast(`⏰ Hora de retornar: ${r.empresa}${r.nota ? ' · ' + r.nota.slice(0, 60) : ''}`); waBeep(); try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Retorno agendado', { body: `${r.empresa}${r.nota ? ': ' + r.nota : ''}` }); } catch (e) { } });
-  try { localStorage.setItem('nx:retAvis', JSON.stringify([...vis].slice(-300))); } catch (e) { }
+  (A.ret || []).filter(r => r.uid === A.uid && !r.feito && new Date(r.quando) <= new Date() && !vis.has(r.id + r.quando)).forEach(r => { vis.add(r.id + r.quando); toast(`⏰ Hora de retornar: ${r.empresa}${r.nota ? ' · ' + r.nota.slice(0, 60) : ''}`); waBeep(); try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Retorno agendado', { body: `${r.empresa}${r.nota ? ': ' + r.nota : ''}` }); } catch(e){self.__eng&&__eng(e)} });
+  try { localStorage.setItem('nx:retAvis', JSON.stringify([...vis].slice(-300))); } catch(e){self.__eng&&__eng(e)}
 }
 function retornosHTML(l, comDono) {
   const agora = new Date().toISOString(), hj = new Date().toISOString().slice(0, 10), it = l.filter(r => !r.feito).sort((a, b) => a.quando.localeCompare(b.quando));
@@ -2284,7 +2286,7 @@ function recadosHTML(l, apagar) {
   if (!l.length) return '<p class="hint" style="margin:0">Nenhum recado ainda.</p>'; const k = 'nx:recVisto:' + A.uid, vis = localStorage.getItem(k) || '';
   return `<ul class="list">${l.slice(0, 15).map(x => `<li style="align-items:flex-start"><div class="t"><div>${x.fixo ? '📌 ' : ''}<b>${esc(x.autor)}</b>${x.de === 'equipe' ? ' <span class="pill" style="font-size:11px">da equipe</span>' : x.para && x.para !== 'todos' ? ` <span class="pill" style="font-size:11px">para ${esc((PAPEL_NX[x.para] || [x.para])[0])}</span>` : ''}${x.em > vis && x.autorUid !== A.uid ? ' <span class="pill bad" style="font-size:11px">novo</span>' : ''} <span class="hint">· ${new Date(x.em).toLocaleString('pt-BR').slice(0, 17)}</span></div><div style="white-space:pre-wrap;color:var(--ink)">${esc(x.texto)}</div></div>${apagar ? `<button class="btn ghost sm" data-rcx="${x.id}" style="color:var(--bad)">Apagar</button>` : ''}</li>`).join('')}</ul>`;
 }
-const recadosVisto = () => { try { localStorage.setItem('nx:recVisto:' + A.uid, new Date().toISOString()); } catch (e) { } };
+const recadosVisto = () => { try { localStorage.setItem('nx:recVisto:' + A.uid, new Date().toISOString()); } catch(e){self.__eng&&__eng(e)} };
 
 /* ---------- Minha central: recados, plantão e retornos ---------- */
 { const _vc2 = vCentral; vCentral = async function (el) {
@@ -2359,7 +2361,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .eq-pl{margin:-6px 0 20px;padding:10px 14px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:14px}.eq-pl.eu{background:#E8F8F0;border-color:#9FDBBF;color:#0F5132}
 #sup-alerta .sa-at{background:#E11D48;color:#fff;border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:700}
 </style>`);
-setInterval(() => { try { if (FB_ON && A.user) { g16Ouvir(); plantaoAtribuir(); supAtrasoAviso(); retornosAvisar(); if (A.papel === 'dono' && !modoEq()) { const b = $('.side .nav button[data-v="gest"]'); if (b) { const n = (A.rec || []).filter(x => x.de === 'equipe' && x.em > (localStorage.getItem('nx:recVisto:' + A.uid) || '')).length + (A.ret || []).filter(r => !r.feito && r.quando < new Date().toISOString()).length; let d = b.querySelector('.bdg'); if (!d) { b.insertAdjacentHTML('beforeend', '<span class="bdg"></span>'); d = b.querySelector('.bdg'); } d.textContent = n || ''; } } } } catch (e) { } }, 3000);
+setInterval(() => { try { if (FB_ON && A.user) { g16Ouvir(); plantaoAtribuir(); supAtrasoAviso(); retornosAvisar(); if (A.papel === 'dono' && !modoEq()) { const b = $('.side .nav button[data-v="gest"]'); if (b) { const n = (A.rec || []).filter(x => x.de === 'equipe' && x.em > (localStorage.getItem('nx:recVisto:' + A.uid) || '')).length + (A.ret || []).filter(r => !r.feito && r.quando < new Date().toISOString()).length; let d = b.querySelector('.bdg'); if (!d) { b.insertAdjacentHTML('beforeend', '<span class="bdg"></span>'); d = b.querySelector('.bdg'); } d.textContent = n || ''; } } } } catch(e){self.__eng&&__eng(e)} }, 3000);
 /* =====================================================================
    LOTE 17: Asaas — cobranças com PIX, boleto e cartão e liberação
    automática. A chave do Asaas fica no conector (Cloudflare Worker),
@@ -2368,7 +2370,7 @@ setInterval(() => { try { if (FB_ON && A.user) { g16Ouvir(); plantaoAtribuir(); 
 const ASAAS_ST = { PENDING: ['warn', 'Aguardando'], RECEIVED: ['ok', 'Pago'], CONFIRMED: ['ok', 'Pago'], OVERDUE: ['bad', 'Vencida'], DELETED: ['', 'Cancelada'], REFUNDED: ['', 'Estornada'] };
 const ASAAS_PRECO = { essencial: 99, profissional: 299, empresa: 499, recrutamento: 289 };
 A.cob = A.cob || null; A.asaasCfg = A.asaasCfg || null;
-function asaasUrl() { let l = ''; try { l = localStorage.getItem('nx:asaasUrl') || ''; } catch (e) { } return ((A.asaasCfg && A.asaasCfg.conector) || l || '').replace(/\/+$/, ''); }
+function asaasUrl() { let l = ''; try { l = localStorage.getItem('nx:asaasUrl') || ''; } catch(e){self.__eng&&__eng(e)} return ((A.asaasCfg && A.asaasCfg.conector) || l || '').replace(/\/+$/, ''); }
 async function asaasCall(rota, body, url) {
   const u = String(url || asaasUrl()).replace(/\/+$/, ''); if (!u) throw new Error('O Asaas ainda não foi conectado. A proprietária conecta em Asaas · cobranças.');
   const tk = FB.auth.currentUser ? await FB.auth.currentUser.getIdToken() : '';
@@ -2380,16 +2382,16 @@ const asaasPapel = () => A.papel === 'dono' || A.papel === 'financeiro';
 let _cobSt = null;
 function asaasOuvir() {
   if (!FB_ON || !A.user || A._asaasOn) return; A._asaasOn = true;
-  FB.db.doc('plataforma/asaas').onSnapshot(s => { A.asaasCfg = s.exists ? s.data() : {}; if (A.asaasCfg.conector) try { localStorage.setItem('nx:asaasUrl', A.asaasCfg.conector); } catch (e) { } }, () => { A.asaasCfg = A.asaasCfg || {}; });
+  FB.db.doc('plataforma/asaas').onSnapshot(s => { A.asaasCfg = s.exists ? s.data() : {}; if (A.asaasCfg.conector) try { localStorage.setItem('nx:asaasUrl', A.asaasCfg.conector); } catch(e){self.__eng&&__eng(e)} }, () => { A.asaasCfg = A.asaasCfg || {}; });
   if (!asaasPapel()) return;
   FB.db.collection('cobrancas').onSnapshot(s => {
     A.cob = s.docs.map(d => ({ id: d.id, ...d.data() }));
-    const novo = {}; A.cob.forEach(c => { novo[c.id] = c.status; if (_cobSt && ['RECEIVED', 'CONFIRMED'].includes(c.status) && !['RECEIVED', 'CONFIRMED'].includes(_cobSt[c.id])) { toast(`💰 Pagamento recebido: ${c.empresa || 'cliente'} · ${brl(+c.valor || 0)}${c.tipo === 'rh' || c.tipo === 'ass' || (c.tipo === 'ped' && c.tid) ? ' · licença renovada' : ''}`); try { if (Notification.permission === 'granted') new Notification('Pagamento recebido', { body: `${c.empresa || ''} · ${brl(+c.valor || 0)}` }); } catch (e) { } } });
+    const novo = {}; A.cob.forEach(c => { novo[c.id] = c.status; if (_cobSt && ['RECEIVED', 'CONFIRMED'].includes(c.status) && !['RECEIVED', 'CONFIRMED'].includes(_cobSt[c.id])) { toast(`💰 Pagamento recebido: ${c.empresa || 'cliente'} · ${brl(+c.valor || 0)}${c.tipo === 'rh' || c.tipo === 'ass' || (c.tipo === 'ped' && c.tid) ? ' · licença renovada' : ''}`); try { if (Notification.permission === 'granted') new Notification('Pagamento recebido', { body: `${c.empresa || ''} · ${brl(+c.valor || 0)}` }); } catch(e){self.__eng&&__eng(e)} } });
     _cobSt = novo; if (A.view === 'asaas' && !$('#modal-root').innerHTML) go('asaas', true);
   }, () => { A.cob = A.cob || []; });
   if (A.papel === 'dono') FB.db.collection('pagamentos').where('comissaoPendente', '==', true).onSnapshot(async s => { // comissão do contador parceiro nos pagamentos que entraram pelo Asaas
     for (const d of s.docs) { const p = d.data(); if ((A._comOk = A._comOk || {})[d.id]) continue; A._comOk[d.id] = 1; const t = A.tenants.find(x => x.id === p.tid);
-      try { if (t && p.revenda) await registrarComissao(p.revenda, t, +p.valor || 0, p.plano, p.obs || 'Pagamento pelo Asaas'); await FB.db.doc(`pagamentos/${d.id}`).update({ comissaoPendente: false }); } catch (e) { } } }, () => { });
+      try { if (t && p.revenda) await registrarComissao(p.revenda, t, +p.valor || 0, p.plano, p.obs || 'Pagamento pelo Asaas'); await FB.db.doc(`pagamentos/${d.id}`).update({ comissaoPendente: false }); } catch(e){self.__eng&&__eng(e)} } }, () => { });
 }
 function copiar(txt, ok) { (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast(ok || 'Copiado.')).catch(async () => { (await nxPrompt('Copie:', txt)); }); }
 function cobrancaTexto(r, desc) { return `Segue o link de pagamento${desc ? ' (' + desc + ')' : ''}:\nValor: ${brl(+r.valor || 0)} · vence em ${fd(r.vencimento)}\n${r.fatura}\n\nNo link você paga com PIX, boleto ou cartão. A liberação é automática assim que o pagamento for confirmado.`; }
@@ -2462,8 +2464,8 @@ async function vAsaas(el) {
   $('#as-ok', el).onclick = async () => { const b = $('#as-ok', el), u = $('#as-u', el).value.trim().replace(/\/+$/, ''), k = $('#as-k', el).value.trim(), a = $('#as-a', el).value;
     if (!/^https:\/\/[^\s/]+\.[^\s/]+/.test(u)) return toast('Cole o endereço do Worker (começa com https:// e termina em .workers.dev).', true);
     b.disabled = true; b.textContent = 'Conectando…'; $('#as-r', el).innerHTML = '';
-    try { const r = await asaasCall('/api/config', { chave: k, ambiente: a }, u); $('#as-k', el).value = ''; try { localStorage.setItem('nx:asaasUrl', u); } catch (e) { }
-      await FB.db.doc('plataforma/asaas').set({ conector: u }, { merge: true }).catch(() => { });
+    try { const r = await asaasCall('/api/config', { chave: k, ambiente: a }, u); $('#as-k', el).value = ''; try { localStorage.setItem('nx:asaasUrl', u); } catch(e){self.__eng&&__eng(e)}
+      await FB.db.doc('plataforma/asaas').set({ conector: u }, { merge: true }).catch(__e=>{self.__eng&&__eng(__e)});
       $('#as-r', el).innerHTML = `<p style="margin:10px 0 0;padding:10px 14px;border-radius:10px;background:#E8F8F0;color:#0F5132">Conectado ao Asaas (${r.ambiente === 'sandbox' ? 'teste' : 'produção'}). Saldo: <b>${brl(+r.saldo || 0)}</b>. Aviso de pagamento: <b>${r.webhook ? 'cadastrado' : 'pendente'}</b>.${r.aviso ? `<br>${esc(r.aviso)}${r.token ? `<br>Token: <code>${esc(r.token)}</code>` : ''}` : ''}</p>`;
       toast('Asaas conectado.'); logEq('asaas', 'Conectou o Asaas');
     } catch (e) { $('#as-r', el).innerHTML = `<p style="margin:10px 0 0;padding:10px 14px;border-radius:10px;background:#FDECEF;color:#8A1C2E">${esc(e.message)}</p>`; }
@@ -2499,7 +2501,7 @@ PAPEL_NX.financeiro[1].push('asaas');
 { const _vr = vRst; vRst = async function (el) { await _vr(el); if (!asaasUrl()) return; $$('[data-rsp]', el).forEach(b => b.insertAdjacentHTML('beforebegin', `<button class="btn sec sm" data-rsas="${b.dataset.rsp}">Link Asaas</button>`));
   $$('[data-rsas]', el).forEach(b => b.onclick = async () => { b.disabled = true; try { const p = (await FB.db.doc(`rsTerceirizado/${b.dataset.rsas}`).get()).data() || {}, r = await asaasCall('/api/cobrar', { tipo: 'rst', id: b.dataset.rsas }); cobrancaPronta(r, { desc: `seleção terceirizada ${p.numero || ''}`, whatsapp: p.whatsapp }); }
     catch (e) { if (e.codigo === 'sem_doc') { const d = (await nxPrompt('Informe o CPF ou CNPJ da empresa (obrigatório no Asaas):')); if (d) try { const r = await asaasCall('/api/cobrar', { tipo: 'rst', id: b.dataset.rsas, doc: d }); cobrancaPronta(r, {}); } catch (e2) { toast(e2.message, true); } } else toast(e.message, true); } b.disabled = false; }); }; }
-setInterval(() => { try { if (FB_ON && A.user) asaasOuvir(); } catch (e) { } }, 2500);
+setInterval(() => { try { if (FB_ON && A.user) asaasOuvir(); } catch(e){self.__eng&&__eng(e)} }, 2500);
 /* =====================================================================
    LOTE 18: renovação automática (cobrança antes do vencimento), NFS-e
    automática pelo Asaas, liberação automática do Recrutamento e
@@ -2515,8 +2517,8 @@ const waApiOn = () => !!(A.waCfg && A.waCfg.ativo);
 /* ---------- Asaas · cobranças: novos painéis da proprietária ---------- */
 { const _va = vAsaas; vAsaas = async function (el) {
   await _va(el); if (A.papel !== 'dono' || !$('#as-cx', el) || $('#l18-p', el)) return;
-  if (!A.asaasSt) { try { const x = await FB.db.doc('plataforma/asaasStatus').get(); A.asaasSt = x.exists ? x.data() : {}; } catch (e) { } }
-  const c = A.asaasCfg || {}, st = A.asaasSt || {}, ur = st.ultimaRotina; let nf = {}; try { const s = await FB.db.doc('plataforma/nfse').get(); nf = s.exists ? s.data() : {}; } catch (e) { }
+  if (!A.asaasSt) { try { const x = await FB.db.doc('plataforma/asaasStatus').get(); A.asaasSt = x.exists ? x.data() : {}; } catch(e){self.__eng&&__eng(e)} }
+  const c = A.asaasCfg || {}, st = A.asaasSt || {}, ur = st.ultimaRotina; let nf = {}; try { const s = await FB.db.doc('plataforma/nfse').get(); nf = s.exists ? s.data() : {}; } catch(e){self.__eng&&__eng(e)}
   if ($('#l18-p', el)) return;
   $('#as-cx', el).insertAdjacentHTML('afterend', `<section class="panel" id="l18-p"><div class="row" style="gap:10px;flex-wrap:wrap;align-items:flex-start"><div style="flex:1;min-width:260px"><h3 style="margin:0 0 4px">Cobrança antes do vencimento</h3>
       <p class="hint" style="margin:0">Todo dia às 9h o conector gera a cobrança da renovação das empresas que vencem nos próximos dias, com o mesmo plano e período do último pagamento. O cliente vê o aviso no RH e, se o WhatsApp oficial estiver ligado, recebe a mensagem.${ur ? `<br>Última rotina: <b>${new Date(ur.em).toLocaleString('pt-BR').slice(0, 17)}</b> · ${ur.criadasN || 0} cobrança(s) gerada(s)${(ur.semDoc || []).length ? ` · <b style="color:var(--warn)">sem CNPJ: ${esc(ur.semDoc.join(', '))}</b>` : ''}` : ''}</p></div>
@@ -2574,7 +2576,7 @@ function waAnexoHTML(x) { const a = x.anexo; if (!a) return ''; if (!a.data) ret
   if (/^audio\//.test(a.tipo)) return `<audio controls src="${a.data}" style="display:block;margin-top:6px;max-width:260px"></audio>`;
   return `<a href="${a.data}" download="${esc(a.nome)}" class="btn ghost sm" style="margin-top:6px">📎 ${esc(a.nome)}</a>`; }
 document.addEventListener('click', e => { const i = e.target.closest && e.target.closest('[data-waimg]'); if (i) { const w = window.open(''); if (w) w.document.write(`<img src="${i.src}" style="max-width:100%">`); } });
-setInterval(() => { try { if (FB_ON && A.user) l18Ouvir(); } catch (e) { } }, 2500);
+setInterval(() => { try { if (FB_ON && A.user) l18Ouvir(); } catch(e){self.__eng&&__eng(e)} }, 2500);
 /* =====================================================================
    LOTE 19: CRM NEXUM (crm.html) dentro do Painel do Adm e do Portal da
    Equipe: WhatsApp, chat de suporte dos sistemas e leads num só lugar.
@@ -2587,19 +2589,19 @@ A.crmSemResp = A.crmSemResp || 0;
 window.addEventListener('message', e => { if (e.origin !== location.origin || !e.data || !e.data.crmnx) return; A.crmSemResp = +e.data.semResposta || 0; crmBadge(); });
 function crmBadge() { const b = $('.side .nav button[data-v="crmnx"]'); if (!b) return; let d = b.querySelector('.bdg'); if (!d) { b.insertAdjacentHTML('beforeend', '<span class="bdg"></span>'); d = b.querySelector('.bdg'); } d.textContent = A.crmSemResp || ''; d.style.background = A.crmSemResp ? '#E11D48' : ''; }
 /* o CRM abre numa aba própria (a mesma aba é reaproveitada se já estiver aberta) */
-function abrirCrmNx() { const w = window.open('crm.html', 'crm-nexum'); if (w) { try { w.focus(); } catch (e) { } } else toast('O navegador bloqueou a nova aba. Permita pop-ups para este site e clique de novo.', true); }
+function abrirCrmNx() { const w = window.open('crm.html', 'crm-nexum'); if (w) { try { w.focus(); } catch(e){self.__eng&&__eng(e)} } else toast('O navegador bloqueou a nova aba. Permita pop-ups para este site e clique de novo.', true); }
 function vCrmNx(el) {
   el.innerHTML = `<div class="row" style="gap:10px;flex-wrap:wrap;margin:-4px 0 10px"><p class="hint" style="flex:1;margin:0">WhatsApp, chat de suporte do RH e do Recrutamento e leads do site, em caixa de entrada e kanban.</p><a class="btn sec sm" href="crm.html" target="_blank" rel="noopener">Abrir em tela cheia</a></div>
     <iframe id="crmnx-f" src="crm.html?embed=1" title="CRM NEXUM" style="width:100%;height:calc(100vh - 150px);min-height:560px;border:1px solid var(--line,#E3E7F0);border-radius:16px;background:#fff;display:block" allow="clipboard-write; notifications; microphone"></iframe>`;
 }
 { const _go5 = go; go = function (v, ms) { if (v === 'crmnx' && podeVer('crmnx')) { abrirCrmNx(); $('#side').classList.remove('open'); return; } return _go5(v, ms); }; }
-setInterval(() => { try { if (A.user) crmBadge(); } catch (e) { } }, 3000);
+setInterval(() => { try { if (A.user) crmBadge(); } catch(e){self.__eng&&__eng(e)} }, 3000);
 /* o aviso "cliente aguardando" do suporte leva para o CRM */
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#sa-ir'); if (b && podeVer('crmnx')) { e.stopImmediatePropagation(); e.preventDefault(); go('crmnx'); } }, true);
 /* LOTE 20: WhatsApp conectado pelo QR code (programa NEXUM WhatsApp) também no Atendimento WhatsApp antigo */
 A.waWeb = A.waWeb || {};
 const waWebOn = () => A.waWeb.status === 'conectado' && A.waWeb.vivoEm && Date.now() - new Date(A.waWeb.vivoEm).getTime() < 3 * 60e3;
-setInterval(() => { try { if (FB_ON && A.user && !A._l20) { A._l20 = true; FB.db.doc('plataforma/waWebStatus').onSnapshot(s => { A.waWeb = s.exists ? s.data() : {}; }, () => { }); } } catch (e) { } }, 2500);
+setInterval(() => { try { if (FB_ON && A.user && !A._l20) { A._l20 = true; FB.db.doc('plataforma/waWebStatus').onSnapshot(s => { A.waWeb = s.exists ? s.data() : {}; }, () => { }); } } catch(e){self.__eng&&__eng(e)} }, 2500);
 { const _we2 = waEnviar; waEnviar = async function (c, t) {
   if (!waWebOn()) return _we2(c, t);
   try { const em = new Date().toISOString(), ref = waRef(c.id), m = await ref.collection('msgs').add({ de: 'equipe', t, em, por: A.user.email || '', envio: 'pendente' });
@@ -2609,7 +2611,7 @@ setInterval(() => { try { if (FB_ON && A.user && !A._l20) { A._l20 = true; FB.db
 </script>
 <script>
 /* Plano Ponto Essencial (R$ 99): só ponto. Clientes antigos do Essencial podem continuar com tudo. */
-try { PLANOS.essencial.nome = 'Ponto Essencial'; NOME_PL.essencial = 'Ponto Essencial'; const m = MP_PLANOS.find(x => x[0] === 'essencial'); if (m) m[1] = 'Ponto Essencial'; } catch (e) { }
+try { PLANOS.essencial.nome = 'Ponto Essencial'; NOME_PL.essencial = 'Ponto Essencial'; const m = MP_PLANOS.find(x => x[0] === 'essencial'); if (m) m[1] = 'Ponto Essencial'; } catch(e){self.__eng&&__eng(e)}
 async function marcarCompleto(ids, valor) {
   for (const id of ids) await FB.db.doc(`tenants/${id}`).update({ completo: valor });
   ids.forEach(id => { const t = A.tenants.find(x => x.id === id); if (t) { t.completo = valor; t.completoDef = true; } });
@@ -2649,7 +2651,7 @@ async function vMonitor(el) {
 }
 /* avisa na Visão geral quando algo caiu */
 if (typeof vGeral === 'function') { const _vg = vGeral; vGeral = function (el) { const r = _vg.apply(this, arguments); (async () => { try { const s = await FB.db.doc('plataforma/monitor').get(), d = s.exists ? s.data() : {}; const c = (d.checks || []).filter(x => !x.ok); if (!c.length || A.view !== 'geral' || $('#mo-al', el)) return;
-  el.insertAdjacentHTML('afterbegin', `<section class="panel" id="mo-al" style="border-color:var(--bad)"><div class="row" style="gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b style="color:var(--bad)">Atenção: ${c.map(x => esc(x.nome)).join(', ')} com problema</b><div class="hint">${esc(c[0].detalhe || '')} · verificado ${quandoFoi(d.em)}</div></div><button class="btn sec sm" id="mo-ver">Ver o monitor</button></div></section>`); $('#mo-ver', el).onclick = () => go('monitor'); } catch (e) { } })(); return r; }; }
+  el.insertAdjacentHTML('afterbegin', `<section class="panel" id="mo-al" style="border-color:var(--bad)"><div class="row" style="gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:220px"><b style="color:var(--bad)">Atenção: ${c.map(x => esc(x.nome)).join(', ')} com problema</b><div class="hint">${esc(c[0].detalhe || '')} · verificado ${quandoFoi(d.em)}</div></div><button class="btn sec sm" id="mo-ver">Ver o monitor</button></div></section>`); $('#mo-ver', el).onclick = () => go('monitor'); } catch(e){self.__eng&&__eng(e)} })(); return r; }; }
 
 async function vDepo(el) {
   el.innerHTML = '<div class="panel empty">Carregando…</div>'; let l = [], pub = '';
@@ -2695,10 +2697,10 @@ async function vCanc(el) {
     try { await FB.db.doc(`cancelamentos/${id}`).set({ tid: id, empresa: t.nome, motivo: m, detalhe: d.slice(0, 600), em: new Date().toISOString(), por: (FB.auth.currentUser || {}).email || '', expira: t.expira, status: 'saiu', origem: 'adm' }); toast('Motivo registrado.'); vCanc(el); } catch (e) { toast(e.message, true); } });
 }
 if (typeof vGeral === 'function') { const _vgC = vGeral; vGeral = function (el) { const r = _vgC.apply(this, arguments); (async () => { try { const l = await lerCanc(), sem = saiuSemMotivo(l), ped = l.filter(c => c.status === 'pedido');
-  let sd = {}; try { const s = await FB.db.doc('plataforma/saude').get(); sd = s.exists ? s.data() : {}; } catch (e) { }
+  let sd = {}; try { const s = await FB.db.doc('plataforma/saude').get(); sd = s.exists ? s.data() : {}; } catch(e){self.__eng&&__eng(e)}
   const esf = (sd.esfriando || []).length; if (A.view !== 'geral' || $('#cn-al', el) || (!sem.length && !ped.length && !esf)) return;
   el.insertAdjacentHTML('afterbegin', `<section class="panel" id="cn-al" style="border-color:var(--warn)"><div class="row" style="gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:220px">${esf ? `<div><b>${esf} cliente(s) esfriando:</b> uso do sistema caiu. Ligue antes da renovação.</div>` : ''}${ped.length ? `<div><b>${ped.length} pedido(s) de cancelamento</b> aberto(s).</div>` : ''}${sem.length ? `<div><b style="color:var(--bad)">${sem.length} cliente(s) saíram sem motivo registrado.</b> O motivo é obrigatório.</div>` : ''}</div>${esf ? '<button class="btn sec sm" id="cn-sd">Ver saúde</button>' : ''}${sem.length || ped.length ? '<button class="btn sm" id="cn-go">Ver cancelamentos</button>' : ''}</div></section>`);
-  const g1 = $('#cn-go', el); if (g1) g1.onclick = () => go('canc'); const g2 = $('#cn-sd', el); if (g2) g2.onclick = () => go('saude'); } catch (e) { } })(); return r; }; }
+  const g1 = $('#cn-go', el); if (g1) g1.onclick = () => go('canc'); const g2 = $('#cn-sd', el); if (g2) g2.onclick = () => go('saude'); } catch(e){self.__eng&&__eng(e)} })(); return r; }; }
 document.head.insertAdjacentHTML('beforeend', '<style>.cn-r{display:grid;gap:8px}.cn-r div{display:grid;grid-template-columns:minmax(160px,260px) 1fr 40px;gap:10px;align-items:center}.cn-r i{display:block;height:12px;border-radius:6px;background:var(--pri,#1F5FE8)}.cn-r b{text-align:right;font-variant-numeric:tabular-nums}@media(max-width:600px){.cn-r div{grid-template-columns:1fr 40px}.cn-r i{grid-column:1/-1;order:3}}</style>');
 </script>
 
@@ -2711,8 +2713,8 @@ document.head.insertAdjacentHTML('beforeend', '<style>.cn-r{display:grid;gap:8px
 async function painelPrevisao(el) {
   if (!el || $('#pv-rec', el)) return; const h = hoje(), mes = iso(h).slice(0, 7), fim = iso(new Date(h.getFullYear(), h.getMonth() + 1, 0)), hj = iso(h);
   const sec = document.createElement('section'); sec.className = 'panel'; sec.id = 'pv-rec'; sec.innerHTML = '<h2 style="margin:0">Previsão de receita do mês</h2><p class="hint">Calculando…</p>'; el.prepend(sec);
-  let saude = {}, canc = []; try { const s = await FB.db.doc('plataforma/saude').get(); saude = s.exists ? s.data() : {}; } catch (e) { }
-  try { canc = (await FB.db.collection('cancelamentos').get()).docs.map(d => ({ id: d.id, ...d.data() })).filter(c => c.status === 'pedido'); } catch (e) { }
+  let saude = {}, canc = []; try { const s = await FB.db.doc('plataforma/saude').get(); saude = s.exists ? s.data() : {}; } catch(e){self.__eng&&__eng(e)}
+  try { canc = (await FB.db.collection('cancelamentos').get()).docs.map(d => ({ id: d.id, ...d.data() })).filter(c => c.status === 'pedido'); } catch(e){self.__eng&&__eng(e)}
   const ts = A.tenants || [], esfr = new Set((saude.esfriando || []).map(x => x.tid || x.id || x)), pedido = new Set(canc.map(c => c.tid || c.id));
   const preco = t => ((PLANOS[t.plano] || {}).preco || 0) + (t.recrutamento ? 289 : 0);
   const recebido = (A.pag || []).filter(p => (p.data || '').startsWith(mes)).reduce((s, p) => s + num(p.valor), 0);
@@ -3036,9 +3038,9 @@ if (typeof vNum === 'function') { const _vnPv = vNum; vNum = async function (el)
    TREINAMENTO DOS CLIENTES: quem já assistiu todas as videoaulas,
    quem parou no meio e quem nem começou. Lê tenants/{tid}/meta/treinamento.
    ===================================================================== */
-try { ICO.trein = '<rect x="2" y="4" width="20" height="14" rx="2"/><path d="M10 8.5v6l5-3z"/><path d="M8 21h8"/>'; } catch (e) { }
+try { ICO.trein = '<rect x="2" y="4" width="20" height="14" rx="2"/><path d="M10 8.5v6l5-3z"/><path d="M8 21h8"/>'; } catch(e){self.__eng&&__eng(e)}
 { const i = NAV.findIndex(n => n[0] === 'impl'); NAV.splice(i > -1 ? i + 1 : NAV.length, 0, ['trein', 'Treinamento dos clientes']); }
-try { PAPEL_NX.suporte[1].push('trein'); PAPEL_NX.comercial[1].push('trein'); } catch (e) { }
+try { PAPEL_NX.suporte[1].push('trein'); PAPEL_NX.comercial[1].push('trein'); } catch(e){self.__eng&&__eng(e)}
 function treinDuvidasHTML() {
   const dv = (A.treinCache.dv || []).slice().sort((x, y) => (!!x.resposta - !!y.resposta) || ((x.para === 'adm' ? 0 : 1) - (y.para === 'adm' ? 0 : 1)) || (y.em || '').localeCompare(x.em || '')); if (!dv.length) return '';
   const MOD = { rh: 'NEXUM RH', portal: 'Portal do Colaborador', rs: 'Recrutamento e Seleção' }, pend = dv.filter(d => !d.resposta && d.para === 'adm').length;
@@ -3061,8 +3063,8 @@ async function vTrein(el) {
   const ts = (A.tenants || []).filter(t => !t.bloqueado);
   if (!A.treinCache || Date.now() - A.treinCache.em > 60000) {
     const res = await Promise.all(ts.map(t => FB.db.doc(`tenants/${t.id}/meta/treinamento`).get().then(d => [t.id, d.exists ? d.data() : null]).catch(() => [t.id, null])));
-    let links = []; try { links = (await FB.db.collection('treinoLinks').get()).docs.map(d => ({ id: d.id, ...d.data() })); } catch (e) { }
-    const dv = []; await Promise.all(links.filter(l => l.duvidas > 0).map(l => FB.db.collection(`treinoLinks/${l.id}/duvidas`).get().then(s => s.docs.forEach(d => dv.push({ id: d.id, link: l, ...d.data() }))).catch(() => { })));
+    let links = []; try { links = (await FB.db.collection('treinoLinks').get()).docs.map(d => ({ id: d.id, ...d.data() })); } catch(e){self.__eng&&__eng(e)}
+    const dv = []; await Promise.all(links.filter(l => l.duvidas > 0).map(l => FB.db.collection(`treinoLinks/${l.id}/duvidas`).get().then(s => s.docs.forEach(d => dv.push({ id: d.id, link: l, ...d.data() }))).catch(__e=>{self.__eng&&__eng(__e)})));
     A.treinCache = { em: Date.now(), m: Object.fromEntries(res), links, dv };
   }
   if (A.view !== 'trein') return;
@@ -3097,7 +3099,7 @@ async function vTrein(el) {
 { const _goTr = go; go = function (v, ms) { if (v === 'trein') { A.view = 'trein'; $$('.side .nav button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === 'trein')); $('#side').classList.remove('open'); $('#t-view').textContent = 'Treinamento dos clientes'; const el = $('#view'); el.innerHTML = ''; vTrein(el); $('.content').scrollTop = 0; return; } return _goTr(v, ms); }; }
 (function () { const st = document.createElement('style'); st.textContent = `.tr-bar{height:6px;border-radius:99px;background:var(--line,#e3e8f0);overflow:hidden;margin:6px 0 4px;max-width:360px}.tr-bar i{display:block;height:100%;background:linear-gradient(90deg,#1f5eff,#f26a1b)}
   button.kpi.tr-k{cursor:pointer;text-align:left;font:inherit;color:inherit;border:0;border-radius:0}button.kpi.tr-k:hover{background:var(--bg,#f4f6fa)}button.kpi.tr-k.on{box-shadow:inset 0 -3px 0 #1f5eff}`; document.head.appendChild(st); })();
-setTimeout(() => { try { if (A.user && document.getElementById('view') && !document.querySelector('.side .nav button[data-v="trein"]')) renderApp(); } catch (e) { } }, 0);
+setTimeout(() => { try { if (A.user && document.getElementById('view') && !document.querySelector('.side .nav button[data-v="trein"]')) renderApp(); } catch(e){self.__eng&&__eng(e)} }, 0);
 </script>
 
 <script>
@@ -3110,9 +3112,9 @@ const MEET_PADRAO = 'https://meet.google.com/ovn-pahy-hcx';
 async function meetPadrao() { if (A.meetPadrao) return A.meetPadrao; try { const s = await FB.db.doc('plataforma/salaMeet').get(); A.meetPadrao = (s.exists && s.data().meet) || MEET_PADRAO; } catch (e) { A.meetPadrao = MEET_PADRAO; } return A.meetPadrao; }
 const REUN_URL = 'https://rh.nexumdp.com.br/reuniao.html?r=', GUIA_URL = 'https://nexumrh.github.io/treinamento/';
 const REUN_PAUTA = ['Boas-vindas e apresentação da equipe NEXUM', 'Primeiro acesso, menu e Painel inicial', 'Cadastrar funcionários (um por um ou pela planilha)', 'Escalas, lojas e ponto pelo rosto', 'Liberar o Portal do Colaborador para a equipe', 'Banco de horas, atestados e férias', 'Fechar a folha e enviar ao contador', 'Onde pedir ajuda: suporte, videoaulas e guia', 'Dúvidas'];
-try { ICO.reun = '<rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3z"/>'; } catch (e) { }
+try { ICO.reun = '<rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3z"/>'; } catch(e){self.__eng&&__eng(e)}
 { const i = NAV.findIndex(n => n[0] === 'trein'); NAV.splice(i > -1 ? i + 1 : NAV.length, 0, ['reun', 'Reuniões de treinamento']); }
-try { PAPEL_NX.suporte[1].push('reun'); PAPEL_NX.comercial[1].push('reun'); } catch (e) { }
+try { PAPEL_NX.suporte[1].push('reun'); PAPEL_NX.comercial[1].push('reun'); } catch(e){self.__eng&&__eng(e)}
 function reunId() { const a = new Uint8Array(16), c = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'; crypto.getRandomValues(a); return Array.from(a, x => c[x % c.length]).join(''); }
 const reunQuando = s => { const d = new Date(s); return d.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' }) + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }); };
 async function reunCarregar() {
@@ -3207,7 +3209,7 @@ function reunApresentar(r) {
         <p class="hint">Quem entra pelo convite aparece aqui. Mostre o guia compartilhando esta aba no Meet (Apresentar agora → Uma guia).</p></aside></div>`;
   document.body.appendChild(ov); document.body.style.overflow = 'hidden';
   const rel = setInterval(() => { const s = Math.floor((Date.now() - ini) / 1000); const e = $('#rn-rel'); if (e) e.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }, 1000);
-  $$('[data-pi]', ov).forEach(c => c.onchange = () => { c.checked ? feitos.add(+c.dataset.pi) : feitos.delete(+c.dataset.pi); try { localStorage.setItem('nx-rn-' + r.id, JSON.stringify([...feitos])); } catch (e) { } });
+  $$('[data-pi]', ov).forEach(c => c.onchange = () => { c.checked ? feitos.add(+c.dataset.pi) : feitos.delete(+c.dataset.pi); try { localStorage.setItem('nx-rn-' + r.id, JSON.stringify([...feitos])); } catch(e){self.__eng&&__eng(e)} });
   if (_reunUn) _reunUn();
   _reunUn = FB.db.collection(`reunioesTreino/${r.id}/presenca`).onSnapshot(s => { A.reunPres[r.id] = s.docs.map(d => d.data()); const x = reunResumo(r), l = $('#rn-pr'); if (!l) return; $('#rn-n').textContent = `${x.entr.length} entraram · ${x.conf.length} confirmaram`;
     l.innerHTML = x.entr.length ? x.entr.map(p => `<li><b>${esc(p.nome || 'Sem nome')}</b>${p.empresa ? `<span>${esc(p.empresa)}</span>` : ''}</li>`).join('') : '<li class="hint">Ninguém entrou ainda.</li>'; }, () => { });
@@ -3226,7 +3228,7 @@ async function painelSalaMeet(el) {
   $('#sm-ok', sec).onclick = async () => { const v = $('#sm-l', sec).value.trim(); if (!/^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}/.test(v)) return toast('Cole o link completo da sala, como https://meet.google.com/abc-defg-hij', true);
     try { await FB.db.doc('plataforma/salaMeet').set({ meet: v, em: new Date().toISOString() }); A.meetPadrao = v; toast('Sala do Meet salva.'); } catch (e) { toast(e.code || e.message, true); } };
 }
-{ const _goRn = go; go = function (v, ms) { if (v === 'reun') { A.view = 'reun'; $$('.side .nav button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === 'reun')); $('#side').classList.remove('open'); $('#t-view').textContent = 'Reuniões de treinamento'; const el = $('#view'); el.innerHTML = ''; vReun(el); $('.content').scrollTop = 0; return; } const r = _goRn(v, ms); if (v === 'plat') setTimeout(() => painelSalaMeet($('#view')).catch(() => { }), 300); return r; }; }
+{ const _goRn = go; go = function (v, ms) { if (v === 'reun') { A.view = 'reun'; $$('.side .nav button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === 'reun')); $('#side').classList.remove('open'); $('#t-view').textContent = 'Reuniões de treinamento'; const el = $('#view'); el.innerHTML = ''; vReun(el); $('.content').scrollTop = 0; return; } const r = _goRn(v, ms); if (v === 'plat') setTimeout(() => painelSalaMeet($('#view')).catch(__e=>{self.__eng&&__eng(__e)}), 300); return r; }; }
 (function () { const st = document.createElement('style'); st.textContent = `
   #rn-ap{position:fixed;inset:0;z-index:9000;background:var(--bg,#f4f6fa);display:flex;flex-direction:column}
   .rn-top{display:flex;gap:8px;align-items:center;padding:10px 14px;background:#0b1f3a;color:#fff;flex-wrap:wrap}.rn-top .btn.sec,.rn-top .btn.ghost{color:#fff!important;background:transparent!important;border:1px solid rgba(255,255,255,.35)!important}
@@ -3236,7 +3238,7 @@ async function painelSalaMeet(el) {
   .rn-pa{padding-left:18px;margin:0 0 16px}.rn-pa li{margin:4px 0}.rn-pa label{display:flex;gap:6px;align-items:flex-start;font-weight:400;cursor:pointer}.rn-pa input:checked+span{text-decoration:line-through;opacity:.6}
   .rn-pr{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}.rn-pr li{display:grid;padding:6px 8px;border:1px solid var(--line,#e3e8f0);border-radius:8px;font-size:14px}.rn-pr span{font-size:12px;color:var(--mut,#6b7a90)}
   @media (max-width:860px){.rn-corpo{grid-template-columns:1fr;grid-template-rows:1fr 220px}.rn-lado{border-left:0;border-top:1px solid var(--line,#e3e8f0)}}`; document.head.appendChild(st); })();
-setTimeout(() => { try { if (A.user && document.getElementById('view') && !document.querySelector('.side .nav button[data-v="reun"]')) renderApp(); } catch (e) { } }, 0);
+setTimeout(() => { try { if (A.user && document.getElementById('view') && !document.querySelector('.side .nav button[data-v="reun"]')) renderApp(); } catch(e){self.__eng&&__eng(e)} }, 0);
 </script>
 
 <script>
@@ -3245,13 +3247,13 @@ setTimeout(() => { try { if (A.user && document.getElementById('view') && !docum
    de status, demonstrações agendadas pelo site e treinamento x cancelamento.
    ===================================================================== */
 const DEMO_URL = 'https://vendas.nexumdp.com.br/demo.html', STATUS_URL = 'https://rh.nexumdp.com.br/status.html';
-try { ICO.indic = '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>'; ICO.stat = '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>'; ICO.demo = '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 15l2 2 4-4"/>'; } catch (e) { }
+try { ICO.indic = '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>'; ICO.stat = '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>'; ICO.demo = '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 15l2 2 4-4"/>'; } catch(e){self.__eng&&__eng(e)}
 { const i = NAV.findIndex(n => n[0] === 'reun'); NAV.splice(i > -1 ? i + 1 : NAV.length, 0, ['demo', 'Demonstrações agendadas']);
   const j = NAV.findIndex(n => n[0] === 'leads'); NAV.splice(j > -1 ? j + 1 : NAV.length, 0, ['indic', 'Indicações']);
   const k = NAV.findIndex(n => n[0] === 'plat'); NAV.splice(k > -1 ? k : NAV.length, 0, ['stat', 'Página de status']); }
-try { PAPEL_NX.comercial[1].push('demo', 'indic'); PAPEL_NX.suporte[1].push('demo', 'stat'); } catch (e) { }
+try { PAPEL_NX.comercial[1].push('demo', 'indic'); PAPEL_NX.suporte[1].push('demo', 'stat'); } catch(e){self.__eng&&__eng(e)}
 /* o cadastro da empresa guarda quem indicou */
-if (typeof tenantDe === 'function') { const _tdI = tenantDe; tenantDe = function (d) { const t = _tdI.apply(this, arguments); try { const x = d.data(); t.indicadoPor = x.indicadoPor || ''; t.indicGanhos = x.indicGanhos || 0; t.indicBonusEm = x.indicBonusEm || ''; } catch (e) { } return t; }; }
+if (typeof tenantDe === 'function') { const _tdI = tenantDe; tenantDe = function (d) { const t = _tdI.apply(this, arguments); try { const x = d.data(); t.indicadoPor = x.indicadoPor || ''; t.indicGanhos = x.indicGanhos || 0; t.indicBonusEm = x.indicBonusEm || ''; } catch(e){self.__eng&&__eng(e)} return t; }; }
 
 /* ---------- Indicações ---------- */
 async function vIndic(el) {
@@ -3281,7 +3283,7 @@ async function vIndic(el) {
 const STATUS_PARTES = [['rh', 'NEXUM RH'], ['portal', 'Portal do Colaborador'], ['ponto', 'Ponto pelo rosto'], ['rs', 'Recrutamento e Seleção'], ['whats', 'Avisos pelo WhatsApp'], ['pag', 'Pagamentos (Pix e boleto)']];
 const STATUS_EST = { ok: ['Funcionando', 'ok'], lento: ['Lento', 'warn'], fora: ['Fora do ar', 'bad'], manut: ['Em manutenção', 'warn'] };
 async function vStat(el) {
-  let d = {}; try { const s = await FB.db.doc('plataforma/status').get(); d = s.exists ? s.data() : {}; } catch (e) { }
+  let d = {}; try { const s = await FB.db.doc('plataforma/status').get(); d = s.exists ? s.data() : {}; } catch(e){self.__eng&&__eng(e)}
   if (A.view !== 'stat') return; const p = d.partes || {}, inc = d.incidentes || [];
   el.innerHTML = `<section class="panel"><div class="row" style="align-items:center;margin-bottom:6px"><h2 style="margin:0;flex:1">Página pública de status</h2><a class="btn sec sm" href="${STATUS_URL}" target="_blank" rel="noopener">Abrir a página</a><button class="btn ghost sm" id="st-cp">Copiar link</button></div>
       <p class="hint" style="margin:0 0 12px">Os clientes abrem ${esc(STATUS_URL)} para ver se o sistema está funcionando. Quando algo cair, mude aqui e escreva o aviso: diminui as mensagens no suporte.</p>
@@ -3302,8 +3304,8 @@ async function vStat(el) {
 /* ---------- Demonstrações agendadas pelo site ---------- */
 async function vDemo(el) {
   el.innerHTML = '<div class="panel"><p class="hint">Carregando…</p></div>';
-  let cfg = {}, ds = []; try { const c = await FB.db.doc('plataforma/demoAgenda').get(); cfg = c.exists ? c.data() : {}; } catch (e) { }
-  try { ds = (await FB.db.collection('demos').get()).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.quando || '').localeCompare(b.quando || '')); } catch (e) { }
+  let cfg = {}, ds = []; try { const c = await FB.db.doc('plataforma/demoAgenda').get(); cfg = c.exists ? c.data() : {}; } catch(e){self.__eng&&__eng(e)}
+  try { ds = (await FB.db.collection('demos').get()).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.quando || '').localeCompare(b.quando || '')); } catch(e){self.__eng&&__eng(e)}
   if (A.view !== 'demo') return;
   const ag = Date.now(), fut = ds.filter(d => d.status !== 'cancelada' && new Date(d.quando).getTime() > ag - 2 * 36e5), pas = ds.filter(d => !fut.includes(d)).reverse().slice(0, 30), TZ = { timeZone: 'America/Sao_Paulo' };
   const q = s => { const d = new Date(s); return d.toLocaleDateString('pt-BR', { ...TZ, weekday: 'short', day: '2-digit', month: '2-digit' }) + ' às ' + d.toLocaleTimeString('pt-BR', { ...TZ, hour: '2-digit', minute: '2-digit' }); };
@@ -3335,8 +3337,8 @@ async function vDemo(el) {
 /* ---------- Treinamento x cancelamento ---------- */
 async function painelTreinoCancel(el) {
   if (!el || $('#tc-p', el) || !A.treinCache) return;
-  let saude = {}, canc = []; try { const s = await FB.db.doc('plataforma/saude').get(); saude = s.exists ? s.data() : {}; } catch (e) { }
-  try { canc = (await FB.db.collection('cancelamentos').get()).docs.map(d => d.data()); } catch (e) { }
+  let saude = {}, canc = []; try { const s = await FB.db.doc('plataforma/saude').get(); saude = s.exists ? s.data() : {}; } catch(e){self.__eng&&__eng(e)}
+  try { canc = (await FB.db.collection('cancelamentos').get()).docs.map(d => d.data()); } catch(e){self.__eng&&__eng(e)}
   const esfr = new Set((saude.esfriando || []).map(x => x.tid || x.id || x)), pediu = new Set(canc.map(c => c.tid || c.id)), hj = iso(hoje());
   const risco = t => pediu.has(t.id) || esfr.has(t.id) || t.bloqueado || (!t.trial && t.expira < hj);
   const ts = (A.tenants || []).filter(t => !t.trial || t.expira < hj), m = A.treinCache.m, grupo = t => { const d = m[t.id] || {}; return d.concluido ? 'ok' : (d.feitas || 0) > 0 ? 'and' : 'nao'; };
@@ -3352,7 +3354,7 @@ if (typeof vTrein === 'function') { const _vtTC = vTrein; vTrein = async functio
 { const _goL28 = go; go = function (v, ms) { const V = { indic: [vIndic, 'Indicações'], stat: [vStat, 'Página de status'], demo: [vDemo, 'Demonstrações agendadas'] }[v];
   if (V) { A.view = v; $$('.side .nav button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v)); $('#side').classList.remove('open'); $('#t-view').textContent = V[1]; const el = $('#view'); el.innerHTML = ''; V[0](el); $('.content').scrollTop = 0; return; }
   return _goL28(v, ms); }; }
-setTimeout(() => { try { if (A.user && document.getElementById('view') && !document.querySelector('.side .nav button[data-v="indic"]')) renderApp(); } catch (e) { } }, 0);
+setTimeout(() => { try { if (A.user && document.getElementById('view') && !document.querySelector('.side .nav button[data-v="indic"]')) renderApp(); } catch(e){self.__eng&&__eng(e)} }, 0);
 
 /* ---------- Suporte: mandar aulas em vídeo e convite da reunião ao vivo direto do atendimento ---------- */
 function supTokenAula() { const a = new Uint8Array(18), c = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'; crypto.getRandomValues(a); return Array.from(a, x => c[x % c.length]).join(''); }
@@ -3372,9 +3374,9 @@ if (typeof supChat === 'function') { const _scL28 = supChat; supChat = function 
         ins(`Segue o treinamento em vídeo do ${{ rh: 'NEXUM RH', rs: 'Recrutamento e Seleção', portal: 'Portal do Colaborador' }[md]} para ${nome.trim().split(' ')[0]}:\nhttps://rh.nexumdp.com.br/aula.html?t=${tk}\nSão aulas curtas, com voz; assista até o fim de cada uma para liberar a próxima.`); } catch (e) { toast('Não foi possível gerar o link: ' + (e.code || e.message), true); }
     };
     $('#sc-reun', m).onclick = async () => {
-      let rs = []; try { rs = (await FB.db.collection('reunioesTreino').where('status', '==', 'agendada').get()).docs.map(d => ({ id: d.id, ...d.data() })).filter(q => new Date(q.quando).getTime() > Date.now() - 36e5).sort((a, b) => a.quando.localeCompare(b.quando)); } catch (e) { }
+      let rs = []; try { rs = (await FB.db.collection('reunioesTreino').where('status', '==', 'agendada').get()).docs.map(d => ({ id: d.id, ...d.data() })).filter(q => new Date(q.quando).getTime() > Date.now() - 36e5).sort((a, b) => a.quando.localeCompare(b.quando)); } catch(e){self.__eng&&__eng(e)}
       if (!rs.length) return toast('Nenhuma reunião agendada. Agende em Reuniões de treinamento.', true);
-      const r0 = rs[0]; if (x.tid) { try { await FB.db.doc(`reunioesTreino/${r0.id}`).update({ tids: firebase.firestore.FieldValue.arrayUnion(x.tid) }); } catch (e) { } }
+      const r0 = rs[0]; if (x.tid) { try { await FB.db.doc(`reunioesTreino/${r0.id}`).update({ tids: firebase.firestore.FieldValue.arrayUnion(x.tid) }); } catch(e){self.__eng&&__eng(e)} }
       ins(reunTexto(r0, x.nome || '', x.empresa || '', x.tid || '').replace(/\*/g, ''));
     };
   } catch (e) { console.warn(e); } }, 200);
@@ -3433,7 +3435,7 @@ vTrein = async function (el) {
       toast(`${x.enviados} lembrete(s) enviados por e-mail.`); }
     catch (e) { toast(e.message, true); } b.disabled = false; };
 };
-{ const _goEm = go; go = function (v, ms) { const r = _goEm(v, ms); if (v === 'plat') setTimeout(() => painelEmail($('#view')).catch(() => { }), 500); return r; }; }
+{ const _goEm = go; go = function (v, ms) { const r = _goEm(v, ms); if (v === 'plat') setTimeout(() => painelEmail($('#view')).catch(__e=>{self.__eng&&__eng(__e)}), 500); return r; }; }
 
 </script>
 <script>
@@ -3480,7 +3482,7 @@ function abrirGrupoMenu(g, abrir) {
   const sec = document.querySelector(`.side .nav-sec[data-g="${g}"]`); if (!sec) return;
   const on = abrir === undefined ? !sec.classList.contains('aberto') : abrir;
   sec.classList.toggle('aberto', on); sec.querySelector('.nav-g').setAttribute('aria-expanded', on);
-  try { localStorage.setItem('nx:menu', JSON.stringify([...document.querySelectorAll('.side .nav-sec.aberto')].map(x => x.dataset.g))); } catch (e) { }
+  try { localStorage.setItem('nx:menu', JSON.stringify([...document.querySelectorAll('.side .nav-sec.aberto')].map(x => x.dataset.g))); } catch(e){self.__eng&&__eng(e)}
 }
 function menuBadges() {
   document.querySelectorAll('.side .nav-sec').forEach(sec => {
@@ -3502,8 +3504,8 @@ function menuBadges() {
   .side .nav-itens{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s ease}
   .side .nav-itens>div{overflow:hidden;display:flex;flex-direction:column;gap:2px;min-height:0}
   .side .nav-sec.aberto .nav-itens{grid-template-rows:1fr}.side .nav-sec[hidden]{display:none}`; document.head.appendChild(st); })();
-setTimeout(() => { try { if (A.user && document.querySelector('.side .nav')) { agruparMenu(); const nav = document.querySelector('.side .nav'); if (!nav._obs) renderApp(); } } catch (e) { } }, 0);
-setInterval(() => { try { menuBadges(); } catch (e) { } }, 3000);
+setTimeout(() => { try { if (A.user && document.querySelector('.side .nav')) { agruparMenu(); const nav = document.querySelector('.side .nav'); if (!nav._obs) renderApp(); } } catch(e){self.__eng&&__eng(e)} }, 0);
+setInterval(() => { try { menuBadges(); } catch(e){self.__eng&&__eng(e)} }, 3000);
 </script>
 
 <script>
@@ -3522,9 +3524,9 @@ try {
   if (gv) ['metas', 'upgrade'].forEach(k => !gv[1].includes(k) && gv[1].unshift(k)); if (gc && !gc[1].includes('nps')) gc[1].splice(2, 0, 'nps');
   if (PAPEL_NX.comercial) PAPEL_NX.comercial[1].push('upgrade', 'nps'); if (PAPEL_NX.financeiro) PAPEL_NX.financeiro[1].push('metas'); if (PAPEL_NX.suporte) PAPEL_NX.suporte[1].push('nps');
 } catch (e) { console.warn(e); }
-setTimeout(() => { try { if (A.user && document.getElementById('view') && !document.querySelector('.side .nav button[data-v="metas"]') && podeVer('metas')) renderApp(); } catch (e) { } }, 0);
+setTimeout(() => { try { if (A.user && document.getElementById('view') && !document.querySelector('.side .nav button[data-v="metas"]') && podeVer('metas')) renderApp(); } catch(e){self.__eng&&__eng(e)} }, 0);
 { const _go36 = go; go = function (v, ms) { const V = { metas: [vMetas36, 'Metas e ranking'], upgrade: [vUpgrade36, 'Oportunidades de upgrade'], nps: [vNps36, 'NPS dos clientes'] }[v];
-  if (V && podeVer(v)) { A.view = v; $$('.side .nav button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v)); $('#side').classList.remove('open'); $('#t-view').textContent = V[1]; const el = $('#view'); el.innerHTML = '<div class="panel empty">Carregando…</div>'; Promise.resolve(V[0](el)).catch(e => { el.innerHTML = `<div class="panel empty"><b>Não foi possível carregar</b>${esc(e.code || e.message || e)}</div>`; }); $('.content').scrollTop = 0; try { const g = menuGrupoDe(v); if (g) abrirGrupoMenu(g, true); } catch (e) { } return; }
+  if (V && podeVer(v)) { A.view = v; $$('.side .nav button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v)); $('#side').classList.remove('open'); $('#t-view').textContent = V[1]; const el = $('#view'); el.innerHTML = '<div class="panel empty">Carregando…</div>'; Promise.resolve(V[0](el)).catch(e => { el.innerHTML = `<div class="panel empty"><b>Não foi possível carregar</b>${esc(e.code || e.message || e)}</div>`; }); $('.content').scrollTop = 0; try { const g = menuGrupoDe(v); if (g) abrirGrupoMenu(g, true); } catch(e){self.__eng&&__eng(e)} return; }
   return _go36(v, ms); }; }
 const m36Mes = d => (d || new Date().toISOString()).slice(0, 7), m36Pago = c => ['RECEIVED', 'CONFIRMED'].includes(c.status) && c.pagoEm;
 const m36Nome = e => !e || e === 'site' ? 'Site (automático)' : nomeDe(String(e).toLowerCase());
@@ -3537,7 +3539,7 @@ function m36Vendas(cob, mes) {
   return out;
 }
 async function vMetas36(el) {
-  const mes = A.m36Mes || m36Mes(), cob = await m36Cob(), cfgDoc = await FB.db.doc('plataforma/metasVendas').get().catch(() => null), cfgAll = (cfgDoc && cfgDoc.exists && cfgDoc.data()) || {}, meta = cfgAll[mes] || cfgAll.padrao || { qtd: 10, valor: 3000, pct: 10 };
+  const mes = A.m36Mes || m36Mes(), cob = await m36Cob(), cfgDoc = await FB.db.doc('plataforma/metasVendas').get().catch(__e=>(self.__eng&&__eng(__e),null)), cfgAll = (cfgDoc && cfgDoc.exists && cfgDoc.data()) || {}, meta = cfgAll[mes] || cfgAll.padrao || { qtd: 10, valor: 3000, pct: 10 };
   const v = m36Vendas(cob, mes), novas = v.filter(x => x.nova), renov = v.filter(x => !x.nova), soma = l => l.reduce((s, x) => s + (+x.valor || 0), 0), [ano, mm] = mes.split('-').map(Number);
   const diasMes = new Date(ano, mm, 0).getDate(), hojeMes = m36Mes() === mes ? new Date().getDate() : diasMes, proj = hojeMes ? Math.round(novas.length / hojeMes * diasMes) : novas.length, pctQ = meta.qtd ? Math.min(100, Math.round(novas.length / meta.qtd * 100)) : 0, pctV = meta.valor ? Math.min(100, Math.round(soma(novas) / meta.valor * 100)) : 0, marcador = Math.round(hojeMes / diasMes * 100);
   const por = {}; v.forEach(x => { const k = x.quem === 'site' ? 'site' : String(x.quem).toLowerCase(); const p = por[k] = por[k] || { k, nome: m36Nome(k), qtd: 0, valor: 0, renov: 0, renovV: 0 }; if (x.nova) { p.qtd++; p.valor += +x.valor || 0; } else { p.renov++; p.renovV += +x.valor || 0; } });
@@ -3557,13 +3559,13 @@ async function vMetas36(el) {
     foot: '<button class="btn sec" data-close>Cancelar</button><button class="btn" id="m36-ok">Salvar</button>', onMount: m => $('#m36-ok', m).onclick = async () => { const d = { qtd: +$('#m36-q', m).value || 0, valor: +$('#m36-v', m).value || 0, pct: +$('#m36-p', m).value || 0 };
       try { await FB.db.doc('plataforma/metasVendas').set({ [mes]: d, ...($('#m36-pd', m).checked ? { padrao: d } : {}) }, { merge: true }); closeModal(); toast('Meta salva.'); vMetas36(el); } catch (e) { toast(e.code || e.message, true); } } });
   /* resumo para a equipe ver na Minha central (sem valores de comissão de outras pessoas) */
-  if (mes === m36Mes()) FB.db.doc('plataforma/vendasEquipe').set({ mes, meta: { qtd: meta.qtd || 0 }, feitas: novas.length, projecao: proj, ranking: pess.filter(p => p.qtd).slice(0, 10).map(p => ({ email: p.k, nome: String(p.nome).split(' ')[0], qtd: p.qtd })), site: site ? site.qtd : 0, em: new Date().toISOString() }).catch(() => { });
+  if (mes === m36Mes()) FB.db.doc('plataforma/vendasEquipe').set({ mes, meta: { qtd: meta.qtd || 0 }, feitas: novas.length, projecao: proj, ranking: pess.filter(p => p.qtd).slice(0, 10).map(p => ({ email: p.k, nome: String(p.nome).split(' ')[0], qtd: p.qtd })), site: site ? site.qtd : 0, em: new Date().toISOString() }).catch(__e=>{self.__eng&&__eng(__e)});
 }
 /* equipe: progresso da meta na Minha central */
 if (typeof vCentral === 'function') { const _vc36 = vCentral; vCentral = async function (el) { const r = await _vc36.apply(this, arguments); try { const s = await FB.db.doc('plataforma/vendasEquipe').get(); if (!s.exists || $('#mt36c', el)) return r; const d = s.data(); if (d.mes !== m36Mes()) return r;
   const eu = String(emailEu() || '').toLowerCase(), pos = (d.ranking || []).findIndex(x => x.email === eu), pc = d.meta.qtd ? Math.min(100, Math.round(d.feitas / d.meta.qtd * 100)) : 0;
   el.insertAdjacentHTML('afterbegin', `<section class="panel" id="mt36c"><div class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:220px"><h2 style="margin:0 0 4px">Meta de vendas do mês</h2><p class="hint" style="margin:0">${d.feitas} de ${d.meta.qtd} vendas novas · no ritmo atual, ${d.projecao}${pos > -1 ? ` · você está em <b>${pos + 1}º lugar</b> com ${d.ranking[pos].qtd} venda(s)` : ''}</p></div></div><div class="mt36-bar"><i style="width:${pc}%"></i></div>
-    ${(d.ranking || []).length ? `<p class="hint" style="margin:6px 0 0">${d.ranking.slice(0, 5).map((x, i) => `${['🥇', '🥈', '🥉'][i] || i + 1 + 'º'} ${esc(x.nome)} (${x.qtd})`).join(' · ')}</p>` : ''}</section>`); } catch (e) { } return r; }; }
+    ${(d.ranking || []).length ? `<p class="hint" style="margin:6px 0 0">${d.ranking.slice(0, 5).map((x, i) => `${['🥇', '🥈', '🥉'][i] || i + 1 + 'º'} ${esc(x.nome)} (${x.qtd})`).join(' · ')}</p>` : ''}</section>`); } catch(e){self.__eng&&__eng(e)} return r; }; }
 
 /* =================== Oportunidades de upgrade =================== */
 const UP36_ORD = ['essencial', 'profissional', 'empresa'];
@@ -3598,7 +3600,7 @@ async function vUpgrade36(el) {
 
 /* =================== NPS dos clientes =================== */
 async function n36Dados() {
-  const [n, d, tr] = await Promise.all([FB.db.collection('nps').get().then(s => s.docs.map(x => ({ id: x.id, fonte: 'nps', ...x.data() }))).catch(() => []), FB.db.collection('depoimentos').get().then(s => s.docs.map(x => ({ id: 'dep_' + x.id, fonte: 'dep', ...x.data(), comentario: x.data().melhorar || x.data().texto || '' }))).catch(() => []), FB.db.collection('npsTrat').get().then(s => Object.fromEntries(s.docs.map(x => [x.id, x.data()]))).catch(() => ({}))]);
+  const [n, d, tr] = await Promise.all([FB.db.collection('nps').get().then(s => s.docs.map(x => ({ id: x.id, fonte: 'nps', ...x.data() }))).catch(__e=>(self.__eng&&__eng(__e),[])), FB.db.collection('depoimentos').get().then(s => s.docs.map(x => ({ id: 'dep_' + x.id, fonte: 'dep', ...x.data(), comentario: x.data().melhorar || x.data().texto || '' }))).catch(__e=>(self.__eng&&__eng(__e),[])), FB.db.collection('npsTrat').get().then(s => Object.fromEntries(s.docs.map(x => [x.id, x.data()]))).catch(() => ({}))]);
   return { l: [...n, ...d].filter(x => typeof x.nota === 'number' && x.em).sort((a, b) => String(b.em).localeCompare(String(a.em))), tr };
 }
 const n36Calc = l => { const p = l.filter(x => x.nota >= 9).length, d = l.filter(x => x.nota <= 6).length; return { n: l.length, p, d, ne: l.length - p - d, nps: l.length ? Math.round((p - d) * 100 / l.length) : null }; };
@@ -3622,9 +3624,9 @@ async function vNps36(el) {
 async function fu36(m, t) {
   const b = $('.modal-b', m); if (!b || $('#fu36', m)) return; const sec = document.createElement('section'); sec.id = 'fu36'; sec.className = 'fu36'; sec.style.marginTop = '18px'; sec.innerHTML = '<h3 style="margin:0 0 8px">Visão completa</h3><p class="hint">Carregando uso, opinião e conversas…</p>'; const hist = $('#fc-p', m); if (hist) hist.before(sec); else b.appendChild(sec);
   const tel = soDig(t.telefone).replace(/^55(?=\d{10,11}$)/, ''), A_ = A.saude || (A.saude = {});
-  const [h, nps, convs] = await Promise.all([A_[t.id] && Date.now() - A_[t.id].em < 30 * 60000 ? A_[t.id] : medirSaude(t).then(x => (A_[t.id] = x)).catch(() => null),
-    Promise.all([FB.db.collection('nps').where('tid', '==', t.id).get().then(s => s.docs.map(d => d.data())).catch(() => []), FB.db.doc(`depoimentos/${t.id}`).get().then(s => s.exists ? [s.data()] : []).catch(() => [])]).then(([a, c]) => [...a, ...c].filter(x => typeof x.nota === 'number').sort((x, y) => String(y.em).localeCompare(String(x.em)))),
-    Promise.all([FB.db.collection('wa_conversas').where('tid', '==', t.id).get().then(s => s.docs).catch(() => []), tel.length >= 10 ? FB.db.doc(`wa_conversas/n_55${tel}`).get().then(s => s.exists ? [s] : []).catch(() => []) : []]).then(([a, c]) => [...new Map([...a, ...c].map(d => [d.id, { id: d.id, ...d.data() }])).values()])]);
+  const [h, nps, convs] = await Promise.all([A_[t.id] && Date.now() - A_[t.id].em < 30 * 60000 ? A_[t.id] : medirSaude(t).then(x => (A_[t.id] = x)).catch(__e=>(self.__eng&&__eng(__e),null)),
+    Promise.all([FB.db.collection('nps').where('tid', '==', t.id).get().then(s => s.docs.map(d => d.data())).catch(__e=>(self.__eng&&__eng(__e),[])), FB.db.doc(`depoimentos/${t.id}`).get().then(s => s.exists ? [s.data()] : []).catch(__e=>(self.__eng&&__eng(__e),[]))]).then(([a, c]) => [...a, ...c].filter(x => typeof x.nota === 'number').sort((x, y) => String(y.em).localeCompare(String(x.em)))),
+    Promise.all([FB.db.collection('wa_conversas').where('tid', '==', t.id).get().then(s => s.docs).catch(__e=>(self.__eng&&__eng(__e),[])), tel.length >= 10 ? FB.db.doc(`wa_conversas/n_55${tel}`).get().then(s => s.exists ? [s] : []).catch(__e=>(self.__eng&&__eng(__e),[])) : []]).then(([a, c]) => [...new Map([...a, ...c].map(d => [d.id, { id: d.id, ...d.data() }])).values()])]);
   const cobs = (Array.isArray(A.cob) ? A.cob : []).filter(c => c.tid === t.id && ['PENDING', 'OVERDUE'].includes(c.status)), p = PLANOS[t.plano] || {};
   const notas = convs.flatMap(c => (c.notasCrm || []).map(n => ({ ...n, conv: c.nome || c.numero }))).sort((a, b) => String(b.em).localeCompare(String(a.em))), props = convs.flatMap(c => c.propostas || []);
   const k = (v, r) => `<div><b>${v}</b><span class="hint">${r}</span></div>`, u = nps[0];
@@ -3647,9 +3649,9 @@ async function fu36(m, t) {
 const F37_MOT = { regras: ['bad', 'Regras do Firebase desatualizadas'], licenca: ['warn', 'Licença vencida'], empresa_suspensa: ['warn', 'Empresa suspensa'], desligado: ['', 'Funcionário desligado'], sem_colab: ['warn', 'Acesso sem funcionário'], sem_cadastro: ['warn', 'Acesso sem cadastro'], sem_empresa: ['warn', 'Acesso sem empresa'] };
 const F37_COL = { ponto: 'ponto', atend: 'chat com o RH', chat: 'chat com o RH', solic: 'pedido', assin: 'assinatura', docs: 'documento', faces: 'rosto', mural: 'troca de turno', convites: 'troca de turno', av360r: 'avaliação 360°' };
 try { if (!NAV.some(n => n[0] === 'falhas')) { const i = NAV.findIndex(n => n[0] === 'saude'); NAV.splice(i >= 0 ? i + 1 : NAV.length, 0, ['falhas', 'Falhas dos clientes']); }
-  const gc = MENU_GRUPOS.find(g => g[0] === 'CLIENTES'); if (gc && !gc[1].includes('falhas')) gc[1].splice(1, 0, 'falhas'); if (PAPEL_NX.suporte) PAPEL_NX.suporte[1].push('falhas'); } catch (e) { }
-setTimeout(() => { try { if (A.user && document.getElementById('view') && !document.querySelector('.side .nav button[data-v="falhas"]') && podeVer('falhas')) renderApp(); } catch (e) { } }, 0);
-{ const _go37 = go; go = function (v, ms) { if (v === 'falhas' && podeVer(v)) { A.view = v; $$('.side .nav button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v)); $('#side').classList.remove('open'); $('#t-view').textContent = 'Falhas dos clientes'; const el = $('#view'); el.innerHTML = '<div class="panel empty">Carregando…</div>'; vFalhas37(el).catch(e => { el.innerHTML = `<div class="panel empty"><b>Não foi possível carregar</b>${esc(e.code || e.message || e)}. Publique o firestore.rules novo.</div>`; }); $('.content').scrollTop = 0; try { const g = menuGrupoDe(v); if (g) abrirGrupoMenu(g, true); } catch (e) { } return; } return _go37(v, ms); }; }
+  const gc = MENU_GRUPOS.find(g => g[0] === 'CLIENTES'); if (gc && !gc[1].includes('falhas')) gc[1].splice(1, 0, 'falhas'); if (PAPEL_NX.suporte) PAPEL_NX.suporte[1].push('falhas'); } catch(e){self.__eng&&__eng(e)}
+setTimeout(() => { try { if (A.user && document.getElementById('view') && !document.querySelector('.side .nav button[data-v="falhas"]') && podeVer('falhas')) renderApp(); } catch(e){self.__eng&&__eng(e)} }, 0);
+{ const _go37 = go; go = function (v, ms) { if (v === 'falhas' && podeVer(v)) { A.view = v; $$('.side .nav button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v)); $('#side').classList.remove('open'); $('#t-view').textContent = 'Falhas dos clientes'; const el = $('#view'); el.innerHTML = '<div class="panel empty">Carregando…</div>'; vFalhas37(el).catch(e => { el.innerHTML = `<div class="panel empty"><b>Não foi possível carregar</b>${esc(e.code || e.message || e)}. Publique o firestore.rules novo.</div>`; }); $('.content').scrollTop = 0; try { const g = menuGrupoDe(v); if (g) abrirGrupoMenu(g, true); } catch(e){self.__eng&&__eng(e)} return; } return _go37(v, ms); }; }
 async function f37Lista(dias) { const lim = new Date(Date.now() - dias * 864e5).toISOString(), s = await FB.db.collection('falhas').where('em', '>=', lim).get(); return s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => b.em.localeCompare(a.em)); }
 function f37Msg(t, mot) { return mot === 'regras' ? `Olá! Aqui é da NEXUM. Vimos que o portal da ${t.nome} teve gravações recusadas. Já estamos corrigindo do nosso lado; se alguém da equipe não conseguiu bater o ponto, pode registrar pelo RH com a justificativa. Avisamos quando estiver normal.`
   : mot === 'licenca' ? `Olá! Aqui é da NEXUM. A licença da ${t.nome} venceu e o portal parou de registrar o ponto da equipe. Quer que eu mande o link para renovar agora? A liberação é na hora.`
@@ -3672,7 +3674,7 @@ async function vFalhas37(el) {
 }
 /* alerta na Visão geral quando há falha nas últimas 24 horas */
 if (typeof vGeral === 'function') { const _vg37 = vGeral; vGeral = function (el) { const r = _vg37.apply(this, arguments); (async () => { try { if (!podeVer('falhas')) return; const l = (await f37Lista(1)).filter(x => !x.resolvido); if (!l.length || !el.isConnected || $('#f37-al', el)) return; const emp = new Set(l.map(x => x.tid)).size;
-  el.insertAdjacentHTML('afterbegin', `<section class="panel" id="f37-al" style="border-color:var(--bad)"><div class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:220px"><b style="color:var(--bad)">${l.length} gravação(ões) recusada(s) no portal de ${emp} empresa(s) nas últimas 24 horas</b><div class="hint">${esc([...new Set(l.map(x => (F37_MOT[x.motivo] || ['', x.motivo])[1]))].join(', '))}</div></div><button class="btn sm" id="f37-v">Ver falhas</button></div></section>`); $('#f37-v', el).onclick = () => go('falhas'); } catch (e) { } })(); return r; }; }
+  el.insertAdjacentHTML('afterbegin', `<section class="panel" id="f37-al" style="border-color:var(--bad)"><div class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:220px"><b style="color:var(--bad)">${l.length} gravação(ões) recusada(s) no portal de ${emp} empresa(s) nas últimas 24 horas</b><div class="hint">${esc([...new Set(l.map(x => (F37_MOT[x.motivo] || ['', x.motivo])[1]))].join(', '))}</div></div><button class="btn sm" id="f37-v">Ver falhas</button></div></section>`); $('#f37-v', el).onclick = () => go('falhas'); } catch(e){self.__eng&&__eng(e)} })(); return r; }; }
 
 </script>
 <script>
@@ -3684,7 +3686,7 @@ if (typeof vGeral === 'function') { const _vg37 = vGeral; vGeral = function (el)
 const RET37_ROT = [['preco', 'O preço ficou alto', true], ['tempo', 'Não tivemos tempo de implantar', false], ['recurso', 'Faltou um recurso', false], ['dificil', 'Achei difícil de usar', false], ['outro_sistema', 'Vamos usar outro sistema', true]];
 const RET37_PADRAO = { tempo: 'implantação assistida de 1 hora, sem custo', recurso: 'consultor liga no mesmo dia', dificil: 'treinamento ao vivo, sem custo' };
 { const _vc37r = vCanc; vCanc = async function (el) { const r = await _vc37r.apply(this, arguments); try {
-  if ($('#r37-a', el)) return r; let cfg = {}; try { const d = await FB.db.doc('plataforma/retencao').get(); cfg = d.exists ? d.data() : {}; } catch (e) { }
+  if ($('#r37-a', el)) return r; let cfg = {}; try { const d = await FB.db.doc('plataforma/retencao').get(); cfg = d.exists ? d.data() : {}; } catch(e){self.__eng&&__eng(e)}
   const l = await lerCanc(), of = l.filter(c => c.status === 'oferta' && !c.ofertaFeitaEm).sort((a, b) => String(b.ofertaEm).localeCompare(String(a.ofertaEm))), retidos = l.filter(c => c.status === 'retido' || (c.status === 'oferta' && c.ofertaFeitaEm)).length;
   el.insertAdjacentHTML('afterbegin', `<section class="panel" id="r37-a" style="${of.length ? 'border-color:var(--warn)' : ''}"><h2 style="margin:0 0 4px">Aceitaram a oferta para ficar${of.length ? ` (${of.length})` : ''}</h2><p class="hint" style="margin:0 0 10px">Clientes que iam cancelar e aceitaram a oferta. Cumpra o combinado e marque como feito.${retidos ? ` ${retidos} cliente(s) já ficaram por causa da oferta.` : ''}</p>
     ${of.length ? `<ul class="list">${of.map(c => { const t = A.tenants.find(x => x.id === c.id) || {}, tel = soDig(t.telefone); return `<li><div class="t"><div><b>${esc(c.empresa || t.nome || c.id)}</b> · ${esc((c.oferta || {}).titulo || '')}</div><div>Motivo: ${esc(c.motivo)}${c.detalhe ? ' · ' + esc(c.detalhe) : ''} · aceitou em ${fd(String(c.ofertaEm || c.em).slice(0, 10))}</div></div>
@@ -3786,8 +3788,8 @@ window.POLIR38 = { funcionario: false };
   ['alert', 'confirm', 'prompt'].forEach(k => { const o = window[k]; if (typeof o === 'function') window[k] = function (m, ...r) { return o.call(window, m == null ? m : window.polirTexto38(m), ...r); }; });
 })();
 
-try { const f = { falhas: '<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/>', metas: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>', upgrade: '<path d="m12 19V5"/><path d="m5 12 7-7 7 7"/>', nps: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1L3.2 9.5l6.1-.9z"/>' }; Object.keys(f).forEach(k => { if (!ICO[k]) ICO[k] = f[k]; }); } catch (e) { }
-setTimeout(() => { try { if (A.user && document.getElementById('view')) renderApp(); } catch (e) { } }, 0);
+try { const f = { falhas: '<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/>', metas: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>', upgrade: '<path d="m12 19V5"/><path d="m5 12 7-7 7 7"/>', nps: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1L3.2 9.5l6.1-.9z"/>' }; Object.keys(f).forEach(k => { if (!ICO[k]) ICO[k] = f[k]; }); } catch(e){self.__eng&&__eng(e)}
+setTimeout(() => { try { if (A.user && document.getElementById('view')) renderApp(); } catch(e){self.__eng&&__eng(e)} }, 0);
 
 </script>
 <script>
@@ -3843,12 +3845,12 @@ async function vErros38(el) {
   barra(); }; }
 /* alerta na Visão geral: erros de tela nas últimas 24 horas */
 if (typeof vGeral === 'function') { const _vg38 = vGeral; vGeral = function (el) { const r = _vg38.apply(this, arguments); (async () => { try { if (!podeVer('falhas')) return; const l = e38Agrupa(await e38Lista(1)).filter(x => !x.resolvido); if (!l.length || !el.isConnected || $('#e38-al', el)) return;
-  el.insertAdjacentHTML('afterbegin', `<section class="panel" id="e38-al" style="border-color:var(--warn)"><div class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:220px"><b>${l.length} erro${l.length === 1 ? '' : 's'} de tela nas últimas 24 horas</b><div class="hint">${esc([...new Set(l.map(x => x.sistema))].join(', '))}</div></div><button class="btn sm" id="e38-v">Ver erros</button></div></section>`); $('#e38-v', el).onclick = () => { A.f38Aba = 'erros'; go('falhas'); }; } catch (e) { } })(); return r; }; }
+  el.insertAdjacentHTML('afterbegin', `<section class="panel" id="e38-al" style="border-color:var(--warn)"><div class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:220px"><b>${l.length} erro${l.length === 1 ? '' : 's'} de tela nas últimas 24 horas</b><div class="hint">${esc([...new Set(l.map(x => x.sistema))].join(', '))}</div></div><button class="btn sm" id="e38-v">Ver erros</button></div></section>`); $('#e38-v', el).onclick = () => { A.f38Aba = 'erros'; go('falhas'); }; } catch(e){self.__eng&&__eng(e)} })(); return r; }; }
 /* ---------- Monitor: rodar o robô de teste agora ---------- */
 if (typeof vMonitor === 'function') { const _vm38 = vMonitor; vMonitor = async function (el) { const r = await _vm38.apply(this, arguments); try { const b0 = $('#mo-run', el); if (!b0 || $('#mo-robo', el)) return r;
   b0.insertAdjacentHTML('beforebegin', '<button class="btn sec" id="mo-robo" title="O robô entra como RH, funcionário e candidato de teste e confere se tudo grava">Rodar o robô de teste</button> ');
   $('#mo-robo', el).onclick = async () => { const b = $('#mo-robo', el); b.disabled = true; b.textContent = 'Robô testando…'; try { const x = await asaasCall('/api/robo', {}); await asaasCall('/api/monitor', {}); const ruins = (x.testes || []).filter(t => !t.ok); toast(ruins.length ? `${ruins.length} teste(s) do robô falharam: ${ruins[0].nome}.` : `Robô: ${(x.testes || []).length} testes, tudo funcionando.`, !!ruins.length); vMonitor(el); } catch (e) { toast(e.message, true); b.disabled = false; b.textContent = 'Rodar o robô de teste'; } };
-} catch (e) { } return r; }; }
+} catch(e){self.__eng&&__eng(e)} return r; }; }
 
 </script>
 <script>
@@ -3964,7 +3966,7 @@ const PAI57 = { saude: 'saude', falhas: 'saude', empresas: 'empresas', impl: 'em
   A.view = v; A['aba57_' + pai] = v;
   $$('.side .nav button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === pai)); const sd = $('#side'); if (sd) sd.classList.remove('open');
   $('#t-view').textContent = abas.length > 1 ? g.titulo : abas[0][1];
-  try { const gr = menuGrupoDe(pai); if (gr) abrirGrupoMenu(gr, true); } catch (e) { }
+  try { const gr = menuGrupoDe(pai); if (gr) abrirGrupoMenu(gr, true); } catch(e){self.__eng&&__eng(e)}
   const el = $('#view');
   el.innerHTML = `${abas.length > 1 ? `<div class="tabs t57" role="tablist">${abas.map(([k, t]) => `<button type="button" role="tab" aria-selected="${k === v}" class="${k === v ? 'on' : ''}" data-t57="${k}">${esc(t)}</button>`).join('')}</div>` : ''}<div id="v57"></div>`;
   $$('[data-t57]', el).forEach(b => b.onclick = () => go(b.dataset.t57));
@@ -4038,7 +4040,7 @@ async function aceites57(t) {
     out.contrato = { ...reg, origem: 'site' }; out.termos = { ...reg, origem: 'site' }; }
   else if (ac && td.origem === 'site') { out.contrato = { em: ac.em, versao: ac.versao, forma: 'Aceite no site', ip, origem: 'site' }; out.termos = { ...out.contrato }; }
   if (ac && td.origem !== 'site') { const reg = { em: ac.em, versao: ac.versao, forma: 'Aceite no cadastro do NEXUM RH', ip, origem: 'cadastro', email: td.email }; out.termos = out.termos || reg; out.privacidade = reg; }
-  const as = await FB.db.collection(`tenants/${t.id}/nxAssin`).get().then(s => s.docs.map(d => ({ id: d.id, ...d.data() }))).catch(() => []);
+  const as = await FB.db.collection(`tenants/${t.id}/nxAssin`).get().then(s => s.docs.map(d => ({ id: d.id, ...d.data() }))).catch(__e=>(self.__eng&&__eng(__e),[]));
   as.sort((a, b) => String(a.pedidoEm || '').localeCompare(String(b.pedidoEm || '')));
   as.forEach(a => { if (!DOCS57[a.doc]) return; if (a.status === 'assinado') out[a.doc] = { ...a, em: a.assinadoEm, forma: 'Assinatura no NEXUM RH (desenho e foto)', origem: 'reassinatura' }; else if (a.status === 'pendente') (out[a.doc] = out[a.doc] || {}).pendente = a; });
   return { out, email: td.email || t.email || '' };
@@ -4078,9 +4080,9 @@ async function abaContratos57(box, t) {
     $('#ct57-pd', f).onclick = async e => { const sel = $$('[data-r57]', f).filter(x => x.checked && !x.disabled).map(x => x.dataset.r57); if (!sel.length) return toast('Marque pelo menos um documento.', true);
       ocup(e.target, true, 'Pedindo…');
       try { const agora = new Date().toISOString();
-        for (const k of sel) { let versao = ''; try { versao = (await docTexto57(k)).versao; } catch (x) { }
+        for (const k of sel) { let versao = ''; try { versao = (await docTexto57(k)).versao; } catch(x){self.__eng&&__eng(x)}
           await FB.db.collection(`tenants/${t.id}/nxAssin`).add({ doc: k, titulo: DOCS57[k][0], url: DOCS57[k][1], versao, status: 'pendente', pedidoEm: agora, pedidoPor: A.user.email }); }
-        if ($('#ct57-av', f).checked && r.email) await asaasCall('/api/nx/email', { tid: t.id, para: r.email, nome: t.nome, assunto: 'Assinatura pendente no NEXUM RH', titulo: 'Há documento para você assinar', texto: `Olá, ${t.nome}!\n\nA NEXUM RH atualizou ${sel.length > 1 ? 'alguns documentos' : 'um documento'} do seu plano:\n\n${sel.map(k => '• ' + DOCS57[k][0]).join('\n')}\n\nNa próxima vez que você entrar no NEXUM RH, vai aparecer uma janela para ler e assinar pelo próprio sistema. Leva menos de 2 minutos.`, url: 'https://rh.nexumdp.com.br/', botao: 'Abrir o NEXUM RH' }).catch(() => null);
+        if ($('#ct57-av', f).checked && r.email) await asaasCall('/api/nx/email', { tid: t.id, para: r.email, nome: t.nome, assunto: 'Assinatura pendente no NEXUM RH', titulo: 'Há documento para você assinar', texto: `Olá, ${t.nome}!\n\nA NEXUM RH atualizou ${sel.length > 1 ? 'alguns documentos' : 'um documento'} do seu plano:\n\n${sel.map(k => '• ' + DOCS57[k][0]).join('\n')}\n\nNa próxima vez que você entrar no NEXUM RH, vai aparecer uma janela para ler e assinar pelo próprio sistema. Leva menos de 2 minutos.`, url: 'https://rh.nexumdp.com.br/', botao: 'Abrir o NEXUM RH' }).catch(__e=>(self.__eng&&__eng(__e),null));
         toast('Pedido enviado. A janela de assinatura aparece no NEXUM RH da empresa.'); abaContratos57(box, t);
       } catch (er) { toast('Não foi possível pedir: ' + (er.code || er.message), true); ocup(e.target, false, 'Pedir assinatura'); } };
   };
@@ -4160,7 +4162,7 @@ async function pdfNota57(n, cfg) {
 let NF57 = { cfg: {}, notas: [] };
 async function ligarNota57(m, title) {
   const numero = String(title).replace(/^NFS-e\s*/, '');
-  try { const [c, s] = await Promise.all([FB.db.doc('plataforma/nfse').get(), FB.db.collection('notasFiscais').where('numero', '==', numero).get()]); NF57.cfg = c.exists ? c.data() : {}; NF57.n = s.docs.map(d => ({ id: d.id, ...d.data() }))[0]; } catch (e) { }
+  try { const [c, s] = await Promise.all([FB.db.doc('plataforma/nfse').get(), FB.db.collection('notasFiscais').where('numero', '==', numero).get()]); NF57.cfg = c.exists ? c.data() : {}; NF57.n = s.docs.map(d => ({ id: d.id, ...d.data() }))[0]; } catch(e){self.__eng&&__eng(e)}
   const n = NF57.n; if (!n) return; const cfg = NF57.cfg, t = tById(n.tid) || {};
   const pr = $('#nv-pr', m); if (pr) pr.onclick = () => verNotaImpressa(n, cfg);
   $('#nv57-pdf', m).onclick = async e => { const b = e.target; b.disabled = true; b.textContent = 'Gerando…'; try { const p = await pdfNota57(n, cfg); const a = document.createElement('a'); a.href = p.uri; a.download = p.nome; a.click(); } catch (er) { toast(er.message || 'Não foi possível gerar o PDF.', true); } b.disabled = false; b.textContent = 'Baixar PDF'; };
@@ -4169,7 +4171,7 @@ async function ligarNota57(m, title) {
     try { const p = await pdfNota57(n, cfg), link = /^https:\/\//.test(n.link || '') ? n.link : /^https:\/\//.test(n.pdf || '') ? n.pdf : '';
       const j = await asaasCall('/api/nx/email', { tid: n.tid, para: para.trim(), nome: n.empresa, assunto: `Nota fiscal nº ${n.numero} · NEXUM RH`, titulo: `Sua nota fiscal nº ${n.numero}`, texto: `Olá, ${n.empresa || ''}!\n\nSegue em anexo a nota fiscal de serviço (NFS-e) nº ${n.numero}${n.competencia ? ', referente a ' + n.competencia : ''}, no valor de ${brl(+n.valor || 0)}.${n.codigo ? '\n\nCódigo de verificação: ' + n.codigo : ''}\n\nObrigado por usar o NEXUM RH!`, anexos: [{ nome: p.nome, base64: p.base64 }], ...(link ? { url: link, botao: 'Ver a nota oficial' } : {}) });
       if (!j.enviados) throw new Error(j.motivo === 'limite_dia' ? 'O limite de e-mails de hoje acabou.' : 'O e-mail não foi enviado. Confira o e-mail da NEXUM em Dados da plataforma.');
-      toast('Nota enviada para ' + para.trim() + '.'); FB.db.doc(`notasFiscais/${n.id}`).set({ enviadaEmail: { para: para.trim(), em: new Date().toISOString() } }, { merge: true }).catch(() => { });
+      toast('Nota enviada para ' + para.trim() + '.'); FB.db.doc(`notasFiscais/${n.id}`).set({ enviadaEmail: { para: para.trim(), em: new Date().toISOString() } }, { merge: true }).catch(__e=>{self.__eng&&__eng(__e)});
     } catch (er) { toast(er.message || 'Não foi possível enviar.', true); } b.disabled = false; b.textContent = 'Enviar por e-mail'; };
   $('#nv57-wa', m).onclick = () => { const tel = String(t.telefone || '').replace(/\D/g, ''), link = /^https:\/\//.test(n.link || '') ? n.link : /^https:\/\//.test(n.pdf || '') ? n.pdf : '';
     const msg = `Olá, ${n.empresa || ''}! Segue a nota fiscal de serviço nº ${n.numero} do NEXUM RH${n.competencia ? ', referente a ' + n.competencia : ''}, no valor de ${brl(+n.valor || 0)}.${n.codigo ? '\nCódigo de verificação: ' + n.codigo : ''}${link ? '\n\nNota oficial: ' + link : '\n\nO PDF também foi enviado para o seu e-mail.'}`;
@@ -4183,8 +4185,8 @@ async function ligarNota57(m, title) {
    e aparece para os clientes. Aqui você vê a lista e pode esconder qualquer um.
    ===================================================================== */
 { const _vn57 = vNovid; vNovid = async function (el) { await _vn57.apply(this, arguments);
-  let j = { itens: [] }, oc = []; try { j = await (await fetch('https://rh.nexumdp.com.br/novidades.json?v=' + Date.now(), { cache: 'no-store' })).json(); } catch (e) { }
-  try { const s = await FB.db.doc('plataforma/novidadesOcultas').get(); oc = s.exists ? (s.data().ids || []) : []; } catch (e) { }
+  let j = { itens: [] }, oc = []; try { j = await (await fetch('https://rh.nexumdp.com.br/novidades.json?v=' + Date.now(), { cache: 'no-store' })).json(); } catch(e){self.__eng&&__eng(e)}
+  try { const s = await FB.db.doc('plataforma/novidadesOcultas').get(); oc = s.exists ? (s.data().ids || []) : []; } catch(e){self.__eng&&__eng(e)}
   const l = (j.itens || []).sort((a, b) => String(b.em || '').localeCompare(String(a.em || '')));
   el.insertAdjacentHTML('beforeend', `<section class="panel"><h2 style="margin:0 0 4px">Automáticas: o que mudou em cada atualização</h2><p class="hint" style="margin:0 0 10px">Entram sozinhas a cada atualização do sistema e aparecem para os clientes do mesmo jeito que as suas publicações. Esconda as que não quiser mostrar.</p>
     ${l.length ? l.map(n => `<article style="padding:12px 0;border-bottom:1px solid var(--line)"><div class="row" style="gap:8px;flex-wrap:wrap"><span class="pill ${(NOV_TAG[n.tag] || NOV_TAG.novidade)[0]}">${(NOV_TAG[n.tag] || NOV_TAG.novidade)[1]}</span><b style="flex:1">${esc(n.titulo)}</b>${oc.includes(n.id) ? '<span class="pill">Escondida</span>' : '<span class="pill ok">Aparecendo</span>'}<span class="hint">${new Date(n.em).toLocaleDateString('pt-BR')}</span><button class="btn ghost sm" data-no57="${esc(n.id)}">${oc.includes(n.id) ? 'Mostrar' : 'Esconder'}</button></div><p style="margin:6px 0 0;white-space:pre-wrap;line-height:1.5">${esc(n.texto || '')}</p></article>`).join('') : '<p class="hint" style="margin:0">Nenhuma ainda.</p>'}</section>`);
@@ -4225,8 +4227,8 @@ async function contratoRs57(p, k, el) {
     { foot: '<button class="btn sec" data-close>Fechar</button><button class="btn" id="rk-g">Gerar contrato e link</button>', onMount: m => { $('#rk-g', m).onclick = async e => {
       const num = x => +String(x).replace(/\./g, '').replace(',', '.') || 0, tk = tok57(), b = e.target; b.disabled = true;
       const d = { rst: p.id, numero: p.numero || '', empresa: p.empresa || '', cnpj: $('#rk-d', m).value.trim(), responsavel: p.responsavel || '', email: $('#rk-e', m).value.trim().toLowerCase(), whatsapp: wa, cidade: p.cidade || '', vagas: (p.vagas || []).map(v => ({ cargo: v.cargo || '', loja: v.loja || '', qtd: +v.qtd || 1, salario: String(v.salario || '') })), valores: { porCandidato: num($('#rk-a', m).value), porContratado: num($('#rk-c', m).value), somar: !!c.somar }, modalidade: $('#rk-m', m).value, status: 'enviado', criadoEm: new Date().toISOString(), criadoPor: A.user.email };
-      try { await FB.db.doc(`rsContratos/${tk}`).set(d); await FB.db.doc(`rsTerceirizado/${p.id}`).set({ contratoLink: { status: 'enviado', em: d.criadoEm, tok: tk } }, { merge: true }).catch(() => { });
-        $('#rk-env', m).innerHTML = `<p style="margin:14px 0 0"><span class="pill ok">Contrato gerado</span> Agora mande o link para o cliente:</p>${envio(tk)}`; b.remove(); ligarEnvioRs57(m, { ...p, email: d.email }, tk); vRst(el).catch(() => { });
+      try { await FB.db.doc(`rsContratos/${tk}`).set(d); await FB.db.doc(`rsTerceirizado/${p.id}`).set({ contratoLink: { status: 'enviado', em: d.criadoEm, tok: tk } }, { merge: true }).catch(__e=>{self.__eng&&__eng(__e)});
+        $('#rk-env', m).innerHTML = `<p style="margin:14px 0 0"><span class="pill ok">Contrato gerado</span> Agora mande o link para o cliente:</p>${envio(tk)}`; b.remove(); ligarEnvioRs57(m, { ...p, email: d.email }, tk); vRst(el).catch(__e=>{self.__eng&&__eng(__e)});
       } catch (er) { toast('Não foi possível gerar: ' + (er.code || er.message) + '. Publique as regras novas do Firestore.', true); b.disabled = false; } }; } });
 }
 function ligarEnvioRs57(m, p, tk) {
@@ -4242,7 +4244,7 @@ function ligarEnvioRs57(m, p, tk) {
    Aceitou: o plano muda sozinho e a próxima cobrança vem no valor novo.
    ===================================================================== */
 { const _vu57 = vUpgrade36; vUpgrade36 = async function (el) { await _vu57.apply(this, arguments); if (A.view !== 'upgrade') return;
-  let l = []; try { l = (await FB.db.collection('upgradeOfertas').get()).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.criadaEm || '').localeCompare(String(a.criadaEm || ''))); } catch (e) { }
+  let l = []; try { l = (await FB.db.collection('upgradeOfertas').get()).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.criadaEm || '').localeCompare(String(a.criadaEm || ''))); } catch(e){self.__eng&&__eng(e)}
   const NM = { essencial: 'Ponto Essencial', profissional: 'Profissional', empresa: 'Empresa' }, ST = { enviada: ['warn', 'Enviada'], aceita: ['ok', 'Aceita'], recusada: ['bad', 'Recusada'] };
   const ac = l.filter(x => x.status === 'aceita'), ganho = ac.reduce((s, x) => s + ((+x.precoPara || 0) - (+x.precoDe || 0)), 0);
   el.insertAdjacentHTML('afterbegin', `<section class="panel"><div class="row" style="gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:260px"><h2 style="margin:0 0 4px">Propostas automáticas (todo dia 1º)</h2><p class="hint" style="margin:0">Quem está perto do limite de funcionários recebe a proposta do próximo plano no sistema, por e-mail e WhatsApp, com o link para baixar em PDF e aceitar com assinatura. Aceitou, o plano muda sozinho.</p></div><button class="btn sec" id="up57-r">Mandar agora</button></div>
@@ -4264,7 +4266,7 @@ ICO.fid = '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5
 { const g = MENU_GRUPOS.find(x => x[0] === 'FINANCEIRO'); if (g && !g[1].includes('fid')) g[1].splice(g[1].indexOf('nf') + 1, 0, 'fid'); }
 { const _go57f = go; go = function (v, ms) { if (v !== 'fid') return _go57f.apply(this, arguments); if (!podeVer('fid')) return _go57f.call(this, 'geral');
   A.view = 'fid'; $$('.side .nav button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === 'fid')); const sd = $('#side'); if (sd) sd.classList.remove('open'); $('#t-view').textContent = 'Plano Fidelidade';
-  try { abrirGrupoMenu('FINANCEIRO', true); } catch (e) { } const el = $('#view'); el.innerHTML = '<div class="panel empty">Carregando…</div>'; vFid57(el).catch(e => { el.innerHTML = `<div class="panel empty"><b>Não foi possível carregar</b>${esc(e.code || e.message)}. Publique as regras novas do Firestore.</div>`; }); }; }
+  try { abrirGrupoMenu('FINANCEIRO', true); } catch(e){self.__eng&&__eng(e)} const el = $('#view'); el.innerHTML = '<div class="panel empty">Carregando…</div>'; vFid57(el).catch(e => { el.innerHTML = `<div class="panel empty"><b>Não foi possível carregar</b>${esc(e.code || e.message)}. Publique as regras novas do Firestore.</div>`; }); }; }
 const FID57 = { meses: 12, precos: { essencial: 89, profissional: 269, empresa: 449 }, negativarAuto: true, diasNotificar: 30, diasNegativar: 10 };
 const fidMulta57 = (f, hoje) => { if (!f || !f.fim || f.encerradaEm || f.fim < hoje) return { meses: 0, valor: 0, usados: f && f.meses || 0 }; const a = new Date(f.inicio + 'T12:00:00Z'), h = new Date(hoje + 'T12:00:00Z'); const us = Math.max(0, (h.getUTCFullYear() - a.getUTCFullYear()) * 12 + h.getUTCMonth() - a.getUTCMonth() + (h.getUTCDate() >= a.getUTCDate() ? 1 : 0)), rest = Math.max(0, (+f.meses || 12) - us); return { meses: rest, usados: us, valor: Math.round(rest * (+f.descontoMensal || 0) * 100) / 100 }; };
 async function vFid57(el) {
@@ -4322,7 +4324,7 @@ ICO.npay = '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18
 if (typeof PAPEL_NX !== 'undefined' && PAPEL_NX.financeiro && !PAPEL_NX.financeiro[1].includes('npay')) PAPEL_NX.financeiro[1].push('npay');
 { const _go57p = go; go = function (v, ms) { if (v !== 'npay') return _go57p.apply(this, arguments); if (!podeVer('npay')) return _go57p.call(this, 'geral');
   A.view = 'npay'; $$('.side .nav button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === 'npay')); const sd = $('#side'); if (sd) sd.classList.remove('open'); $('#t-view').textContent = 'NEXUM PAY';
-  try { abrirGrupoMenu('FINANCEIRO', true); } catch (e) { } const el = $('#view'); if (!ms) el.innerHTML = '<div class="panel empty">Carregando…</div>'; vPay57(el).catch(e => { el.innerHTML = `<div class="panel empty"><b>Não foi possível carregar</b>${esc(e.code || e.message)}</div>`; }); }; }
+  try { abrirGrupoMenu('FINANCEIRO', true); } catch(e){self.__eng&&__eng(e)} const el = $('#view'); if (!ms) el.innerHTML = '<div class="panel empty">Carregando…</div>'; vPay57(el).catch(e => { el.innerHTML = `<div class="panel empty"><b>Não foi possível carregar</b>${esc(e.code || e.message)}</div>`; }); }; }
 const PAY57 = { descontoPct: 5, descontoDias: 5, multi: { 3: 5, 6: 10, 12: 15 }, negociarMax: 3 };
 async function vPay57(el) {
   const [cs, cb, as, ng] = await Promise.all([FB.db.doc('plataforma/pay').get(), FB.db.collection('cobrancas').get(), FB.db.collection('assinaturasAsaas').get(), FB.db.collection('negociacoes').get()]);
@@ -4384,7 +4386,7 @@ const DIA58 = (d, n) => { const x = new Date(String(d).slice(0, 10) + 'T12:00:00
 const MES58 = m => new Date(m + '-15T12:00:00').toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
 { const _vp58 = vPay57; vPay57 = async function (el) { await _vp58.apply(this, arguments); try { await extras58(el); } catch (e) { console.warn('npay 58', e); } }; }
 async function extras58(el) {
-  const [cb, as, px, rg, cp] = await Promise.all([FB.db.collection('cobrancas').get(), FB.db.collection('assinaturasAsaas').get(), FB.db.collection('pixAuto').get().catch(() => null), FB.db.doc('plataforma/regua').get().catch(() => null), FB.db.collection('cupons').get().catch(() => null)]);
+  const [cb, as, px, rg, cp] = await Promise.all([FB.db.collection('cobrancas').get(), FB.db.collection('assinaturasAsaas').get(), FB.db.collection('pixAuto').get().catch(__e=>(self.__eng&&__eng(__e),null)), FB.db.doc('plataforma/regua').get().catch(__e=>(self.__eng&&__eng(__e),null)), FB.db.collection('cupons').get().catch(__e=>(self.__eng&&__eng(__e),null))]);
   const cobs = cb.docs.map(d => ({ id: d.id, ...d.data() })).filter(c => c.status !== 'DELETED' && !c.solidario), h = iso(hoje());
   const rec = [...as.docs.map(d => ({ id: d.id, ...d.data(), via: 'cartão' })).filter(a => a.status === 'ACTIVE'), ...(px ? px.docs.map(d => ({ id: d.id, ...d.data(), via: 'PIX Automático' })).filter(a => a.status === 'ACTIVE') : [])];
   const abertas = cobs.filter(c => ['PENDING', 'OVERDUE'].includes(c.status) && !c.aplicadaEm);
@@ -4466,10 +4468,10 @@ async function extras58(el) {
     const nome = `NEXUM recebimentos ${$('#ct-m', el).value}.pdf`, uri = await window.html2pdf().set({ margin: [10, 8, 10, 8], filename: nome, image: { type: 'jpeg', quality: 0.8 }, html2canvas: { scale: 1.4, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4' } }).from(box).outputPdf('datauristring');
     return { uri, nome, base64: uri.split(',')[1] }; };
   $('#ct-pdf', el).onclick = async e => { const b = e.target; b.disabled = true; try { const p = await pdf(), a = document.createElement('a'); a.href = p.uri; a.download = p.nome; a.click(); } catch (er) { toast(er.message, true); } b.disabled = false; };
-  $('#ct-env', el).onclick = async e => { let para = ''; try { const s = await FB.db.doc('plataforma/pay').get(); para = (s.exists && s.data().contadorEmail) || ''; } catch (x) { }
+  $('#ct-env', el).onclick = async e => { let para = ''; try { const s = await FB.db.doc('plataforma/pay').get(); para = (s.exists && s.data().contadorEmail) || ''; } catch(x){self.__eng&&__eng(x)}
     para = ((await nxPrompt('E-mail do contador da NEXUM:', para)) || '').trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(para)) return para && toast('E-mail inválido.', true);
     const b = e.target; b.disabled = true; b.textContent = 'Enviando…';
-    try { const p = await pdf(); FB.db.doc('plataforma/pay').set({ contadorEmail: para }, { merge: true }).catch(() => { });
+    try { const p = await pdf(); FB.db.doc('plataforma/pay').set({ contadorEmail: para }, { merge: true }).catch(__e=>{self.__eng&&__eng(__e)});
       const j = await asaasCall('/api/nx/email', { para, assunto: `Recebimentos da NEXUM · ${nomeMes()}`, titulo: `Relatório de ${nomeMes()}`, texto: `Olá! Segue em anexo o relatório dos recebimentos da NEXUM em ${nomeMes()}, com cliente, forma de pagamento, taxa do Asaas, valor líquido e número da nota fiscal de cada um.`, anexos: [{ nome: p.nome, base64: p.base64 }] });
       toast(j.enviados ? 'Relatório enviado para ' + para + '.' : 'O e-mail não saiu agora: ' + (j.motivo || 'tente de novo.'), !j.enviados); } catch (er) { toast(er.message, true); }
     b.disabled = false; b.textContent = 'Mandar para o contador'; };
@@ -4483,7 +4485,7 @@ async function extras58(el) {
    ===================================================================== */
 { const _vp59 = vPay57; vPay57 = async function (el) { await _vp59.apply(this, arguments); try { await carteiras59(el); } catch (e) { console.warn('carteiras 59', e); } }; }
 async function carteiras59(el) {
-  const [cs, cf, cb] = await Promise.all([FB.db.collection('carteiras').get().catch(() => null), FB.db.doc('plataforma/pay').get().catch(() => null), FB.db.collection('cobrancas').get().catch(() => null)]);
+  const [cs, cf, cb] = await Promise.all([FB.db.collection('carteiras').get().catch(__e=>(self.__eng&&__eng(__e),null)), FB.db.doc('plataforma/pay').get().catch(__e=>(self.__eng&&__eng(__e),null)), FB.db.collection('cobrancas').get().catch(__e=>(self.__eng&&__eng(__e),null))]);
   const cfg = { ativo: true, bonus: { 6: 2, 12: 3 }, minimo: 20, ...(((cf && cf.exists && cf.data().carteira) || {})) };
   const l = cs ? cs.docs.map(d => ({ id: d.id, ...d.data() })).filter(c => num(c.saldo) > 0.004 || c.totalColocado).sort((a, b) => num(b.saldo) - num(a.saldo)) : [];
   const nomeT = tid => ((A.tenants.find(t => t.id === tid) || {}).nome) || tid, mes = iso(hoje()).slice(0, 7), fimMes = iso(new Date(hoje().getFullYear(), hoje().getMonth() + 1, 0));
@@ -4516,7 +4518,7 @@ async function carteiras59(el) {
    ===================================================================== */
 { const _vp60 = vPay57; vPay57 = async function (el) { await _vp60.apply(this, arguments); try { await reajuste60(el); } catch (e) { console.warn('reajuste 60', e); } }; }
 async function reajuste60(el) {
-  let d = { cfg: { ativo: false, indice: 'IPCA', pct: 0, antecedencia: 30 }, lista: [] }; try { d = await asaasCall('/api/nx/reajuste', {}); } catch (e) { }
+  let d = { cfg: { ativo: false, indice: 'IPCA', pct: 0, antecedencia: 30 }, lista: [] }; try { d = await asaasCall('/api/nx/reajuste', {}); } catch(e){self.__eng&&__eng(e)}
   const c = d.cfg || {}, h = iso(hoje()), ult = c.ultimaRotina;
   el.insertAdjacentHTML('beforeend', `<section class="panel" id="rj60"><div class="row" style="gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:240px"><h3 style="margin:0 0 4px;font-size:15px">Reajuste anual da mensalidade ${c.ativo ? '<span class="pill ok">ligado</span>' : '<span class="pill">desligado</span>'}</h3><p class="hint" style="margin:0">30 dias antes do aniversário do contrato, o cliente é avisado no app, por e-mail e WhatsApp. O novo valor só vale a partir da data. Quem está no Plano Fidelidade mantém o valor até o fim.</p></div></div>
     <div class="row" style="gap:12px;flex-wrap:wrap;align-items:flex-end;margin-top:12px"><label class="chk" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="rj-a" ${c.ativo ? 'checked' : ''}> Ligar o reajuste automático</label>
@@ -4579,7 +4581,7 @@ ${BOX}.nx-lg{max-width:920px}
       const perigo = o.perigo != null ? o.perigo : PERIGO.test(o.msg || ''), tit = o.titulo || (o.prompt ? 'Preencha' : perigo ? 'Tem certeza?' : 'Confirmar');
       ov.innerHTML = `<div class="nxd"><h4>${esc2(tit)}</h4><p>${esc2(o.msg || '')}</p>${o.prompt ? `<input type="text" value="${esc2(o.padrao == null ? '' : o.padrao)}" aria-label="${esc2(o.msg || 'Resposta')}">` : ''}<div class="nxd-b">${o.so ? '' : `<button type="button" class="nao">${esc2(o.nao || 'Cancelar')}</button>`}<button type="button" class="sim ${perigo && !o.prompt ? 'perigo' : ''}">${esc2(o.sim || (o.so ? 'Entendi' : perigo ? 'Sim, continuar' : 'OK'))}</button></div></div>`;
       D.body.appendChild(ov); W.__nxDlg = ov;
-      const inp = ov.querySelector('input'), fim = v => { if (!ov.isConnected) return; ov.remove(); W.__nxDlg = null; try { prev && prev.focus && prev.focus(); } catch (e) { } ok(v); };
+      const inp = ov.querySelector('input'), fim = v => { if (!ov.isConnected) return; ov.remove(); W.__nxDlg = null; try { prev && prev.focus && prev.focus(); } catch(e){self.__eng&&__eng(e)} ok(v); };
       ov.querySelector('.sim').onclick = () => fim(o.prompt ? inp.value : true); const n = ov.querySelector('.nao'); if (n) n.onclick = () => fim(o.prompt ? null : false);
       ov.addEventListener('mousedown', e => { if (e.target === ov) fim(o.prompt ? null : false); });
       ov.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fim(o.prompt ? null : false); } else if (e.key === 'Enter' && (inp ? D.activeElement === inp : true)) { e.preventDefault(); e.stopPropagation(); ov.querySelector('.sim').click(); }
@@ -4604,10 +4606,10 @@ ${BOX}.nx-lg{max-width:920px}
 
   /* ---------- 8. rascunho automático ---------- */
   function salvarRasc(b) { const cs = campos(b); if (cs.length < 5) return; const v = cs.map((x, i) => ({ i, id: x.id || '', nm: x.name || '', t: x.type, v: x.type === 'checkbox' || x.type === 'radio' ? x.checked : String(x.value || '').slice(0, 5000) }));
-    try { localStorage.setItem(chaveR(b), JSON.stringify({ em: Date.now(), n: cs.length, v })); } catch (e) { } }
-  function limparRasc(b) { try { localStorage.removeItem(chaveR(b)); } catch (e) { } }
+    try { localStorage.setItem(chaveR(b), JSON.stringify({ em: Date.now(), n: cs.length, v })); } catch(e){self.__eng&&__eng(e)} }
+  function limparRasc(b) { try { localStorage.removeItem(chaveR(b)); } catch(e){self.__eng&&__eng(e)} }
   function ofertaRasc(b) {
-    const cs = campos(b); if (cs.length < 5) return; let r = null; try { r = JSON.parse(localStorage.getItem(chaveR(b)) || 'null'); } catch (e) { } if (!r || !r.v || Date.now() - r.em > 7 * 864e5) return;
+    const cs = campos(b); if (cs.length < 5) return; let r = null; try { r = JSON.parse(localStorage.getItem(chaveR(b)) || 'null'); } catch(e){self.__eng&&__eng(e)} if (!r || !r.v || Date.now() - r.em > 7 * 864e5) return;
     const mudou = r.v.some(x => { const c = (x.id && b.querySelector('#' + CSS.escape(x.id))) || cs[x.i]; if (!c) return false; return x.t === 'checkbox' || x.t === 'radio' ? c.checked !== x.v : String(c.value) !== String(x.v); }); if (!mudou) return;
     const bd = b.querySelector(BODY) || b; const ban = D.createElement('div'); ban.className = 'nx-ban ras'; ban.innerHTML = `<b>Você tem um rascunho de ${new Date(r.em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}. Continuar de onde parou?</b><button type="button">Continuar</button><button type="button" class="s">Descartar</button>`;
     bd.insertBefore(ban, bd.firstChild);
@@ -4664,14 +4666,14 @@ ${BOX}.nx-lg{max-width:920px}
       if (i < 0 || (e.shiftKey && i === 0) || (!e.shiftKey && i === f.length - 1)) { e.preventDefault(); f[e.shiftKey ? (i <= 0 ? f.length - 1 : i - 1) : (i === f.length - 1 || i < 0 ? 0 : i + 1)].focus(); } }
   }, true);
   /* 7. erro no campo: o aviso de erro também aparece no campo certo */
-  if (cfg.toastFn && typeof W[cfg.toastFn] === 'function') { const T0 = W[cfg.toastFn]; W[cfg.toastFn] = function (m, ruim) { const r = T0.apply(this, arguments); try { if (ruim) erroNoModal(String(m || '')); } catch (e) { } return r; }; }
+  if (cfg.toastFn && typeof W[cfg.toastFn] === 'function') { const T0 = W[cfg.toastFn]; W[cfg.toastFn] = function (m, ruim) { const r = T0.apply(this, arguments); try { if (ruim) erroNoModal(String(m || '')); } catch(e){self.__eng&&__eng(e)} return r; }; }
   function erroNoModal(m) {
     const b = caixaAtual(); if (!b || !m) return; b.querySelectorAll(FOOT + ' .nx-busy').forEach(x => { x.classList.remove('nx-busy'); x.__nxAte = 0; });
     const bd = b.querySelector(BODY) || b, low = m.toLowerCase(); let alvo = null;
     for (const lb of bd.querySelectorAll('label')) { const t = lb.textContent.replace(/\(.*?\)|[*:]/g, '').trim().toLowerCase(); if (t.length < 3 || t.length > 40) continue;
       const pal = t.split(/\s+/).filter(w => w.length > 3); if (low.includes(t) || (pal.length && pal.every(w => low.includes(w)))) { const c = lb.htmlFor ? bd.querySelector('#' + CSS.escape(lb.htmlFor)) : lb.querySelector('input,select,textarea'); if (c && c.offsetParent !== null) { alvo = c; break; } } }
     bd.querySelectorAll('.nx-ban.err').forEach(x => x.remove());
-    if (alvo) { alvo.classList.add('nx-erro'); const ant = alvo.parentNode.querySelector('.nx-erro-msg'); if (ant) ant.remove(); const d = D.createElement('div'); d.className = 'nx-erro-msg'; d.textContent = m; alvo.insertAdjacentElement('afterend', d); alvo.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => { try { alvo.focus(); } catch (e) { } }, 250); }
+    if (alvo) { alvo.classList.add('nx-erro'); const ant = alvo.parentNode.querySelector('.nx-erro-msg'); if (ant) ant.remove(); const d = D.createElement('div'); d.className = 'nx-erro-msg'; d.textContent = m; alvo.insertAdjacentElement('afterend', d); alvo.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => { try { alvo.focus(); } catch(e){self.__eng&&__eng(e)} }, 250); }
     else { const ban = D.createElement('div'); ban.className = 'nx-ban err'; ban.setAttribute('role', 'alert'); ban.textContent = m; bd.insertBefore(ban, bd.firstChild); bd.scrollTo({ top: 0, behavior: 'smooth' }); }
   }
   /* 4. modal sobre modal: o formulário de baixo fica guardado e volta quando o de cima fecha */
@@ -4686,7 +4688,7 @@ ${BOX}.nx-lg{max-width:920px}
     if (b) { if (aberto && aberto !== b && !aberto.isConnected && !aberto.__nxUsuario && !guarda.contains(aberto)) limparRasc(aberto); if (!b.__nxOk) { if (!aberto) opener = ultimoFoco; preparar(b); } aberto = b; D.documentElement.classList.add('nx-trava'); return; }
     if (aberto) { const fb = aberto; aberto = null; if (!fb.__nxUsuario) limparRasc(fb); }
     if (pilha.length && !r.children.length) { const p = pilha.pop(); r.appendChild(p.ov); if (cfg.estado) cfg.estado.voltar(p.onClose); const bb = r.querySelector(BOX); aberto = bb; setTimeout(() => { const f = bb && campos(bb)[0]; if (f) f.focus(); }, 30); return; }
-    D.documentElement.classList.remove('nx-trava'); const o = opener; opener = null; if (o && o.isConnected && !W.__nxDlg) setTimeout(() => { try { o.focus({ preventScroll: true }); } catch (e) { } }, 20);
+    D.documentElement.classList.remove('nx-trava'); const o = opener; opener = null; if (o && o.isConnected && !W.__nxDlg) setTimeout(() => { try { o.focus({ preventScroll: true }); } catch(e){self.__eng&&__eng(e)} }, 20);
   });
   const ligar = () => { const r = raiz(); if (r) obs.observe(r, { childList: true }); else setTimeout(ligar, 500); }; ligar();
 }
@@ -4703,17 +4705,17 @@ const PLIM61 = { ids: null, som: (() => { try { return localStorage.getItem('nx:
 function plim61() {
   if (!PLIM61.som) return; try { const C = window.__ac61 = window.__ac61 || new (window.AudioContext || window.webkitAudioContext)(), t = C.currentTime;
     [[1318.5, 0, .5], [1760, .09, .9], [2637, .09, .5]].forEach(([f, d, dur]) => { const o = C.createOscillator(), g = C.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.22, t + d + .01); g.gain.exponentialRampToValueAtTime(.0005, t + d + dur); o.connect(g); g.connect(C.destination); o.start(t + d); o.stop(t + d + dur + .05); });
-  } catch (e) { }
+  } catch(e){self.__eng&&__eng(e)}
 }
-document.addEventListener('pointerdown', () => { try { if (window.__ac61 && window.__ac61.state === 'suspended') window.__ac61.resume(); else if (!window.__ac61) window.__ac61 = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } }, { once: true });
+document.addEventListener('pointerdown', () => { try { if (window.__ac61 && window.__ac61.state === 'suspended') window.__ac61.resume(); else if (!window.__ac61) window.__ac61 = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){self.__eng&&__eng(e)} }, { once: true });
 setInterval(() => { try {
   if (!A || !Array.isArray(A.pag) || !A.user) return; const l = A.pag.filter(p => num(p.valor) > 0 || num(p.valorSaldo) > 0);
   if (!PLIM61.ids) { PLIM61.ids = new Set(l.map(p => p.id)); return; }
   const novos = l.filter(p => !PLIM61.ids.has(p.id) && Date.now() - Date.parse(p.registradoEm || p.data || 0) < 30 * 60000); l.forEach(p => PLIM61.ids.add(p.id)); if (!novos.length) return;
   const tot = novos.reduce((s, p) => s + num(p.valor || p.valorSaldo), 0), txt = novos.length === 1 ? `${novos[0].empresa || 'Cliente'} · ${brl(num(novos[0].valor || novos[0].valorSaldo))}${novos[0].forma ? ' · ' + novos[0].forma : ''}` : `${novos.length} pagamentos · ${brl(tot)}`;
   plim61(); toast('💰 Pagamento recebido: ' + txt);
-  if ('Notification' in window && Notification.permission === 'granted' && document.hidden) { try { new Notification('💰 Pagamento recebido', { body: txt, icon: 'https://rh.nexumdp.com.br/icon-192.png', tag: 'nx-plim' }); } catch (e) { } }
-} catch (e) { } }, 3000);
+  if ('Notification' in window && Notification.permission === 'granted' && document.hidden) { try { new Notification('💰 Pagamento recebido', { body: txt, icon: 'https://rh.nexumdp.com.br/icon-192.png', tag: 'nx-plim' }); } catch(e){self.__eng&&__eng(e)} }
+} catch(e){self.__eng&&__eng(e)} }, 3000);
 /* avisos no celular com o Painel fechado */
 async function ligarAvisos61(b) {
   if (!('Notification' in window) || !('serviceWorker' in navigator)) return toast('Este navegador não recebe avisos. No celular, use o Chrome.', true);
@@ -4728,9 +4730,9 @@ async function ligarAvisos61(b) {
 { const _vp61 = vPay57; vPay57 = async function (el) { await _vp61.apply(this, arguments); try {
   const h = el.querySelector('section.panel .row'); if (!h || $('#plim61', el)) return;
   h.insertAdjacentHTML('beforeend', `<button class="btn ghost" id="plim61" title="Som a cada pagamento">${PLIM61.som ? '🔔 Som ligado' : '🔕 Som desligado'}</button><button class="btn ghost" id="push61">Avisos no celular</button>`);
-  $('#plim61', el).onclick = e => { PLIM61.som = !PLIM61.som; try { localStorage.setItem('nx:plim', PLIM61.som ? '1' : '0'); } catch (x) { } e.target.textContent = PLIM61.som ? '🔔 Som ligado' : '🔕 Som desligado'; if (PLIM61.som) plim61(); };
+  $('#plim61', el).onclick = e => { PLIM61.som = !PLIM61.som; try { localStorage.setItem('nx:plim', PLIM61.som ? '1' : '0'); } catch(x){self.__eng&&__eng(x)} e.target.textContent = PLIM61.som ? '🔔 Som ligado' : '🔕 Som desligado'; if (PLIM61.som) plim61(); };
   $('#push61', el).onclick = e => ligarAvisos61(e.target);
-} catch (e) { } }; }
+} catch(e){self.__eng&&__eng(e)} }; }
 </script>
 <script>
 /* =====================================================================
@@ -4749,7 +4751,7 @@ if (typeof supChat === 'function') { const _scL64 = supChat; supChat = function 
       try { await asaasCall('/api/cancelar', { id: c.id }); b.textContent = 'Cobrança cancelada ✓'; toast('Cobrança cancelada. Avise o cliente pelo chat.'); logEq('asaas', `Cancelou cobrança contestada de ${brl(+c.valor || 0)} · ${x.empresa || ''} · protocolo ${prot}`);
         const t = $('#sc-t', m); if (t && !t.value.trim()) t.value = `Conferimos e cancelamos a cobrança de ${brl(+c.valor || 0)} com vencimento em ${c.vencimento ? new Date(c.vencimento + 'T12:00:00').toLocaleDateString('pt-BR') : ''}. Desculpe pelo transtorno!`; }
       catch (er) { toast(er.message, true); b.disabled = false; b.textContent = 'Cancelar esta cobrança'; } };
-  } catch (e) { } }, 60);
+  } catch(e){self.__eng&&__eng(e)} }, 60);
   return r;
 }; }
 </script>
@@ -4763,7 +4765,7 @@ const somaMes65 = (m, k) => { const d = new Date(+m.slice(0, 4), +m.slice(5) - 1
 const difMes65 = (a, b) => (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + (+b.slice(5) - +a.slice(5));
 async function painelRetencao65(el) {
   if (!el || $('#rt65', el)) return; const sec = document.createElement('section'); sec.className = 'panel'; sec.id = 'rt65'; sec.innerHTML = '<h2 style="margin:0">Retenção por mês de entrada</h2><p class="hint">Calculando…</p>'; el.appendChild(sec);
-  let canc = []; try { canc = (await FB.db.collection('cancelamentos').get()).docs.map(d => ({ id: d.id, ...d.data() })); } catch (e) { }
+  let canc = []; try { canc = (await FB.db.collection('cancelamentos').get()).docs.map(d => ({ id: d.id, ...d.data() })); } catch(e){self.__eng&&__eng(e)}
   const hm = iso(hoje()).slice(0, 7), ts = (A.tenants || []).filter(t => !t.robo), pag = A.pag || [], prim = {};
   pag.forEach(p => { if (!p.tid || !p.data || num(p.valor) <= 0) return; const m = String(p.data).slice(0, 7); if (!prim[p.tid] || m < prim[p.tid]) prim[p.tid] = m; });
   const cli = ts.map(t => { const ent = prim[t.id] || (!t.trial && t.criadoEm ? String(t.criadoEm).slice(0, 7) : null); if (!ent) return null; const ativo = !t.bloqueado && diffD(hoje(), pd(t.expira)) >= -15, ult = ativo ? hm : String(t.expira).slice(0, 7); return { t, ent, ult, ativo }; }).filter(Boolean);
@@ -4783,11 +4785,11 @@ async function painelRetencao65(el) {
 async function painelPrevisao3m65(el) {
   if (!el || $('#pv65', el)) return; const sec = document.createElement('section'); sec.className = 'panel'; sec.id = 'pv65'; sec.innerHTML = '<h2 style="margin:0">Previsão dos próximos 3 meses</h2><p class="hint">Calculando…</p>'; const pv = $('#pv-rec', el); pv ? pv.after(sec) : el.prepend(sec);
   const h = hoje(), hj = iso(h), hm = hj.slice(0, 7); let raw = {}, ass = new Set(), pix = new Set(), saude = {}, canc = [];
-  try { (await FB.db.collection('tenants').get()).docs.forEach(d => raw[d.id] = d.data()); } catch (e) { }
-  try { (await FB.db.collection('assinaturasAsaas').get()).docs.forEach(d => { const x = d.data(); if (x.status === 'ACTIVE' && x.tid) ass.add(x.tid); }); } catch (e) { }
-  try { (await FB.db.collection('pixAuto').get()).docs.forEach(d => { const x = d.data(); if (x.status === 'ACTIVE' && x.tid) pix.add(x.tid); }); } catch (e) { }
-  try { const s = await FB.db.doc('plataforma/saude').get(); saude = s.exists ? s.data() : {}; } catch (e) { }
-  try { canc = (await FB.db.collection('cancelamentos').get()).docs.map(d => d.data()).filter(c => c.status === 'pedido'); } catch (e) { }
+  try { (await FB.db.collection('tenants').get()).docs.forEach(d => raw[d.id] = d.data()); } catch(e){self.__eng&&__eng(e)}
+  try { (await FB.db.collection('assinaturasAsaas').get()).docs.forEach(d => { const x = d.data(); if (x.status === 'ACTIVE' && x.tid) ass.add(x.tid); }); } catch(e){self.__eng&&__eng(e)}
+  try { (await FB.db.collection('pixAuto').get()).docs.forEach(d => { const x = d.data(); if (x.status === 'ACTIVE' && x.tid) pix.add(x.tid); }); } catch(e){self.__eng&&__eng(e)}
+  try { const s = await FB.db.doc('plataforma/saude').get(); saude = s.exists ? s.data() : {}; } catch(e){self.__eng&&__eng(e)}
+  try { canc = (await FB.db.collection('cancelamentos').get()).docs.map(d => d.data()).filter(c => c.status === 'pedido'); } catch(e){self.__eng&&__eng(e)}
   const esfr = new Set((saude.esfriando || []).map(x => x.tid || x.id || x)), ped = new Set(canc.map(c => c.tid || c.id)), meses = [1, 2, 3].map(k => somaMes65(hm, k));
   const ts = (A.tenants || []).filter(t => !t.trial && !t.bloqueado && diffD(h, pd(t.expira)) >= -15);
   const res = meses.map(m => ({ m, g: 0, p: 0, r: 0, rl: [] }));
@@ -4859,9 +4861,9 @@ async function senhaNex68(email, x) {
    LOTE 68b (Painel): metas e comissões da equipe (NEX) — gestão fica aqui
    ===================================================================== */
 { const i = NAV.findIndex(n => n[0] === 'gest'); NAV.splice(i + 1, 0, ['nexm', 'Metas e comissões (NEX)']); }
-try { const g = MENU_GRUPOS.find(x => x[0] === 'PLATAFORMA'); if (g && !g[1].includes('nexm')) g[1].splice(g[1].indexOf('gest') + 1, 0, 'nexm'); } catch (e) { }
-try { ICO.nexm = '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'; } catch (e) { }
-{ const _go68 = go; go = function (v) { if (v !== 'nexm') return _go68.apply(this, arguments); A.view = 'nexm'; try { $('#side').classList.remove('open'); } catch (e) { } $$('.side .nav button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === 'nexm')); $('#t-view').textContent = 'Metas e comissões (NEX)'; const el = $('#view'); el.innerHTML = '<div class="panel empty"><b>Carregando…</b></div>'; vNexM68(el); }; }
+try { const g = MENU_GRUPOS.find(x => x[0] === 'PLATAFORMA'); if (g && !g[1].includes('nexm')) g[1].splice(g[1].indexOf('gest') + 1, 0, 'nexm'); } catch(e){self.__eng&&__eng(e)}
+try { ICO.nexm = '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'; } catch(e){self.__eng&&__eng(e)}
+{ const _go68 = go; go = function (v) { if (v !== 'nexm') return _go68.apply(this, arguments); A.view = 'nexm'; try { $('#side').classList.remove('open'); } catch(e){self.__eng&&__eng(e)} $$('.side .nav button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === 'nexm')); $('#t-view').textContent = 'Metas e comissões (NEX)'; const el = $('#view'); el.innerHTML = '<div class="panel empty"><b>Carregando…</b></div>'; vNexM68(el); }; }
 const NXM = { mes: new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 7) };
 async function vNexM68(el) {
   if (A.papel !== 'dono' && A.papel !== 'financeiro') { el.innerHTML = '<div class="panel empty"><b>Acesso só da proprietária e do financeiro</b></div>'; return; }
