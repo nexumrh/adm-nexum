@@ -832,7 +832,7 @@ const LINKS_NX = [
   ['Demonstração sem cadastro', 'https://rh.nexumdp.com.br/#demo'], ['Guia trabalhista', 'https://vendas.nexumdp.com.br/blog.html'],
   ['Treinamento em vídeo (guia e videoaulas)', 'https://nexumrh.github.io/treinamento/'], ['Agendar demonstração', 'https://vendas.nexumdp.com.br/demo.html'], ['Status do sistema', 'https://rh.nexumdp.com.br/status.html'], ['Guia de reunião (slides)', 'https://rh.nexumdp.com.br/guia.html'],
   ['Contrato de prestação de serviços', 'https://rh.nexumdp.com.br/contrato.html'], ['Termos de uso', 'https://rh.nexumdp.com.br/termos.html'], ['Política de privacidade', 'https://rh.nexumdp.com.br/privacidade.html'],
-  ['Painel do Dono', 'https://adm.nexumdp.com.br/'], ['Portal da Equipe NEXUM', 'https://adm.nexumdp.com.br/equipe.html'], ['Firebase do NEXUM RH', 'https://console.firebase.google.com/project/nexum-30044/overview'], ['Firebase do Recrutamento', 'https://console.firebase.google.com/project/recrutamento-bed5d/overview']
+  ['Painel do Dono', 'https://adm.nexumdp.com.br/'], ['Portal da Equipe NEXUM', 'https://adm.nexumdp.com.br/?equipe'], ['Firebase do NEXUM RH', 'https://console.firebase.google.com/project/nexum-30044/overview'], ['Firebase do Recrutamento', 'https://console.firebase.google.com/project/recrutamento-bed5d/overview']
 ];
 const LINKS_CLIENTE = 15; /* os 15 primeiros podem ser mandados ao cliente; os outros são internos */
 const RESP_GRUPOS = [
@@ -2027,7 +2027,7 @@ document.addEventListener('click', async e => { const b = e.target.closest && e.
    A mesma página vira o Portal da Equipe quando aberta como nexum_equipe.html
    (ou ?equipe), e sempre que quem entra é da equipe e não a proprietária.
    ===================================================================== */
-const URL_EQUIPE = 'https://adm.nexumdp.com.br/equipe.html';
+const URL_EQUIPE = 'https://adm.nexumdp.com.br/?equipe';
 const MODO_EQUIPE = /equipe/i.test(location.hostname + location.pathname) || new URLSearchParams(location.search).has('equipe');
 function modoEq() { return MODO_EQUIPE || (!!A.papel && A.papel !== 'dono'); }
 function papelAtual() { return A.papel === 'dono' ? (MODO_EQUIPE ? (A.papelEq || 'suporte') : 'dono') : A.papel; }
