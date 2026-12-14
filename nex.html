@@ -244,4 +244,5 @@ function pintarEquipe() {
 try { firebase.initializeApp(FIREBASE_CONFIG); FB = { auth: firebase.auth(), db: firebase.firestore() }; FB.auth.onAuthStateChanged(u => { if (!u) { N.d = null; return telaLogin(); } $('#root').innerHTML = '<div class="login"><form class="box"><p>Carregando…</p></form></div>'; carregar(); }); }
 catch (e) { document.getElementById('root').innerHTML = '<div class="login"><form class="box"><h1>Sem conexão</h1><p>Não foi possível carregar o NEX. Confira a internet e abra de novo.</p></form></div>'; }
 </script>
+<script src="nex-novidades.js?v=20261214g"></script>
 </body></html>

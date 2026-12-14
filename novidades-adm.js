@@ -82,3 +82,28 @@ window.addEventListener('DOMContentLoaded', function () {
   }
   window.painelCancelMes = painelCancelMes;
 });
+/* NEX (lista 2): contestação de comissão chega em Pedidos da equipe; aviso no aparelho só quando a proprietária ligar */
+(function () {
+  'use strict';
+  window.addEventListener('DOMContentLoaded', function () { try { if (typeof PE_ACOES === 'object' && PE_ACOES && !PE_ACOES.comissao) PE_ACOES.comissao = 'Contestação de comissão (NEX)'; } catch (e) { } });
+  const esc = window.nxEscAdm;
+  window.painelNexAvisos = async function (el) {
+    try {
+      if (typeof A === 'undefined' || A.papel !== 'dono' || typeof FB === 'undefined' || !FB || !FB.db || document.getElementById('nexav-p')) return;
+      const s = await FB.db.doc('plataforma/publico').get();
+      const on = !!(s.exists && s.data().nexAvisos === true);
+      const box = document.createElement('section'); box.className = 'panel'; box.id = 'nexav-p';
+      box.innerHTML = `<h2 style="margin:0 0 6px">Avisos do NEX no celular da equipe</h2>
+<p class="hint" style="margin:0 0 8px">Ligado, cada pessoa da equipe pode pedir no NEX para receber um aviso no celular quando entrar venda nova ou ela bater a meta. Só funciona com o NEX aberto ou em segundo plano no aparelho. Os avisos dentro do NEX, a contestação e a ciência do extrato funcionam sempre.</p>
+<label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="nexav-ck"${on ? ' checked' : ''}> Deixar a equipe ligar os avisos no celular</label>`;
+      el.appendChild(box);
+      box.querySelector('#nexav-ck').onchange = async (e) => {
+        const v = e.target.checked;
+        try { await FB.db.doc('plataforma/publico').set({ nexAvisos: v }, { merge: true }); if (typeof toast === 'function') toast(v ? 'A equipe já pode ligar os avisos do NEX no celular.' : 'Avisos do NEX no celular desligados.'); }
+        catch (er) { e.target.checked = !v; if (typeof toast === 'function') toast('Não foi possível salvar: ' + (er.code || er.message), true); }
+      };
+    } catch (e) { console.warn('[NEXUM] avisos do NEX', e); }
+  };
+  const _pa = window.painelAnual;
+  if (typeof _pa === 'function') window.painelAnual = async function (el) { await _pa.apply(this, arguments); return window.painelNexAvisos(el); };
+})();
