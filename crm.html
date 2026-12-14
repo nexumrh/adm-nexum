@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR">
-<head>
+<head><script>/* IA do NEXUM RH: as chaves ficam guardadas no servidor (Cloudflare), nunca nesta página. */var NEXUM_IA_URL="https://nexum-rh.nexumrh1.workers.dev";async function iaFetch(r,o){o=o||{};var h=Object.assign({},o.headers||{});delete h.Authorization;delete h.authorization;try{var u="undefined"!=typeof FB&&FB&&FB.auth&&FB.auth.currentUser;if(u)h.Authorization="Bearer "+await u.getIdToken()}catch(e){}return fetch(NEXUM_IA_URL+r,Object.assign({},o,{headers:h}))}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CRM NEXUM</title>
@@ -322,7 +322,7 @@ function fechar() { $('#mr').innerHTML = ''; }
 const opts = (l, v) => l.map(([a, b]) => `<option value="${esc(a)}" ${String(a) === String(v) ? 'selected' : ''}>${esc(b)}</option>`).join('');
 
 /* ---------------- estado ---------------- */
-const C = { user: null, uid: '', papel: '', nome: '', wa: [], sup: [], leads: [], tenants: [], waCfg: {}, web: {}, webQr: {}, asaasUrl: '', iaKey: '', minhas: [], filaMsgs: {}, robo: {}, sel: '', view: 'inbox', f: { fila: 'todas', canal: 'todos', etapa: 'abertos', q: '', meus: false }, msgs: [], unMsgs: null, subs: [], visto: {}, nota: false, iniciou: false, membros: {}, pres: {}, meuStatus: (() => { try { const v = localStorage.getItem('crmnx:st'); return v && v !== 'ausente' ? v : 'disponivel'; } catch (e) { return 'disponivel'; } })(), artigos: [], pesquisa: null, recuperacao: null, retornos: [], avisados: new Set(), atalhos: [], followup: null, pfOculto: (() => { try { return localStorage.getItem('crmPfOculto') === '1'; } catch (e) { return false; } })() };
+const C = { user: null, uid: '', papel: '', nome: '', wa: [], sup: [], leads: [], tenants: [], waCfg: {}, web: {}, webQr: {}, asaasUrl: '', iaKey: 'servidor', minhas: [], filaMsgs: {}, robo: {}, sel: '', view: 'inbox', f: { fila: 'todas', canal: 'todos', etapa: 'abertos', q: '', meus: false }, msgs: [], unMsgs: null, subs: [], visto: {}, nota: false, iniciou: false, membros: {}, pres: {}, meuStatus: (() => { try { const v = localStorage.getItem('crmnx:st'); return v && v !== 'ausente' ? v : 'disponivel'; } catch (e) { return 'disponivel'; } })(), artigos: [], pesquisa: null, recuperacao: null, retornos: [], avisados: new Set(), atalhos: [], followup: null, pfOculto: (() => { try { return localStorage.getItem('crmPfOculto') === '1'; } catch (e) { return false; } })() };
 try { Object.assign(C.f, JSON.parse(localStorage.getItem('crmnx:f') || '{}')); C.view = localStorage.getItem('crmnx:v') || 'inbox'; } catch (e) { }
 const dono = () => C.papel === 'dono';
 const filasMinhas = () => dono() ? Object.keys(FILAS) : Object.keys(FILAS).filter(k => FILAS[k].papeis.includes(C.papel));
@@ -393,7 +393,6 @@ function ouvir() {
   on(FB.db.doc('plataforma/waWebStatus'), s => { C.web = s.exists ? s.data() : {}; desenharNav(); desenharChatTopo(); if ($('#qr-box')) pintarQr(); });
   if (dono()) on(FB.db.doc('segredos/waWeb'), s => { C.webQr = s.exists ? s.data() : {}; if ($('#qr-box')) pintarQr(); });
   FB.db.doc('plataforma/publico').get().then(s => { C.asaasUrl = String((s.exists && s.data().asaasUrl) || '').replace(/\/+$/, ''); C.payUrl = String((s.exists && s.data().payUrl) || '').replace(/\/+$/, ''); npayBadge(); }).catch(() => { });
-  FB.db.doc('plataforma/ia').get().then(s => { C.iaKey = (s.exists && s.data().groqKey) || ''; }).catch(() => { });
   FB.db.doc('plataforma/suporte').get().then(s => { C.minhas = ((s.exists && s.data().lista) || []); }).catch(() => { });
   on(FB.db.doc('plataforma/crm'), s => { const d = s.exists ? s.data() : {}; C.robo = d.robo || {}; C.filaMsgs = d.filas || {}; C.atalhos = d.atalhos || []; C.followup = d.followup || null; C.artigos = d.artigos || []; C.pesquisa = d.pesquisa || null; C.recuperacao = d.recuperacao || null; if (C.sel && $('#pf')) desenharPerfil(); });
   on(FB.db.doc('plataforma/presenca'), s => { C.pres = s.exists ? s.data() : {}; desenharNav(); if ($('#eq-lista')) pintarEquipe(); });
@@ -747,7 +746,7 @@ function linkPagamento(i) {
 /* IA (Groq): tenta modelos de reserva, porque a Groq aposenta modelos de tempos em tempos */
 async function groq(messages, max = 350) {
   for (const model of ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'llama-3.1-8b-instant']) {
-    try { const r = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + C.iaKey }, body: JSON.stringify({ model, temperature: .3, max_tokens: max, messages }) });
+    try { const r = await iaFetch('/ia/groq', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model, temperature: .3, max_tokens: max, messages }) });
       if (!r.ok) continue; const j = await r.json(), t = j.choices && j.choices[0] && j.choices[0].message.content; if (t) return String(t).trim(); } catch (e) { }
   }
   return '';
@@ -1615,12 +1614,12 @@ if (typeof desenharComposer === 'function') {
    a equipe toda lê sem precisar ouvir de novo.
    ===================================================================== */
 async function crmTranscrever(src) {
-  if (!C.iaKey) throw new Error('A chave da IA (Groq) não está configurada no Painel do Dono.');
+  
   const blob = await (await fetch(src)).blob(), ext = /ogg/.test(blob.type) ? 'ogg' : /mpeg|mp3/.test(blob.type) ? 'mp3' : /mp4|m4a|aac/.test(blob.type) ? 'm4a' : /wav/.test(blob.type) ? 'wav' : 'webm';
   for (const md of ['whisper-large-v3-turbo', 'whisper-large-v3']) {
     const fd = new FormData(); fd.append('file', blob, 'audio.' + ext); fd.append('model', md); fd.append('language', 'pt'); fd.append('response_format', 'json');
-    const r = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: 'Bearer ' + C.iaKey }, body: fd }).catch(() => null);
-    if (r && r.ok) return String((await r.json()).text || '').trim(); if (r && r.status === 401) throw new Error('A chave da IA foi recusada.');
+    const r = await iaFetch('/ia/transcrever', { method: 'POST', body: fd }).catch(() => null);
+    if (r && r.ok) return String((await r.json()).text || '').trim(); if (r && r.status === 401) throw new Error('Sua sessão venceu. Entre de novo.'); if (r && r.status === 429) throw new Error('Limite de uso da IA atingido. Tente mais tarde.');
   }
   throw new Error('Não foi possível transcrever agora. Tente de novo em instantes.');
 }

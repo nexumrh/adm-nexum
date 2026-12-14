@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head>
+<head><script>/* IA do NEXUM RH: as chaves ficam guardadas no servidor (Cloudflare), nunca nesta página. */var NEXUM_IA_URL="https://nexum-rh.nexumrh1.workers.dev";async function iaFetch(r,o){o=o||{};var h=Object.assign({},o.headers||{});delete h.Authorization;delete h.authorization;try{var u="undefined"!=typeof FB&&FB&&FB.auth&&FB.auth.currentUser;if(u)h.Authorization="Bearer "+await u.getIdToken()}catch(e){}return fetch(NEXUM_IA_URL+r,Object.assign({},o,{headers:h}))}</script>
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -957,15 +957,16 @@ function supChat(prot) {
         try { await FB.db.doc(`suporte/${prot}`).update({ status: v, msgs: firebase.firestore.FieldValue.arrayUnion(msg), naoLidoRh: true, atualizadoEm: msg.em, ...(v === 'concluido' ? { concluidoEm: msg.em, concluidoPor: emailEu() } : {}) }); toast(`Protocolo ${prot}: ${SUP_ST[v]}.`); logEq('sup-status', `Protocolo ${prot}: ${SUP_ST[v]}`); } catch (er) { toast('Não foi possível mudar: ' + (er.code || er.message), true); } }; } });
 }
 async function painelIA(el) {
-  if ($('#ia-p', el)) return; let k = '', ia = {}; try { ia = (await FB.db.doc('plataforma/ia').get()).data() || {}; k = ia.groqKey || ''; } catch (e) { }
-  el.insertAdjacentHTML('beforeend', `<section class="panel" id="ia-p"><h2 style="margin-bottom:4px">Assistente de IA (Groq)</h2><p class="hint" style="margin-top:0">Chave usada pelo chat de suporte e por todos os recursos de IA do NEXUM RH dos clientes, sem eles configurarem nada. Fica guardada no Firebase, legível só por usuários do RH logados, e não aparece no código do site. Crie em console.groq.com/keys.</p>
-    <div class="row" style="gap:8px"><input class="inp" id="ia-k" type="password" value="${esc(k)}" placeholder="gsk_..." autocomplete="off" style="flex:1"><button class="btn sec" id="ia-t">Testar</button><button class="btn" id="ia-ok">Salvar</button></div><p class="hint" id="ia-r" style="margin:8px 0 0">${k ? 'Chave salva no painel.' : 'Sem chave no painel: o sistema usa a chave embutida no código.'}</p>
-    <h3 style="margin:18px 0 4px">Anthropic (Claude): respostas mais completas</h3><p class="hint" style="margin-top:0">Se a chave embutida for revogada, cole uma nova aqui. Vale no lugar da embutida.</p>
-    <div class="row" style="gap:8px"><input class="inp" id="ia-c" type="password" value="${esc(ia.claudeKey || '')}" placeholder="sk-ant-..." autocomplete="off" style="flex:2"><input class="inp" id="ia-w" value="${esc(ia.workspace || '')}" placeholder="wrkspc_... (se a chave pedir)" style="flex:1"><button class="btn" id="ia-cok">Salvar</button></div></section>`);
-  $('#ia-cok', el).onclick = async () => { const c = $('#ia-c', el).value.trim(), w = $('#ia-w', el).value.trim(); if (c && !/^sk-ant-/.test(c)) return toast('A chave da Anthropic começa com sk-ant-.', true); try { await FB.db.doc('plataforma/ia').set({ claudeKey: c, workspace: w, atualizadoEm: new Date().toISOString() }, { merge: true }); toast(c ? 'Chave da Anthropic salva.' : 'Chave da Anthropic removida do painel.'); } catch (e) { toast('Não foi possível salvar: ' + (e.code || e.message), true); } };
-  $('#ia-ok', el).onclick = async () => { const v = $('#ia-k', el).value.trim(); if (v && !/^gsk_\w{20,}$/.test(v)) return toast('A chave do Groq começa com gsk_.', true); try { await FB.db.doc('plataforma/ia').set({ groqKey: v, atualizadoEm: new Date().toISOString() }, { merge: true }); toast(v ? 'Chave salva.' : 'Chave removida.'); $('#ia-r', el).textContent = v ? 'Chave configurada.' : 'Nenhuma chave configurada.'; } catch (e) { toast('Não foi possível salvar: ' + (e.code || e.message), true); } };
-  $('#ia-t', el).onclick = async () => { const v = $('#ia-k', el).value.trim(); $('#ia-r', el).textContent = 'Testando…';
-    try { const r = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + v }, body: JSON.stringify({ model: 'openai/gpt-oss-120b', max_tokens: 20, messages: [{ role: 'user', content: 'Responda só: ok' }] }) }); $('#ia-r', el).textContent = r.ok ? 'Funcionando.' : r.status === 401 ? 'Chave inválida.' : `Erro ${r.status}.`; } catch (e) { $('#ia-r', el).textContent = 'Sem conexão com o Groq.'; } };
+  if ($('#ia-p', el)) return; let antigas = false; try { const d = (await FB.db.doc('plataforma/ia').get()).data() || {}; antigas = !!(d.groqKey || d.claudeKey || d.workspace); } catch (e) { }
+  el.insertAdjacentHTML('beforeend', `<section class="panel" id="ia-p"><h2 style="margin-bottom:4px">Assistente de IA</h2><p class="hint" style="margin-top:0">As chaves da Groq e da Anthropic ficam guardadas como segredos no servidor do NEXUM RH (Cloudflare), e não no código nem no banco. Para trocar uma chave, troque o segredo no painel da Cloudflare. O servidor confere o login e limita o uso por pessoa.</p>
+    <div class="row" style="gap:8px"><button class="btn sec" id="ia-t">Testar a IA</button>${antigas ? '<button class="btn danger" id="ia-del">Apagar chaves antigas do banco</button>' : ''}</div><p class="hint" id="ia-r" style="margin:8px 0 0">${antigas ? 'Ainda há chaves antigas guardadas no banco (plataforma/ia). Elas não são mais usadas e podem ser apagadas.' : 'Nenhuma chave guardada no banco.'}</p></section>`);
+  const del = $('#ia-del', el); if (del) del.onclick = async () => { try { const F = firebase.firestore.FieldValue; await FB.db.doc('plataforma/ia').set({ groqKey: F.delete(), claudeKey: F.delete(), workspace: F.delete(), atualizadoEm: new Date().toISOString() }, { merge: true }); del.remove(); $('#ia-r', el).textContent = 'Chaves antigas apagadas do banco.'; toast('Chaves antigas apagadas.'); } catch (e) { toast('Não foi possível apagar: ' + (e.code || e.message), true); } };
+  $('#ia-t', el).onclick = async () => { const r0 = $('#ia-r', el); r0.textContent = 'Testando…';
+    const msg = (r) => r.ok ? 'funcionando' : r.status === 401 ? 'login recusado' : r.status === 503 ? 'sem chave no servidor' : r.status === 429 ? 'limite de uso atingido' : `erro ${r.status}`;
+    let g = 'sem conexão', c = 'sem conexão';
+    try { g = msg(await iaFetch('/ia/groq', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'openai/gpt-oss-120b', max_tokens: 20, messages: [{ role: 'user', content: 'Responda só: ok' }] }) })); } catch (e) { }
+    try { c = msg(await iaFetch('/ia/claude', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 20, messages: [{ role: 'user', content: 'Responda só: ok' }] }) })); } catch (e) { }
+    r0.textContent = `Groq: ${g}. Anthropic: ${c}.`; };
 }
 
 /* ---------- Pedidos do site, vencimentos e comprovante de aceite ---------- */
@@ -1452,11 +1453,11 @@ function waBadge() {
 }
 let waStatusHTML = () => `<div id="wa-stb" class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><span class="pill" style="background:#16A34A1A;color:#15803D"><i style="width:8px;height:8px;border-radius:50%;background:#16A34A;display:inline-block"></i>Envio pelo WhatsApp da empresa</span><button class="btn ghost sm" id="wa-app">Configurar o WhatsApp Business</button></div>`;
 function waLigarStatus() { const b = $('#wa-app'); if (b) b.onclick = waConfigApp; }
-async function waChaveIA() { if (WA.ia !== undefined) return WA.ia; try { WA.ia = ((await FB.db.doc('plataforma/ia').get()).data() || {}).groqKey || ''; } catch (e) { WA.ia = ''; } return WA.ia; }
+async function waChaveIA() { return 'servidor'; }
 async function waIA(sistema, usuario, max = 400) {
   const k = await waChaveIA(); if (!k) return null;
   for (const modelo of ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b']) {
-    try { const r = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + k }, body: JSON.stringify({ model: modelo, temperature: .3, max_tokens: max, messages: [{ role: 'system', content: sistema }, { role: 'user', content: usuario }] }) });
+    try { const r = await iaFetch('/ia/groq', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: modelo, temperature: .3, max_tokens: max, messages: [{ role: 'system', content: sistema }, { role: 'user', content: usuario }] }) });
       if (r.ok) { const j = await r.json(), t = j.choices && j.choices[0] && j.choices[0].message.content; if (t) return String(t).trim(); } } catch (e) { } }
   return null;
 }
