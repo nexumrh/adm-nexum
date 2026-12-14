@@ -26,6 +26,7 @@ var SENTRY_DSN = '';
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="seg-adm.js?v=20261214e"></script>
+<script src="novidades-adm.js?v=20261214f"></script>
 <!-- AC41 --><script>
 /* =====================================================================
    LOTE 41: proteção contra robôs (Firebase App Check com reCAPTCHA)
@@ -696,7 +697,7 @@ function go(v, manterScroll) {
   A.view = v; $$('.side .nav button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v)); $('#side').classList.remove('open');
   $('#t-view').textContent = (NAV.find(n => n[0] === v) || [])[1] || '';
   const el = $('#view'), sc = $('.content').scrollTop; el.innerHTML = '';
-  ({ geral: vGeral, empresas: vEmpresas, pag: vPag, ped: vPed, sup: e => { vSup(e); painelLeadsSup(e); centralAjuda(e); }, avisos: vAvisos, rev: vRevenda, saude: vSaude, cupons: vCupons, novid: vNovid, nf: vNF, leads: vLeads, rst: vRst, num: vNum, equipe: vEquipeNx, impl: vImpl, sug: vSugAdm, crm: vCrm, plat: async e => { await vPlat(e); painelIA(e); painelLinksMP(e); painelBackup(e); if (window.painelSeg) painelSeg(e); }, chave: vChave, central: vCentral })[v](el);
+  ({ geral: vGeral, empresas: vEmpresas, pag: vPag, ped: vPed, sup: e => { vSup(e); painelLeadsSup(e); centralAjuda(e); }, avisos: vAvisos, rev: vRevenda, saude: vSaude, cupons: vCupons, novid: vNovid, nf: vNF, leads: vLeads, rst: vRst, num: vNum, equipe: vEquipeNx, impl: vImpl, sug: vSugAdm, crm: vCrm, plat: async e => { await vPlat(e); painelIA(e); painelLinksMP(e); painelBackup(e); if (window.painelSeg) painelSeg(e); if (window.painelAnual) painelAnual(e); }, chave: vChave, central: vCentral })[v](el);
   const b = $('#bdg-emp'); if (b) b.textContent = A.tenants.filter(t => { const s = situacao(t); return (s.k === 'teste' && s.d <= 3) || (s.k === 'ativo' && s.d <= 7) || (s.k === 'vencido' && s.d >= -30); }).length || '';
   $('.content').scrollTop = manterScroll ? sc : 0;
 }
@@ -1927,7 +1928,7 @@ async function vPlat(el) {
       <div class="fld full"><label for="pl-e">Endereço da sede</label><input class="inp" id="pl-e" value="${esc(p.endereco || '')}" placeholder="Rua, número, bairro, cidade/UF"></div>
       <div class="fld"><label for="pl-m">E-mail de contato e suporte</label><input class="inp" id="pl-m" type="email" value="${esc(p.email || '')}" autocomplete="off"></div>
       <div class="fld"><label for="pl-w">WhatsApp de vendas e suporte</label><input class="inp" id="pl-w" inputmode="tel" value="${esc(p.whatsapp || '')}" placeholder="45999999999"></div>
-      <div class="fld full"><label for="pl-dep">Depoimentos de clientes no site (um por linha: texto | nome | loja)</label><textarea class="inp" id="pl-dep" rows="4" placeholder="O ponto pelo rosto acabou com a planilha. | Ana Souza | Loja Centro">${esc(p.depoimentos || '')}</textarea><span class="hint">Use só frases reais, com autorização do cliente. Sem nenhuma linha, a seção não aparece no site.</span></div>
+      <div class="fld full"><label for="pl-dep">Depoimentos de clientes no site (um por linha: texto | nome | loja | nota de 0 a 10 dada pelo cliente, opcional)</label><textarea class="inp" id="pl-dep" rows="4" placeholder="O ponto pelo rosto acabou com a planilha. | Ana Souza | Loja Centro">${esc(p.depoimentos || '')}</textarea><span class="hint">Use só frases reais, com autorização do cliente. Sem nenhuma linha, a seção não aparece no site.</span></div>
       <div class="fld"><label for="pl-dn">Encarregado de dados (nome)</label><input class="inp" id="pl-dn" value="${esc(p.dpoNome || '')}" placeholder="Pode ser você mesma"></div>
       <div class="fld"><label for="pl-de">E-mail do encarregado</label><input class="inp" id="pl-de" type="email" value="${esc(p.dpoEmail || '')}" placeholder="Se vazio, usa o e-mail de contato"></div></div></section>
     <section class="panel" style="max-width:720px"><h2>Receber pagamentos por PIX</h2><p class="hint" style="margin-top:0">Os clientes veem o QR Code e o "copia e cola" na tela do plano, e o valor já vem preenchido. Você confere no app do seu banco e libera o período em Empresas.</p>
@@ -2667,7 +2668,7 @@ async function vDepo(el) {
         ${x.texto ? `<textarea class="inp" data-dt="${x.id}" rows="2" style="margin-top:6px" ${x.autoriza ? '' : 'readonly'}>${esc(x.texto)}</textarea>` : ''}${x.melhorar ? `<div style="margin-top:6px"><b>O que melhorar:</b> ${esc(x.melhorar)}</div>` : ''}
         <div class="hint" style="margin-top:4px">${x.autoriza ? 'Autorizou publicar com nome e empresa.' : 'Não autorizou publicar.'} ${x.status === 'publicado' ? '<b style="color:var(--ok)">Publicado no site.</b>' : x.status === 'arquivado' ? 'Arquivado.' : ''}</div></div>
         <div class="row" style="flex-wrap:nowrap;gap:6px">${x.autoriza && x.status !== 'publicado' && x.texto ? `<button class="btn sm" data-dp="${x.id}">Publicar no site</button>` : ''}${x.status !== 'arquivado' ? `<button class="btn ghost sm" data-da="${x.id}">Arquivar</button>` : ''}</div></li>`).join('')}</ul>` : '<div class="empty"><b>Nenhuma resposta ainda</b>As avaliações aparecem aqui assim que os clientes responderem.</div>'}</section>`;
-  $$('[data-dp]', el).forEach(b => b.onclick = async () => { const x = l.find(y => y.id === b.dataset.dp), t = ($(`[data-dt="${x.id}"]`, el) || {}).value || x.texto, linha = `${String(t).replace(/[|\n]/g, ' ').trim()} | ${String(x.nome || '').replace(/[|\n]/g, ' ')}${x.cargo ? ', ' + String(x.cargo).replace(/[|\n]/g, ' ') : ''} | ${String(x.empresa || '').replace(/[|\n]/g, ' ')}`;
+  $$('[data-dp]', el).forEach(b => b.onclick = async () => { const x = l.find(y => y.id === b.dataset.dp), t = ($(`[data-dt="${x.id}"]`, el) || {}).value || x.texto, linha = `${String(t).replace(/[|\n]/g, ' ').trim()} | ${String(x.nome || '').replace(/[|\n]/g, ' ')}${x.cargo ? ', ' + String(x.cargo).replace(/[|\n]/g, ' ') : ''} | ${String(x.empresa || '').replace(/[|\n]/g, ' ')}${typeof x.nota === 'number' ? ' | ' + x.nota : ''}`;
     b.disabled = true; try { const novo = [linha, ...pub.split('\n').filter(y => y.trim())].slice(0, 12).join('\n');
       await FB.db.doc('plataforma/publico').set({ depoimentos: novo }, { merge: true }); await FB.db.doc(`depoimentos/${x.id}`).update({ status: 'publicado', texto: t, publicadoEm: new Date().toISOString() });
       toast('Publicado no site.'); vDepo(el); } catch (e) { toast(e.message, true); b.disabled = false; } });
