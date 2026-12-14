@@ -146,7 +146,7 @@ function telaLogin(msg) {
         const j = r ? await r.json().catch(() => ({})) : {};
         if (r && r.ok && j.token) await FB.auth.signInWithCustomToken(j.token);
         else { if (r && !r.ok) erro = j.erro || 'Matrícula ou senha incorretas.';
-          let r2 = null; try { r2 = await fetch(String(window.NEXUM_IA_URL || 'https://nexum-rh.nexumrh1.workers.dev').replace(/\/+$/, '') + '/api/equipe/entrar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ matricula: mat, senha: s }) }); } catch (er) { }
+          let r2 = null; try { r2 = await fetch(String(window.NEXUM_IA_URL || 'https://nexumrh.wevellenerrera21.workers.dev').replace(/\/+$/, '') + '/api/equipe/entrar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ matricula: mat, senha: s }) }); } catch (er) { }
           const j2 = r2 ? await r2.json().catch(() => ({})) : {};
           if (r2 && r2.ok && j2.email) await FB.auth.signInWithEmailAndPassword(j2.email, s);
           else throw new Error(r2 && r2.status !== 404 && j2.error && j2.error.message ? j2.error.message : (erro || 'Não foi possível entrar agora.')); } }

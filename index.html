@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head><script>/* Erros engolidos: um catch vazio esconde falha de programação. Sem mudar o que a tela faz, os erros de código (TypeError, ReferenceError, RangeError) vão para o Painel do Dono > Erros de tela. Falhas de rede, permissão, armazenamento e leitura de dados ficam de fora. */
 function __eng(e){try{if(!e||typeof e!=="object"||!/^(TypeError|ReferenceError|RangeError)$/.test(e.name)||e.__eng)return;var m=String(e.message||"");if(/fetch|network|load failed|abort|cancel|permission|quota|offline|timeout|script error/i.test(m))return;e.__eng=1;var w=window,f=w.erroTela38;if(!f){if((w.__engP=(w.__engP||0)+1)<6)w.setTimeout(function(){e.__eng=0;w.erroTela38&&__eng(e)},4000);return}w.__engN=(w.__engN||0)+1;if(w.__engN>5)return;f("Erro engolido: "+e.name+": "+m,e.stack)}catch(_){}}</script>
-<script>/* IA do NEXUM RH: as chaves ficam guardadas no servidor (Cloudflare), nunca nesta página. */var NEXUM_IA_URL="https://nexum-rh.nexumrh1.workers.dev";async function iaFetch(r,o){o=o||{};var h=Object.assign({},o.headers||{});delete h.Authorization;delete h.authorization;try{var u="undefined"!=typeof FB&&FB&&FB.auth&&FB.auth.currentUser;if(u)h.Authorization="Bearer "+await u.getIdToken()}catch(e){self.__eng&&__eng(e)}return fetch(NEXUM_IA_URL+r,Object.assign({},o,{headers:h}))}</script>
+<script>/* IA do NEXUM RH: as chaves ficam guardadas no servidor (Cloudflare), nunca nesta página. */var NEXUM_IA_URL="https://nexumrh.wevellenerrera21.workers.dev";async function iaFetch(r,o){o=o||{};var h=Object.assign({},o.headers||{});delete h.Authorization;delete h.authorization;try{var u="undefined"!=typeof FB&&FB&&FB.auth&&FB.auth.currentUser;if(u)h.Authorization="Bearer "+await u.getIdToken()}catch(e){self.__eng&&__eng(e)}return fetch(NEXUM_IA_URL+r,Object.assign({},o,{headers:h}))}</script>
 <meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1961,7 +1961,7 @@ function vChave(el) {
     <p class="note">A chave vale só para o código informado. A chave é gerada no servidor da NEXUM.</p>`;
   $('#k-g', el).onclick = async () => { const t = $('#k-t', el).value.trim().toLowerCase(); if (!/^[a-z0-9]{3,}$/.test(t)) return toast('Informe o código da empresa (só letras minúsculas e números).', true);
     let k; try { const u = FB && FB.auth && FB.auth.currentUser; if (!u) return toast('Entre de novo no Painel para gerar a chave.', true);
-      const r = await fetch((window.NEXUM_IA_URL || 'https://nexum-rh.nexumrh1.workers.dev') + '/api/licenca/gerar', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await u.getIdToken() }, body: JSON.stringify({ tenantId: t, plano: $('#k-p', el).value, meses: +$('#k-m', el).value }) });
+      const r = await fetch((window.NEXUM_IA_URL || 'https://nexumrh.wevellenerrera21.workers.dev') + '/api/licenca/gerar', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await u.getIdToken() }, body: JSON.stringify({ tenantId: t, plano: $('#k-p', el).value, meses: +$('#k-m', el).value }) });
       const j = await r.json().catch(() => ({})); if (!r.ok || !j.chave) return toast((j.error && j.error.message) || 'O servidor não gerou a chave. Tente de novo.', true); k = j.chave;
     } catch (e) { return toast('Sem conexão com o servidor da NEXUM. Tente de novo.', true); }
     $('#k-r', el).innerHTML = `<div class="chave"><code>${k}</code><button class="btn sec sm" id="k-c">Copiar</button></div><p class="hint">${PLANOS[$('#k-p', el).value].nome} por ${+$('#k-m', el).value * 30} dias para a empresa <b>${esc(t)}</b>.</p>`;
@@ -4820,7 +4820,7 @@ const URL_NEX68 = 'https://adm.nexumdp.com.br/nex.html';
 const MAT68 = /^M\d{7}$/;
 const nxId68 = usados => { let id; do { id = 'M' + (1000000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000000); } while (usados.includes(id)); return id; };
 const nxMat68 = x => (x && (x.matricula || (MAT68.test(x.id || '') ? x.id : ''))) || '';
-const IA68 = () => String(window.NEXUM_IA_URL || 'https://nexum-rh.nexumrh1.workers.dev').replace(/\/+$/, '');
+const IA68 = () => String(window.NEXUM_IA_URL || 'https://nexumrh.wevellenerrera21.workers.dev').replace(/\/+$/, '');
 // manda o e-mail com a matrícula (e a senha, quando houver) pelo servidor do NEXUM RH; a senha não fica gravada em lugar nenhum
 async function emailAcesso68(email, senha) {
   const tk = await FB.auth.currentUser.getIdToken(); let r;

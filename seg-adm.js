@@ -7,7 +7,7 @@
    Tudo começa desligado. */
 (function () {
   'use strict';
-  const SRV = () => String(window.NEXUM_IA_URL || 'https://nexum-rh.nexumrh1.workers.dev').replace(/\/+$/, '');
+  const SRV = () => String(window.NEXUM_IA_URL || 'https://nexumrh.wevellenerrera21.workers.dev').replace(/\/+$/, '');
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ESCUDO = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.4-8 9-4.6-.6-8-4.5-8-9V6z"/></svg>';
   async function api(u, rota, corpo) {
