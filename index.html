@@ -25,6 +25,7 @@ var SENTRY_DSN = '';
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="seg-adm.js?v=20261214e"></script>
 <!-- AC41 --><script>
 /* =====================================================================
    LOTE 41: proteção contra robôs (Firebase App Check com reCAPTCHA)
@@ -695,7 +696,7 @@ function go(v, manterScroll) {
   A.view = v; $$('.side .nav button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v)); $('#side').classList.remove('open');
   $('#t-view').textContent = (NAV.find(n => n[0] === v) || [])[1] || '';
   const el = $('#view'), sc = $('.content').scrollTop; el.innerHTML = '';
-  ({ geral: vGeral, empresas: vEmpresas, pag: vPag, ped: vPed, sup: e => { vSup(e); painelLeadsSup(e); centralAjuda(e); }, avisos: vAvisos, rev: vRevenda, saude: vSaude, cupons: vCupons, novid: vNovid, nf: vNF, leads: vLeads, rst: vRst, num: vNum, equipe: vEquipeNx, impl: vImpl, sug: vSugAdm, crm: vCrm, plat: async e => { await vPlat(e); painelIA(e); painelLinksMP(e); painelBackup(e); }, chave: vChave, central: vCentral })[v](el);
+  ({ geral: vGeral, empresas: vEmpresas, pag: vPag, ped: vPed, sup: e => { vSup(e); painelLeadsSup(e); centralAjuda(e); }, avisos: vAvisos, rev: vRevenda, saude: vSaude, cupons: vCupons, novid: vNovid, nf: vNF, leads: vLeads, rst: vRst, num: vNum, equipe: vEquipeNx, impl: vImpl, sug: vSugAdm, crm: vCrm, plat: async e => { await vPlat(e); painelIA(e); painelLinksMP(e); painelBackup(e); if (window.painelSeg) painelSeg(e); }, chave: vChave, central: vCentral })[v](el);
   const b = $('#bdg-emp'); if (b) b.textContent = A.tenants.filter(t => { const s = situacao(t); return (s.k === 'teste' && s.d <= 3) || (s.k === 'ativo' && s.d <= 7) || (s.k === 'vencido' && s.d >= -30); }).length || '';
   $('.content').scrollTop = manterScroll ? sc : 0;
 }
@@ -1988,6 +1989,7 @@ function vChave(el) {
     if (!DONO_EMAILS.map(e => e.toLowerCase()).includes((u.email || '').toLowerCase())) { const mb = await papelEquipe(u); if (!mb) { toast('Este e-mail não tem acesso ao Painel do Dono.', true); await FB.auth.signOut(); return; } A.papel = mb.papel; A.membro = mb; } else { A.papel = 'dono'; A.membro = null; }
     A.user = { email: u.email }; A.uid = u.uid; A.tokenEmail = ''; cancelAnimationFrame(netRaf);
     try { if (u.getIdTokenResult) { const r = await u.getIdTokenResult(true); A.tokenEmail = (r.claims && r.claims.email) || '(sem e-mail no token)'; } } catch (e) { A.tokenEmail = '(não foi possível ler)'; }
+    if (window.nxGate2 && !(await nxGate2(FB, u, DONO_EMAILS.map(e => e.toLowerCase()).includes((u.email || '').toLowerCase()), 'Painel do Dono'))) { A.user = null; return; }
     renderApp(); ouvir();
   });
 })();

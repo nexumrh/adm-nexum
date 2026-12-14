@@ -13,6 +13,7 @@ function __eng(e){try{if(!e||typeof e!=="object"||!/^(TypeError|ReferenceError|R
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="seg-adm.js?v=20261214e"></script>
 <!-- AC41 --><script>
 /* =====================================================================
    LOTE 41: proteção contra robôs (Firebase App Check com reCAPTCHA)
@@ -1368,6 +1369,7 @@ function abrirFicha(i, tFixo) {
     C.subs.forEach(x => x()); C.subs = [];
     if (!u) { C.user = null; return telaLogin(); }
     const p = await papelDe(u); if (!p) { await FB.auth.signOut(); return telaLogin('Este e-mail não tem acesso ao CRM. Peça acesso à proprietária.'); }
+    if (window.nxGate2 && !(await nxGate2(FB, u, p.papel === 'dono', 'CRM'))) return;
     C.user = { email: String(u.email || '').toLowerCase() }; C.uid = u.uid; C.papel = p.papel; C.nome = p.nome; C.iniciou = false;
     desenhar(); ouvir(); setTimeout(() => { C.iniciou = true; if (C.view === 'inbox') desenharLista(); }, 1500);
     try { if ('Notification' in window && Notification.permission === 'default') setTimeout(() => Notification.requestPermission().catch(__e=>{self.__eng&&__eng(__e)}), 4000); } catch(e){self.__eng&&__eng(e)}
