@@ -240,7 +240,7 @@
     try {
       var d = N.d, el = q('#corpo'); if (!d || !el || !d.resumo) return res;
       var euMesmo = !N.quem;
-      if (euMesmo) { var av = avisos(d); if (av) { el.insertAdjacentHTML('afterbegin', av); q('#nx2-av-x').onclick = function () { var x = q('#nx2-av'); if (x) x.remove(); AVS[chave('av')] = ''; }; } }
+      if (euMesmo && q('#s-metas', el)) { var av = avisos(d); if (av) { el.insertAdjacentHTML('afterbegin', av); q('#nx2-av-x').onclick = function () { var x = q('#nx2-av'); if (x) x.remove(); AVS[chave('av')] = ''; }; } }
       var metas = q('#s-metas', el); if (metas) { metas.insertAdjacentHTML('afterend', simulador(d)); var sim = q('#nx2-sim', el); qa('input', sim).forEach(function (i) { i.oninput = function () { calcular(d, sim); }; }); calcular(d, sim); }
       var com = q('#s-com', el);
       if (com && euMesmo) {

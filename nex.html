@@ -13,45 +13,106 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-:root{--azul:#1A5CFF;--navy:#0A1733;--muted:#5B6B8C;--line:#E2E1EC;--bg:#F4F5FA;--ok:#0E9F5B;--warn:#E08A00;--bad:#D93A3A}
-*{box-sizing:border-box}html,body{margin:0}body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--navy);-webkit-font-smoothing:antialiased}
-button,input,select{font:inherit}button{cursor:pointer}
-.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh;background:linear-gradient(to right,var(--navy) 230px,var(--bg) 230px)}
-.side{background:var(--navy);color:#fff;padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
-.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;letter-spacing:.5px;margin:0 6px 18px}.logo i{font-style:normal;background:var(--azul);border-radius:8px;padding:2px 8px;font-size:13px}
-.side .nv{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:#C9D4F0;font-size:14px;font-weight:500}
-.side .nv.on{background:rgba(26,92,255,.22);color:#fff}.side .nv:focus-visible{outline:2px solid #8FB0FF}.side svg{width:18px;height:18px;flex:none}
-.side .eu{margin-top:auto;display:flex;gap:10px;align-items:center;padding:10px;border-top:1px solid rgba(255,255,255,.1)}
-.side .sair{all:unset;cursor:pointer;color:#9FB1DA;font-size:12.5px;padding:6px 12px}
+:root{--azul:#1A5CFF;--azul2:#4F86FF;--navy:#0A1733;--navy2:#13265C;--muted:#5B6B8C;--line:#E3E7F1;--bg:#F2F4FA;--ok:#0E9F5B;--ok-s:#E3F6EC;--warn:#E08A00;--warn-s:#FFF1DA;--bad:#D93A3A;--bad-s:#FDE8E8;--pri-s:#EAF0FF;--sh:0 1px 2px rgba(10,23,51,.04),0 10px 30px -18px rgba(10,23,51,.22)}
+*{box-sizing:border-box}html,body{margin:0}body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--navy);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
+button,input,select,textarea{font:inherit}button{cursor:pointer}[hidden]{display:none!important}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh;background:linear-gradient(to right,var(--navy) 240px,var(--bg) 240px)}
+.side{background:radial-gradient(120% 40% at 0% 0%,rgba(26,92,255,.28),transparent 60%),var(--navy);color:#fff;padding:20px 14px;display:flex;flex-direction:column;gap:3px;position:sticky;top:0;height:100vh}
+.logo{display:flex;align-items:center;gap:8px;margin:0 8px 20px}
+.side .gr{font-size:10.5px;font-weight:700;letter-spacing:.14em;color:#6F84B8;margin:14px 12px 6px}
+.side .nv{all:unset;cursor:pointer;display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:11px;color:#C3CFEC;font-size:14px;font-weight:500;position:relative;transition:background .15s,color .15s}
+.side .nv:hover{background:rgba(255,255,255,.06);color:#fff}.side .nv.on{background:linear-gradient(90deg,rgba(46,107,255,.34),rgba(46,107,255,.12));color:#fff;font-weight:600}
+.side .nv.on::before{content:"";position:absolute;left:-14px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:#5B8CFF}
+.side .nv:focus-visible{outline:2px solid #8FB0FF}.side svg{width:18px;height:18px;flex:none}
+.side .nv .bd2{margin-left:auto;background:#FFB020;color:#3B2500;font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px}
+.side .eu{margin-top:auto;display:flex;gap:10px;align-items:center;padding:12px 10px;border-top:1px solid rgba(255,255,255,.1)}
+.side .sair{all:unset;cursor:pointer;color:#9FB1DA;font-size:12.5px;padding:6px 12px;display:flex;gap:8px;align-items:center}.side .sair svg{width:15px;height:15px}
 .av{width:38px;height:38px;border-radius:50%;background:#2E6BFF;display:grid;place-items:center;font-weight:700;color:#fff;flex:none;font-size:14px}
-.main{padding:22px 26px 60px;max-width:1180px;width:100%}
-.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.top h1{margin:0;font-size:24px;font-weight:800}.top p{margin:2px 0 0;color:var(--muted);font-size:13.5px}
-.sel,.inp{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;font-size:14px;color:var(--navy)}.sel{margin-left:auto}
-.inp{width:100%}.inp:focus,.sel:focus{outline:2px solid #B9CCFF;border-color:var(--azul)}
-.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:#E8EFFF;color:var(--azul)}
-.hero{background:linear-gradient(120deg,var(--navy),#1A3FA0 70%,var(--azul));color:#fff;border-radius:20px;padding:22px;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:18px;margin-bottom:16px}
-.hero small{opacity:.8;font-size:12.5px}.hero b.big{display:block;font-size:34px;font-weight:800;margin:4px 0}.hero .sub{font-size:13px;opacity:.85}
-.hero .k{background:rgba(255,255,255,.1);border-radius:14px;padding:14px}.hero .k b{font-size:22px;display:block;margin-top:4px}
-.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
-.g2{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-bottom:16px}
-.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0}
+.main{padding:24px 28px 64px;max-width:1200px;width:100%}
+.top{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.top h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em}.top p{margin:4px 0 0;color:var(--muted);font-size:13.5px}
+.top .dir{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:12.5px;color:var(--muted);font-weight:500}.chip b{color:var(--navy)}.chip.du b{color:var(--azul)}.chip svg{width:14px;height:14px}
+.sel,.inp{border:1px solid var(--line);background:#fff;border-radius:11px;padding:9px 12px;font-size:14px;color:var(--navy)}
+.inp{width:100%}.inp:focus,.sel:focus{outline:3px solid #DCE6FF;border-color:var(--azul)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:11px;padding:9px 14px;font-weight:600;font-size:13.5px;background:var(--azul);color:#fff;text-decoration:none;white-space:nowrap;transition:transform .1s,background .15s}
+.btn:hover{background:#1650E0}.btn:active{transform:scale(.98)}.btn.sec{background:#fff;color:var(--navy);border:1px solid var(--line)}.btn.sec:hover{background:#F7F8FC}
+.btn.sm{padding:7px 11px;font-size:12.5px;border-radius:10px}.btn:disabled{opacity:.55;cursor:not-allowed}.btn svg{width:16px;height:16px;flex:none}
+.barra{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:-2px 0 16px}
+.td-n{background:#FEF0C7;color:#B54708;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;min-width:0;box-shadow:var(--sh)}
 .card h2{margin:0 0 4px;font-size:15.5px;font-weight:700;display:flex;align-items:center;gap:8px}.card .h{color:var(--muted);font-size:12.5px;margin:0 0 12px}
-.ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}.ic svg{width:18px;height:18px}
-.meta .row{display:flex;align-items:baseline;gap:6px;margin:6px 0}.meta .row b{font-size:26px;font-weight:800}.meta .row span{color:var(--muted);font-size:13px}
-.bar{height:10px;border-radius:9px;background:#EEF0F6;overflow:hidden;margin:8px 0 6px}.bar i{display:block;height:100%;border-radius:9px;transition:width .6s}
-.meta .pe{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted)}
-.tag{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:99px;white-space:nowrap}
-.ok{background:#E3F6EC;color:var(--ok)}.wa{background:#FFF1DA;color:#A86400}.pa{background:#E8EFFF;color:var(--azul)}.mu{background:#EEF0F6;color:var(--muted)}.bd{background:#FDE8E8;color:var(--bad)}
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:-4px 0 10px;overflow-x:auto}.tabs button{all:unset;cursor:pointer;padding:9px 12px;font-size:13.5px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}.tabs button.on{color:var(--azul);border-color:var(--azul)}
-.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13.5px}th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;padding:8px 6px;border-bottom:1px solid var(--line)}td{padding:10px 6px;border-bottom:1px solid #F0F1F6;vertical-align:middle}td.n,th.n{text-align:right;white-space:nowrap}
-.rk{list-style:none;margin:0;padding:0}.rk li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #F0F1F6;font-size:13.5px}.rk li:last-child{border:0}.rk .p{width:24px;font-weight:800;color:var(--muted)}.rk li.eu{background:#F3F7FF;border-radius:10px;padding:8px}.rk .av{width:30px;height:30px;font-size:12px}.rk .v{margin-left:auto;font-weight:700}
-.graf{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:10px}.graf div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}.graf i{display:block;width:100%;min-height:3px;border-radius:8px 8px 4px 4px;background:linear-gradient(#5B8CFF,var(--azul))}.graf .at i{background:linear-gradient(#36D08A,var(--ok))}.graf b{font-size:11px;color:var(--navy)}
-.regra{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #F0F1F6;font-size:13.5px}.regra:last-child{border:0}.regra b{min-width:104px;color:var(--azul)}
-.pr{display:flex;gap:10px;align-items:center;background:#F3F7FF;border-radius:12px;padding:12px;font-size:13.5px;margin-top:10px}.pr svg{flex:none}
-.vazio{text-align:center;color:var(--muted);padding:26px 10px;font-size:13.5px}
-.btn{border:0;border-radius:10px;padding:9px 14px;font-weight:600;font-size:13.5px;background:var(--azul);color:#fff}.btn.sec{background:#fff;color:var(--navy);border:1px solid var(--line)}.btn.sm{padding:6px 10px;font-size:12.5px}.btn:disabled{opacity:.6}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.fld label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.sec{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;margin:26px 0 12px}.sec small{color:var(--muted);font-weight:500;font-size:12.5px}
+.ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none}.ic svg{width:18px;height:18px}
+.hero{position:relative;overflow:hidden;background:radial-gradient(80% 120% at 100% 0%,rgba(79,134,255,.55),transparent 55%),linear-gradient(125deg,#071431 0%,#0E2361 55%,#1A4BD6 100%);color:#fff;border-radius:24px;padding:24px;display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:14px;margin-bottom:16px;box-shadow:0 20px 40px -24px rgba(26,92,255,.6)}
+.hero::after{content:"";position:absolute;right:-60px;bottom:-80px;width:260px;height:260px;border-radius:50%;border:1px solid rgba(255,255,255,.09);pointer-events:none}
+.hero small{opacity:.78;font-size:12px;font-weight:600;letter-spacing:.02em}.hero b.big{display:block;font-size:36px;font-weight:800;margin:6px 0 4px;letter-spacing:-.02em}.hero .sub{font-size:12.5px;opacity:.86}
+.hero .k{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(6px);border-radius:16px;padding:14px;position:relative;z-index:1}.hero .k b{font-size:21px;display:block;margin:4px 0 2px;letter-spacing:-.01em}
+.hero .k.rg{display:flex;gap:12px;align-items:center}.hero .k.rg .ring b{color:#fff}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.mc2{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--sh);position:relative;overflow:hidden}
+.mc2::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--c)}.mc2.sem{opacity:.72}
+.mc2-t{display:flex;align-items:center;gap:10px}.mc2-t b{font-size:15px;display:block}.mc2-t span{font-size:12px;color:var(--muted)}
+.mc2-v{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.mc2-v b{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1}.mc2-v span{color:var(--muted);font-size:14px}
+.mc2-f{font-size:13.5px;color:#344054}.mc2-b{font-size:13px;color:#067647;background:var(--ok-s);border-radius:11px;padding:8px 11px}.mc2-b.pa{color:#1D4ED8;background:var(--pri-s)}
+.bar{display:flex;align-items:center;gap:10px}.bar i{flex:1;height:8px;border-radius:9px;background:#EDF0F6;overflow:hidden}.bar i s{display:block;height:100%;border-radius:9px;background:var(--c);transition:width .7s cubic-bezier(.2,.8,.2,1)}.bar b{font-size:13px;color:var(--c);min-width:46px;text-align:right}
+.ring{position:relative;flex:none}.ring svg{transform:rotate(-90deg);display:block}.ring circle{transition:stroke-dasharray .8s cubic-bezier(.2,.8,.2,1)}.ring b{position:absolute;inset:0;display:grid;place-items:center;align-content:center;font-weight:800;color:var(--navy);text-align:center;line-height:1.05}
+.ring small{display:block;font-size:9.5px;font-weight:700;color:#667085;letter-spacing:.08em;margin-top:3px}
+.res3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.bk{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:4px;box-shadow:var(--sh)}.bk small{font-size:11px;font-weight:700;letter-spacing:.09em;color:#667085}
+.bk b{font-size:27px;font-weight:800;letter-spacing:-.02em;margin-top:4px}.bk span{color:var(--muted);font-size:12.5px}
+.bk.dest{background:linear-gradient(135deg,#0E2361,#1A4BD6);border:0;color:#fff}.bk.dest small,.bk.dest span{color:#C9D6F7}
+.kv{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:9px}.kv span{font-size:11px;font-weight:700;color:#98A2B3;letter-spacing:.07em}.kv b{font-size:15px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:var(--sh)}.card .tw{box-shadow:none;border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th{font-size:11px;font-weight:700;letter-spacing:.06em;color:#667085;text-transform:uppercase;text-align:left;padding:11px 12px;background:#FAFBFD;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid #F0F2F7;vertical-align:middle}tr:last-child td{border-bottom:0}td.n,th.n{text-align:right;white-space:nowrap}
+.un{font-size:11.5px;color:var(--muted);font-weight:500}
+.tag,.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.ok{background:var(--ok-s);color:var(--ok)}.wa{background:var(--warn-s);color:#A86400}.pa{background:var(--pri-s);color:var(--azul)}.mu{background:#EEF0F6;color:var(--muted)}.bd{background:var(--bad-s);color:var(--bad)}
+.tabs{display:flex;gap:4px;background:#F1F3F9;border-radius:12px;padding:4px;margin:0 0 12px;overflow-x:auto}.tabs button{all:unset;cursor:pointer;padding:7px 12px;font-size:13px;font-weight:600;color:var(--muted);border-radius:9px;white-space:nowrap}.tabs button.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(10,23,51,.1)}
+.mini{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.mini div{background:#F7F9FD;border:1px solid #EDF0F7;border-radius:14px;padding:10px 12px}.mini small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;color:#7A88A8}.mini b{font-size:17px}
+.graf{display:flex;align-items:flex-end;gap:10px;height:170px;padding-top:10px}.graf div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}.graf i{display:block;width:100%;max-width:56px;min-height:3px;border-radius:10px 10px 4px 4px;background:linear-gradient(#7FA6FF,var(--azul))}.graf .at i{background:linear-gradient(#36D08A,var(--ok))}.graf b{font-size:11px;color:var(--navy)}
+.regra{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #F0F2F7;font-size:13.5px;align-items:flex-start}.regra:last-child{border:0}.regra b{min-width:116px;color:var(--azul)}
+.pr{display:flex;gap:10px;align-items:center;background:#F3F7FF;border-radius:12px;padding:12px;font-size:13.5px;margin-top:12px}.pr svg{flex:none}
+.vazio{text-align:center;color:var(--muted);padding:32px 14px;font-size:13.5px}
+.aviso-vazio{display:flex;gap:12px;align-items:center;margin-bottom:14px;border-color:#B2CCFF}.aviso-vazio div{flex:1;display:flex;flex-direction:column;gap:2px}.aviso-vazio span{color:var(--muted);font-size:13.5px}
+.nota{color:var(--muted);font-size:12.5px;margin-top:14px}
+.rkc{display:flex;gap:26px;align-items:center;flex-wrap:wrap}.rkc .kv{gap:22px;margin-top:6px}
+.rk{list-style:none;margin:0;padding:0}.rk li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #F0F2F7;font-size:13.5px}.rk li:last-child{border:0}.rk .p{width:26px;font-weight:800;color:var(--muted)}.rk li.eu{background:#F3F7FF;border-radius:10px;padding:9px}.rk .av{width:30px;height:30px;font-size:12px}.rk .v{margin-left:auto;font-weight:700}
+.podio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.podio div{display:flex;gap:10px;align-items:center;background:#F7F9FD;border:1px solid #EDF0F7;border-radius:14px;padding:12px}.podio svg{width:20px;height:20px;flex:none}
+.camp-img{border-radius:14px;overflow:hidden;margin:-4px 0 14px;background:#F2F4F7;min-height:60px;display:flex;align-items:center;justify-content:center;cursor:zoom-in}.camp-img img{display:block;width:100%;max-height:320px;object-fit:cover}
+.cp-eu{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.cp-eu .bk{box-shadow:none}.cp-eu .bk b{font-size:22px}
+.cp-tot{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#ECFDF3;border:1px solid #ABEFC6;border-radius:14px;padding:12px 14px;margin-top:12px}.cp-tot small{display:block;color:#067647;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}.cp-tot b{font-size:22px;color:#067647}.cp-tot>span{flex:1;min-width:200px;color:var(--muted);font-size:12.5px}
+.cp-l{color:var(--muted);font-size:13px;margin-top:4px}
+.medalhas{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.md{position:relative}.md.nao{opacity:.55}.md .mi{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--pri-s)}.md.nao .mi{background:#F2F4F7}
+.seg{display:inline-flex;background:#EEF0F5;border-radius:11px;padding:3px;flex-wrap:wrap}.seg label{margin:0;padding:8px 12px;border-radius:9px;cursor:pointer;color:var(--muted);font-size:13px;white-space:nowrap;position:relative}.seg label.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(16,24,40,.12)}.seg input{position:absolute;opacity:0;width:0;height:0}
+.modal{position:fixed;inset:0;background:rgba(7,16,40,.55);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;z-index:55;padding:16px;animation:fd .18s ease}
+.mb{background:#fff;border-radius:22px;width:100%;max-width:560px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.45);animation:up .22s cubic-bezier(.2,.8,.2,1)}
+.mb .mh{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}.mb .mh h3{margin:0;font-size:17px;display:flex;gap:8px;align-items:center}.mb .mh button{all:unset;cursor:pointer;width:34px;height:34px;border-radius:10px;background:#F2F4F7;display:grid;place-items:center}.mb .mh button svg{width:16px;height:16px}
+.mb .mc{padding:18px 20px;overflow:auto}.mb .mf{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+.mb .fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}.mb label.f{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:600;color:var(--muted)}.mb label.f.w{grid-column:1/-1}.mb .err{color:var(--bad);font-size:13px;min-height:16px;margin-top:8px}
+.cp-img{display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:14px;background:#F2F4F7;margin-bottom:14px}.cp-t{font-size:12.5px;font-weight:700;color:var(--azul);display:flex;gap:6px;align-items:center}.camp-pop h3{margin:6px 0 12px;font-size:20px}
+.cp-f{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cp-f small{display:block;color:var(--muted);font-size:12px}.cp-f b{font-size:14.5px}
+.td-l{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #F0F2F7}.td-l:first-child{border-top:0}.td-c{font-weight:700}.td-s{font-size:13px;color:var(--muted)}.td-pill{border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700;white-space:nowrap}.td-r{background:var(--bad-s);color:var(--bad)}.td-a{background:var(--warn-s);color:#A86400}
+.spin{display:inline-block;width:18px;height:18px;border:2px solid #C9D4EE;border-top-color:var(--azul);border-radius:50%;animation:g .8s linear infinite}
+.sk{background:linear-gradient(90deg,#EEF1F7 25%,#F7F9FC 50%,#EEF1F7 75%);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:14px}
+.fade{animation:fd .25s ease}
+@keyframes g{to{transform:rotate(360deg)}}@keyframes fd{from{opacity:0}to{opacity:1}}@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@keyframes sk{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.bnav{display:none}.mlogo{display:none}.sheet{display:none}
+section[id]{scroll-margin-top:14px}
+@media(max-width:1100px){.hero{grid-template-columns:1fr 1fr}.hero>div:first-child{grid-column:1/-1}}
+@media(max-width:900px){.mlogo{display:flex;align-items:center;gap:8px;background:var(--navy);margin:-16px -16px 16px;padding:12px 16px;position:sticky;top:0;z-index:15}.mlogo button{all:unset;margin-left:auto;color:#C9D4F0;font-size:13px;cursor:pointer}
+  .app{grid-template-columns:1fr;background:var(--bg)}.side{display:none}.main{padding:16px 16px 96px}.res3,.mini,.podio{grid-template-columns:1fr 1fr}.res3 .bk:first-child{grid-column:1/-1}.top h1{font-size:22px}.top .dir{margin-left:0;width:100%}.top .dir .sel{flex:1}
+  .hero{grid-template-columns:1fr 1fr;padding:20px;border-radius:22px}.hero b.big{font-size:32px}.hero .k{padding:12px}.hero .k b{font-size:18px}
+  .bnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20}
+  .bnav button{all:unset;flex:1;text-align:center;font-size:11px;color:var(--muted);padding:6px 0;cursor:pointer;position:relative}.bnav button.on{color:var(--azul);font-weight:700}.bnav svg{width:21px;height:21px;display:block;margin:0 auto 3px}
+  .bnav button.on::before{content:"";position:absolute;top:-6px;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--azul)}
+  .sheet.on{display:block;position:fixed;inset:0;z-index:40;background:rgba(7,16,40,.45);animation:fd .15s ease}.sheet .sh{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;padding:10px 12px calc(14px + env(safe-area-inset-bottom));animation:up .2s ease}
+  .sheet .sh::before{content:"";display:block;width:40px;height:4px;border-radius:4px;background:#D5DAE6;margin:0 auto 10px}.sheet button{all:unset;cursor:pointer;display:flex;gap:12px;align-items:center;width:100%;box-sizing:border-box;padding:13px 12px;border-radius:12px;font-weight:600;font-size:15px}.sheet button.on{background:var(--pri-s);color:var(--azul)}.sheet svg{width:20px;height:20px}
+  .cp-eu,.mb .fg{grid-template-columns:1fr}}
+@media(max-width:420px){.res3,.mini,.podio{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.mc2-v b{font-size:30px}}
 .login{min-height:100vh;min-height:100dvh;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px 24px;color:#fff;background:radial-gradient(120% 60% at 100% 0%,rgba(26,92,255,.35),transparent 60%),radial-gradient(90% 50% at 0% 100%,rgba(26,92,255,.25),transparent 60%),linear-gradient(180deg,#071028 0%,#0A1733 55%,#06102A 100%)}
 .login::before,.login::after{content:"";position:absolute;pointer-events:none;border-radius:4px;background:linear-gradient(90deg,transparent,rgba(64,140,255,.55),transparent);height:2px;width:70%;transform:rotate(-38deg);filter:blur(.3px)}
 .login::before{top:6%;left:-18%;box-shadow:0 0 22px 6px rgba(26,92,255,.35)}.login::after{top:3%;right:-30%;width:60%;opacity:.7}
@@ -77,10 +138,7 @@ button,input,select{font:inherit}button{cursor:pointer}
 .login form.box h1{margin:0;font-size:22px}.login form.box p{margin:0;color:#C9D6F2;font-size:14px}
 @media(max-width:380px){.lg-hero h1{font-size:30px}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.25)}.toast.bad{background:var(--bad)}
-.bnav{display:none}.mlogo{display:none}
 section[id]{scroll-margin-top:14px}
-@media(max-width:900px){.mlogo{display:flex;align-items:center;gap:8px;background:var(--navy);margin:-16px -16px 16px;padding:12px 16px}.mlogo i{font-style:normal;background:var(--azul);color:#fff;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:800}.mlogo button{all:unset;margin-left:auto;color:#C9D4F0;font-size:13px;cursor:pointer}.app{grid-template-columns:1fr;background:var(--bg)}.side{display:none}.hero,.g3,.g2{grid-template-columns:1fr}.main{padding:16px 16px 90px}.grid{grid-template-columns:1fr 1fr}
-  .bnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20}.bnav button{all:unset;flex:1;text-align:center;font-size:11px;color:var(--muted);padding:6px 0;cursor:pointer}.bnav button.on{color:var(--azul);font-weight:700}.bnav svg{width:20px;height:20px;display:block;margin:0 auto 2px}}
 </style></head><body>
 <div id="root"></div>
 <script>
@@ -158,18 +216,6 @@ async function carregar() {
   catch (e) { if (/só para a equipe/i.test(e.message)) { $('#root').innerHTML = `<div class="login"><form class="box"><h1>Sem acesso</h1><p>${esc(e.message)} Peça para a proprietária incluir o seu e-mail em Equipe da NEXUM, no Painel.</p><button class="btn" type="button" id="sx">Sair</button></form></div>`; $('#sx').onclick = () => FB.auth.signOut(); return; }
     if (!N.d) $('#root').innerHTML = `<div class="login"><form class="box"><h1>Não foi possível abrir</h1><p>${esc(e.message)}</p><button class="btn" type="button" onclick="location.reload()">Tentar de novo</button></form></div>`; else toast(e.message, true); }
 }
-function casca() {
-  const d = N.d, nav = [['meu', 'Meu mês', 'casa'], ['com', 'Comissões', 'moeda'], ['metas', 'Metas', 'alvo'], ['rank', 'Ranking', 'trofeu'], ['regras', 'Como eu ganho', 'info']];
-  const meses = []; for (let k = 0; k < 12; k++) { const x = new Date(); x.setDate(15); x.setMonth(x.getMonth() - k); meses.push(x.toISOString().slice(0, 7)); }
-  $('#root').innerHTML = `<div class="app"><aside class="side" aria-label="Menu"><div class="logo"><img src="nex-marca.webp" alt="NEX" style="height:34px;width:auto"></div>${nav.map(([k, t, i]) => `<button class="nv ${N.view === k || (k !== 'eq' && N.view !== 'eq' && k === 'meu') ? 'on' : ''}" data-nv="${k}">${IC[i]}${t}</button>`).join('')}
-    <div class="eu"><div class="av" style="background:${cor(d.eu.nome)}">${esc(ini(d.eu.nome))}</div><div style="min-width:0"><b style="font-size:13.5px;display:block;overflow:hidden;text-overflow:ellipsis">${esc(d.eu.nome)}</b><div style="font-size:12px;color:#9FB1DA">${esc(PAPEL[d.eu.papel] || 'Equipe NEXUM')}</div></div></div><button class="sair" id="sair">Sair</button></aside>
-    <main class="main" id="cv"><div class="mlogo"><img src="nex-marca.webp" alt="NEX" style="height:28px;width:auto"><button id="sair2">Sair</button></div><div class="top"><div><h1>${N.view === 'eq' ? 'Equipe' : N.quem ? esc(d.eu.nome) : 'Olá, ' + esc(String(d.eu.nome).split(' ')[0])}</h1><p>${esc(mesNome(d.mes))}${d.passou < d.diasMes ? ` · faltam ${d.diasMes - d.passou} dia(s) para fechar o mês` : ' · mês fechado'}</p></div>
-      ${N.quem ? '<button class="btn sec sm" id="volta">Voltar para a equipe</button>' : ''}<select class="sel" id="mes" aria-label="Mês">${meses.map(m => `<option value="${m}"${m === d.mes ? ' selected' : ''}>${esc(mesNome(m))}</option>`).join('')}</select></div><div id="corpo"></div></main></div>
-    <nav class="bnav">${nav.slice(0, 5).map(([k, t, i]) => `<button data-nv="${k}" class="${N.view === k ? 'on' : ''}">${IC[i]}${t.split(' ')[0]}</button>`).join('')}</nav>`;
-  $('#sair').onclick = $('#sair2').onclick = () => FB.auth.signOut(); $('#mes').onchange = e => { N.mes = e.target.value; carregar(); };
-  const vt = $('#volta'); if (vt) vt.onclick = () => { N.quem = ''; N.view = 'eq'; carregar(); };
-  $$('[data-nv]').forEach(b => b.onclick = () => { const k = b.dataset.nv; if (k === 'eq') { N.view = 'eq'; N.quem = ''; return N.quem ? carregar() : pintar(); } if (N.view === 'eq') { N.view = 'meu'; pintar(); } const s = $('#s-' + k); if (s) s.scrollIntoView({ behavior: 'smooth' }); else window.scrollTo({ top: 0, behavior: 'smooth' }); $$('[data-nv]').forEach(x => x.classList.toggle('on', x.dataset.nv === k)); });
-}
 const APP = { ev: null };
 const ehApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const ehIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -180,45 +226,398 @@ function ligarApp() { const i = $('#app-i'), x = $('#app-x'); if (i) i.onclick =
   if (x) x.onclick = () => { try { localStorage.setItem('nex:app-x', '1'); } catch (e) { } const c = $('#app-c'); if (c) c.remove(); }; }
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('nex-sw.js', { scope: 'nex' }).catch(() => { }));
 function pintar() { casca(); if (N.view === 'eq' && N.d.todos && !N.quem) return pintarEquipe(); pintarMeu(); }
-function barra(v, m, c) { const p = m ? Math.min(100, Math.round(v / m * 100)) : 0; return `<div class="bar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${m ? p : 0}%;background:${c}"></i></div>`; }
-function cartaoMeta(tit, ic, bg, fg, v, m, un, extra, bat) {
-  const p = m ? Math.round(v / m * 100) : null;
-  return `<div class="card meta"><h2><span class="ic" style="background:${bg};color:${fg}">${IC[ic]}</span>${tit}</h2><div class="row"><b>${esc(v)}</b><span>${m ? `de ${esc(m)} ${un}` : un}</span></div>${barra(v, m, fg)}
-    <div class="pe"><span>${m ? `${p}%${bat ? ' · meta batida' : v < m ? ` · faltam ${m - v}` : ''}` : 'sem meta neste mês'}${extra ? ' · ' + extra : ''}</span>${m ? `<span class="tag ${bat ? 'ok' : 'pa'}">${bat ? 'batida' : 'em andamento'}</span>` : ''}</div></div>`;
+/* ===== 15/12: NEX no mesmo modelo do Minhas Metas (abas, metas com quanto falta por dia útil, bônus no ritmo,
+   tendências, ranking pela própria posição, campanhas, resultado final e conquistas). Tudo é calculado aqui na tela
+   com os números do conector (/api/nex/painel); as campanhas ficam no Firestore (nexCampanhas). ===== */
+Object.assign(IC, {
+  presente: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v9H5v-9M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>',
+  carteira: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H5a2 2 0 0 1 0-4h13v4M3 5v14a2 2 0 0 0 2 2h15V7"/><path d="M16 14h.01"/></svg>',
+  bandeira: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
+  cadeado: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  medalha: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"/></svg>',
+  mais: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>',
+  atu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>',
+  tendencia: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l6 6 4-4 8 8"/><path d="M21 11v6h-6"/></svg>',
+  planilha: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
+  relogio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  sair: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>',
+  pulso: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h4l2-5 4 10 2-5h4"/></svg>',
+  imagem: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>'
+});
+const svgI = (k, cor, t) => IC[k].replace('<svg', `<svg width="${t || 18}" height="${t || 18}" style="color:${cor || 'currentColor'};flex:none;vertical-align:-3px" aria-hidden="true"`);
+const num = v => (+v || 0).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+const hojeISO = () => new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10);
+const mesAtual = () => hojeISO().slice(0, 7);
+const ddmm = d => d ? String(d).slice(8, 10) + '/' + String(d).slice(5, 7) : '';
+const ABAS = [['meu', 'Meu painel', 'casa'], ['bonus', 'Meu bônus', 'presente'], ['com', 'Comissões', 'carteira'], ['rank', 'Ranking', 'trofeu'], ['camp', 'Campanhas', 'bandeira'], ['fim', 'Resultado final', 'cadeado'], ['conq', 'Conquistas', 'medalha'], ['regras', 'Como eu ganho', 'info']];
+N.tab = (() => { try { const t = sessionStorage.getItem('nex:aba'); return ABAS.some(a => a[0] === t) ? t : 'meu'; } catch (e) { return 'meu'; } })();
+function irAba(k) { N.tab = k; try { sessionStorage.setItem('nex:aba', k); } catch (e) { } if (N.view === 'eq') N.view = 'meu'; fecharSheet(); pintar(); window.scrollTo({ top: 0 }); }
+
+// dias úteis de segunda a sexta (o dia de hoje conta como já passado, igual ao Minhas Metas)
+function diasUteis(m) {
+  const [y, mm] = m.split('-').map(Number), n = new Date(y, mm, 0).getDate(), h = hojeISO(), ini = m + '-01', fim = m + '-' + String(n).padStart(2, '0'); let tot = 0, pas = 0;
+  for (let d = 1; d <= n; d++) { const w = new Date(y, mm - 1, d).getDay(), v = w === 0 || w === 6 ? 0 : 1; tot += v; if (m + '-' + String(d).padStart(2, '0') <= h) pas += v; }
+  return { tot, pas: Math.min(pas, tot), n, dia: h < ini ? 0 : h > fim ? n : +h.slice(8, 10) };
 }
-const ST = { aprovada: ['pa', 'aprovada'], garantia: ['mu', 'em garantia'], estornada: ['bd', 'estornada'], paga: ['ok', 'paga'] };
+// o modelo do mês: cada meta com o realizado, a meta, o %, a tendência (ritmo de hoje até o fim), quanto falta e quanto por dia útil
+function modelo(d) {
+  const r = d.resumo || {}, m = r.meta || {}, g = d.regras || {}, du = diasUteis(d.mes), rest = Math.max(0, du.tot - du.pas), bat = r.bat || {};
+  const defs = [['vendas', 'Vendas de planos', 'empresas novas', 'sobe', '#1A5CFF'], ['vagas', 'Vagas preenchidas', 'vagas', 'pessoa', '#0E9F5B'], ['atend', 'Atendimento', 'atendimentos', 'chat', '#E08A00']];
+  const ind = defs.map(([k, nome, un, ic, base]) => {
+    const real = +r[k] || 0, meta = +m[k] || 0, b = !!bat[k], tend = du.pas ? real / du.pas * du.tot : real, at = meta ? real / meta * 100 : 0, tp = meta ? tend / meta * 100 : 0, gap = Math.max(0, meta - real);
+    const notaOk = k !== 'atend' || !+m.nota || (r.nota != null && +r.nota >= +m.nota);
+    return { k, nome, un, ic, base, real, meta, bat: b, tend, at, tp, gap, nec: rest ? gap / rest : gap, ritmo: du.pas ? real / du.pas : 0, batPr: meta > 0 && (b || (tp >= 100 && notaOk)), notaOk };
+  });
+  const comMeta = ind.filter(x => x.meta > 0), nBat = comMeta.filter(x => x.bat).length, bonusUn = +g.bonus || 0;
+  const bAt = +r.bonus || 0, bPr = Math.max(bAt, comMeta.filter(x => x.batPr).length * bonusUn);
+  const alertas = [];
+  if (d.mes === mesAtual() && du.pas >= Math.max(3, du.tot * .25) && du.pas < du.tot) comMeta.forEach(x => { if (x.bat) return;
+    if (x.tp < 80) alertas.push({ tipo: 'TENDENCIA', x }); else if (x.gap > 0 && x.nec > 2 * x.ritmo) alertas.push({ tipo: 'RITMO', x }); });
+  return { r, m, g, du, rest, ind, comMeta, nBat, bonusUn, bAt, bPr, alertas, nPr: comMeta.filter(x => x.batPr).length };
+}
+const corMeta = p => p >= 100 ? '#0E9F5B' : p >= 80 ? '#E08A00' : '#1A5CFF';
+function anel(p, cor, tam, txt, fundo) { const sw = tam > 100 ? 13 : 7, r = tam / 2 - sw / 2 - 1, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, p / 100));
+  return `<div class="ring" style="width:${tam}px;height:${tam}px"><svg viewBox="0 0 ${tam} ${tam}" width="${tam}" height="${tam}" aria-hidden="true"><circle cx="${tam / 2}" cy="${tam / 2}" r="${r}" fill="none" stroke="${fundo || cor + '22'}" stroke-width="${sw}"/><circle cx="${tam / 2}" cy="${tam / 2}" r="${r}" fill="none" stroke="${cor}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${(c * f).toFixed(1)} ${c.toFixed(1)}"/></svg><b style="font-size:${tam > 100 ? 30 : 13}px">${txt != null ? txt : Math.round(p) + '%'}</b></div>`; }
+
+/* ---------- casca: menu lateral (computador) e barra de baixo com "Mais" (celular) ---------- */
+function casca() {
+  const d = N.d, meses = []; for (let k = 0; k < 12; k++) { const x = new Date(); x.setDate(15); x.setMonth(x.getMonth() - k); meses.push(x.toISOString().slice(0, 7)); }
+  if (!meses.includes(d.mes)) meses.unshift(d.mes);
+  const nv = (k, t, i) => `<button class="nv ${N.tab === k ? 'on' : ''}" data-ab2="${k}" ${N.tab === k ? 'aria-current="page"' : ''}>${IC[i]}${t}${k === 'camp' ? '<span class="bd2" data-campn hidden></span>' : ''}</button>`;
+  const bn = [['meu', 'Painel', 'casa'], ['bonus', 'Bônus', 'presente'], ['com', 'Comissões', 'carteira'], ['rank', 'Ranking', 'trofeu']];
+  $('#root').innerHTML = `<div class="app"><aside class="side" aria-label="Menu"><div class="logo"><img src="nex-marca.webp" alt="NEX" style="height:34px;width:auto"></div>
+    <div class="gr">MEU MÊS</div>${ABAS.slice(0, 4).map(a => nv(...a)).join('')}<div class="gr">MAIS</div>${ABAS.slice(4).map(a => nv(...a)).join('')}
+    <div class="eu"><div class="av" style="background:${cor(d.eu.nome)}">${esc(ini(d.eu.nome))}</div><div style="min-width:0"><b style="font-size:13.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(d.eu.nome)}</b><div style="font-size:12px;color:#9FB1DA">${esc(PAPEL[d.eu.papel] || 'Equipe NEXUM')}</div></div></div><button class="sair" id="sair">${IC.sair}Sair</button></aside>
+    <main class="main" id="cv"><div class="mlogo"><img src="nex-marca.webp" alt="NEX" style="height:28px;width:auto"><button id="sair2">Sair</button></div>
+      <div class="top"><div><h1 id="tt"></h1><p id="ts"></p><div class="chips" id="tc"></div></div><div class="dir">${N.quem ? '<button class="btn sec sm" id="volta">Voltar para a equipe</button>' : ''}<select class="sel" id="mes" aria-label="Mês">${meses.map(m => `<option value="${m}"${m === d.mes ? ' selected' : ''}>${esc(mesNome(m))}</option>`).join('')}</select></div></div><div id="corpo" class="fade"></div></main></div>
+    <nav class="bnav" aria-label="Menu">${bn.map(([k, t, i]) => `<button data-ab2="${k}" class="${N.tab === k ? 'on' : ''}">${IC[i]}${t}</button>`).join('')}<button id="bmais" class="${ABAS.slice(4).some(a => a[0] === N.tab) ? 'on' : ''}">${IC.mais}Mais</button></nav>
+    <div class="sheet" id="sheet"><div class="sh" role="dialog" aria-label="Mais opções">${ABAS.slice(4).map(([k, t, i]) => `<button data-ab2="${k}" class="${N.tab === k ? 'on' : ''}">${IC[i]}${t}</button>`).join('')}<button id="sair3">${IC.sair}Sair</button></div></div>`;
+  $('#sair').onclick = $('#sair2').onclick = $('#sair3').onclick = () => FB.auth.signOut();
+  $('#mes').onchange = e => { N.mes = e.target.value; carregar(); };
+  const vt = $('#volta'); if (vt) vt.onclick = () => { N.quem = ''; carregar(); };
+  $$('[data-ab2]').forEach(b => b.onclick = () => irAba(b.dataset.ab2));
+  $('#bmais').onclick = () => $('#sheet').classList.add('on');
+  $('#sheet').onclick = e => { if (e.target.id === 'sheet') fecharSheet(); };
+}
+function fecharSheet() { const s = $('#sheet'); if (s) s.classList.remove('on'); }
+function cabecalho(t, s) {
+  const d = N.d, du = diasUteis(d.mes); $('#tt').textContent = t; $('#ts').innerHTML = s;
+  $('#tc').innerHTML = `<span class="chip">${svgI('cal', 'currentColor', 14)}Dia <b>${du.dia}</b> / ${du.n}</span><span class="chip du" title="Dias úteis de segunda a sexta">D.U. <b>${du.pas}</b> / ${du.tot}</span><span class="chip">${esc(mesNome(d.mes))}${d.passou < d.diasMes ? ` · faltam <b>${d.diasMes - d.passou}</b> dia(s)` : ' · <b>mês fechado</b>'}</span><span class="chip">${svgI('relogio', 'currentColor', 14)}Atualizado às <b>${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</b></span>`;
+}
+const barraTopo = extra => `<div class="barra"><button class="btn sec sm" data-atu>${IC.atu}Atualizar</button>${extra || ''}</div>`;
+function ligarTopo(el) { $$('[data-atu]', el).forEach(b => b.onclick = () => carregar()); }
+const semMetas = () => `<div class="card aviso-vazio">${svgI('alvo', '#1A5CFF', 22)}<div><b>Nenhuma meta definida para ${esc(mesNome(N.d.mes))} ainda.</b><span>Assim que a proprietária definir as metas no Painel, elas aparecem aqui.</span></div></div>`;
+
 function pintarMeu() {
-  const d = N.d, r = d.resumo, m = r.meta || {}, pago = r.pago, el = $('#corpo'), papel = d.eu.papel;
-  const its = d.itens.filter(x => N.aba === 'tudo' || x.tipo === N.aba), max = Math.max(1, ...d.hist.map(h => h.total));
-  const st = x => pago && x.status === 'aprovada' ? ST.paga : r.travada && x.status !== 'estornada' ? ['wa', 'aguardando a meta'] : ST[x.status] || ST.aprovada;
-  const prox = (() => { const i = d.ranking.findIndex(x => x.eu); if (i <= 0) return i === 0 && d.ranking.length > 1 ? 'Você está em 1º lugar. Continue assim!' : ''; const f = d.ranking[i - 1].pts - d.ranking[i].pts + 1; return `Faltam <b>${f} pontos</b> para passar ${esc(String(d.ranking[i - 1].nome).split(' ')[0])}${d.regras.ptVenda && f <= d.regras.ptVenda ? ': 1 venda de plano já resolve' : ''}.`; })();
-  el.innerHTML = `${appCard()}${d.todos ? `<section class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px"><div style="flex:1;min-width:220px"><b>As metas, as regras e os pagamentos ficam no Painel</b><div style="font-size:13px;color:var(--muted)">Painel &gt; Plataforma &gt; Metas e comissões (NEX). Aqui no NEX cada pessoa da equipe acompanha o próprio mês.</div></div><a class="btn" href="https://adm.nexumdp.com.br/" style="text-decoration:none">Abrir o Painel</a></section>` : ''}
+  const el = $('#corpo'); if (!el) return;
+  const T = { meu: tMeu, bonus: tBonus, com: tCom, rank: tRank, camp: tCamp, fim: tFim, conq: tConq, regras: tRegras };
+  (T[N.tab] || tMeu)(el);
+  if (N.tab !== 'camp') campanhasAviso();
+}
+
+/* ---------- Meu painel ---------- */
+function cartao(x, M) {
+  const c = x.meta ? corMeta(x.at) : '#98A2B3', g = M.g;
+  const nota = x.k === 'atend' && M.r.nota != null ? `<div class="mc2-f">Nota média <b>${String(M.r.nota).replace('.', ',')}</b>${+M.m.nota ? ` · mínima ${String(M.m.nota).replace('.', ',')}${x.notaOk ? '' : ' <span class="tag wa">abaixo</span>'}` : ''}</div>` : '';
+  return `<div class="mc2${x.meta ? '' : ' sem'}" style="--c:${c}"><div class="mc2-t"><span class="ic" style="background:${x.base}18;color:${x.base}">${IC[x.ic]}</span><div><b>${x.nome}</b><span>em unidades</span></div></div>
+    <div class="mc2-v"><b>${num(x.real)}</b><span>${x.meta ? 'de ' + num(x.meta) + ' ' + x.un : x.un + ' · sem meta'}</span></div>
+    ${x.meta ? `<div class="bar"><i><s style="width:${Math.min(100, x.at)}%"></s></i><b>${Math.round(x.at)}%</b></div>
+    <div class="mc2-f">${x.bat ? '<span class="tag ok">Meta batida</span>' : x.gap > 0 ? `Faltam <b>${num(x.gap)}</b>${M.rest && N.d.mes === mesAtual() ? `, cerca de ${num(Math.ceil(x.nec * 10) / 10)} por dia útil` : ''}` : 'Meta atingida, falta a nota mínima'}</div>
+    ${nota}${M.bonusUn ? `<div class="mc2-b${x.bat ? '' : ' pa'}">${x.bat ? `Bônus garantido <b>${brl(M.bonusUn)}</b>` : `Batendo a meta ganha <b>${brl(M.bonusUn)}</b>${x.batPr && N.d.mes === mesAtual() ? ' · no ritmo de hoje você chega lá' : ''}`}</div>` : ''}` : nota}</div>`;
+}
+function tMeu(el) {
+  const d = N.d, M = modelo(d), r = M.r, pago = r.pago, aberto = d.passou < d.diasMes;
+  cabecalho(N.quem ? esc(d.eu.nome) : 'Olá, ' + esc(String(d.eu.nome).split(' ')[0]), 'O que você já fez no mês, a sua meta e quanto falta');
+  el.innerHTML = `${appCard()}${d.todos ? `<section class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px"><div style="flex:1;min-width:220px"><b>As metas, as regras e os pagamentos ficam no Painel</b><div style="font-size:13px;color:var(--muted)">Painel &gt; Plataforma &gt; Metas e comissões (NEX). As campanhas você cria aqui, na aba Campanhas.</div></div><a class="btn" href="https://adm.nexumdp.com.br/" style="text-decoration:none">Abrir o Painel</a></section>` : ''}
   <section class="hero" aria-label="Resumo do mês"><div><small>Comissão do mês até agora</small><b class="big">${brl(r.comissao)}</b><div class="sub">${pago ? `paga em ${new Date(pago.em).toLocaleDateString('pt-BR')} · ${brl(pago.valor)}` : r.travada ? `<b>Libera quando você bater a meta do mês</b> (${r.nBat} de ${r.nMetas} batida${r.nMetas > 1 ? 's' : ''})` : `${brl(r.liberada)} já aprovados${r.comissao > r.liberada ? ` · ${brl(r.comissao - r.liberada)} em garantia` : ''}`}</div></div>
-    <div class="k"><small>${r.nMetas ? `Bônus de meta (${r.nBat} de ${r.nMetas})` : 'Bônus de meta'}</small><b>${r.nMetas ? '+ ' + brl(r.bonus) : '—'}</b><div class="sub">${r.nMetas ? (r.bonus < r.bonusPossivel ? `até ${brl(r.bonusPossivel)} batendo todas` : 'todas as metas batidas') : 'sem meta neste mês'}</div></div>
-    <div class="k"><small>${d.passou < d.diasMes ? 'Previsão do mês' : 'Total do mês'}</small><b>${brl(d.passou < d.diasMes ? d.previsao + r.bonus : r.total)}</b><div class="sub">${d.passou < d.diasMes ? 'no ritmo de hoje' : 'comissão + bônus'}</div></div></section>
-  <div class="g3" id="s-metas">
-    ${cartaoMeta('Vendas de planos', 'sobe', '#E8EFFF', 'var(--azul)', r.vendas, +m.vendas || 0, 'empresa(s) nova(s)', '', r.bat.vendas)}
-    ${cartaoMeta('Vagas preenchidas', 'pessoa', '#E3F6EC', 'var(--ok)', r.vagas, +m.vagas || 0, 'vaga(s)', '', r.bat.vagas)}
-    ${cartaoMeta('Atendimento', 'chat', '#FFF1DA', 'var(--warn)', r.atend, +m.atend || 0, 'atendimento(s)', r.nota != null ? `nota ${String(r.nota).replace('.', ',')}${+m.nota ? ' (meta ' + String(m.nota).replace('.', ',') + ')' : ''}` : '', r.bat.atend)}
-  </div>
-  <div class="g2"><section class="card" id="s-com"><h2>Minhas comissões</h2><p class="h">Cada venda e cada vaga entra sozinha, pelo CRM e pela Seleção terceirizada.</p>
-      <div class="tabs" role="tablist">${[['tudo', 'Tudo'], ['venda', 'Venda de planos'], ['rs', 'Venda do Recrutamento'], ['vaga', 'Vagas preenchidas']].map(([k, t]) => `<button role="tab" aria-selected="${N.aba === k}" class="${N.aba === k ? 'on' : ''}" data-ab="${k}">${t}</button>`).join('')}</div>
-      ${its.length ? `<div class="tw"><table><thead><tr><th>Data</th><th>O quê</th><th>Cliente</th><th class="n">Comissão</th><th>Situação</th></tr></thead><tbody>${its.map(x => `<tr><td>${dt(x.data)}</td><td>${esc(x.oque)}${x.pct ? `<div style="font-size:12px;color:var(--muted)">${x.pct}% de ${brl(x.base)}</div>` : x.candidato ? `<div style="font-size:12px;color:var(--muted)">${esc(x.candidato)}</div>` : ''}</td><td>${esc(x.cliente)}</td><td class="n">${brl(x.valor)}</td><td><span class="tag ${st(x)[0]}">${st(x)[1]}${x.status === 'garantia' ? ' até ' + dt(x.garantiaAte) : ''}</span></td></tr>`).join('')}</tbody></table></div>`
-        : `<div class="vazio">Nenhuma comissão ${N.aba === 'tudo' ? '' : 'deste tipo '}em ${esc(mesNome(d.mes))}.<br>${papel === 'suporte' ? 'No atendimento, o que conta são as metas e o bônus.' : 'Ela entra quando o cliente paga ou quando o candidato é contratado.'}</div>`}
-      ${d.regras.garantia ? `<div class="pr">${IC.info.replace('<svg', '<svg width="18" height="18" style="color:var(--azul)"')}<span>A comissão da vaga preenchida fica em garantia por ${d.regras.garantia} dias: se a pessoa contratada sair antes, ela pode ser estornada.</span></div>` : ''}</section>
-    <section class="card" id="s-rank"><h2>Ranking da equipe</h2><p class="h">Pontos do mês: venda ${d.regras.ptVenda}, vaga ${d.regras.ptVaga}, atendimento ${d.regras.ptAtend}.</p>
-      ${d.ranking.length ? `<ul class="rk">${d.ranking.map((p, i) => `<li class="${p.eu ? 'eu' : ''}"><span class="p">${i + 1}</span><div class="av" style="background:${p.eu ? 'var(--azul)' : cor(p.nome)}">${esc(ini(p.nome))}</div>${p.eu ? 'Você' : esc(p.nome)}<span class="v">${p.pts.toLocaleString('pt-BR')} pts</span></li>`).join('')}</ul>` : '<div class="vazio">Ainda sem pontos neste mês.</div>'}
-      ${prox ? `<div class="pr"><span>${prox}</span></div>` : ''}</section></div>
-  <div class="g2"><section class="card"><h2>Últimos 6 meses</h2><p class="h">Comissão e bônus por mês.</p>
-      <div class="graf">${d.hist.map(h => `<div class="${h.mes === d.mes ? 'at' : ''}"><b>${h.total ? brl(h.total).replace(',00', '') : ''}</b><i style="height:${Math.round(h.total / max * 100)}%"></i>${new Date(h.mes + '-15').toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}</div>`).join('')}</div></section>
-    <section class="card" id="s-regras"><h2>Como eu ganho</h2><p class="h">Regras definidas pela proprietária.</p>
-      <div class="regra"><b>Plano novo</b>${d.regras.pct1}% da 1ª mensalidade${d.regras.pctRec && d.regras.meses ? ` + ${d.regras.pctRec}% das próximas ${d.regras.meses}` : ''}</div>
-      <div class="regra"><b>Recrutamento</b>A mesma regra, na venda do NEXUM Recrutamento</div>
-      <div class="regra"><b>Vaga</b>${brl(d.regras.vaga)} por vaga preenchida${d.regras.garantia ? `, liberada após ${d.regras.garantia} dias` : ''}</div>
-      <div class="regra"><b>Bônus</b>${brl(d.regras.bonus)} por meta batida no mês</div>
-      ${d.regras.exigirMeta ? '<div class="regra"><b>Meta do mês</b>A comissão só é liberada se você bater todas as metas do mês que a proprietária colocou.</div>' : ''}<div class="regra"><b>Quando cai</b>Só conta pagamento de cliente confirmado. A proprietária aprova e marca como paga.</div></section></div>`;
-  $$('[data-ab]', el).forEach(b => b.onclick = () => { N.aba = b.dataset.ab; pintarMeu(); $('#s-com').scrollIntoView({ block: 'nearest' }); });
-  ligarApp();
+    <div class="k"><small>Bônus de meta</small><b>${M.comMeta.length ? brl(M.bAt) : '—'}</b><div class="sub">${M.comMeta.length ? (aberto ? `no ritmo: ${brl(M.bPr)}` : 'bônus do mês') : 'sem meta neste mês'}</div></div>
+    <div class="k"><small>${aberto ? 'Previsão do mês' : 'Total do mês'}</small><b>${brl(aberto ? d.previsao + M.bPr : r.total)}</b><div class="sub">${aberto ? 'comissão + bônus no ritmo de hoje' : 'comissão + bônus'}</div></div>
+    <div class="k rg">${anel(M.comMeta.length ? M.nBat / M.comMeta.length * 100 : 0, '#fff', 58, `${M.nBat}/${M.comMeta.length}`, 'rgba(255,255,255,.18)')}<div><small>Metas batidas</small><div class="sub" style="margin-top:4px">${M.comMeta.length ? (M.nBat === M.comMeta.length ? 'todas batidas' : `${M.comMeta.length - M.nBat} para bater`) : 'sem meta'}</div></div></div></section>
+  ${barraTopo((M.comMeta.length ? `<span class="chip">Metas batidas <b>${M.nBat}</b> de ${M.comMeta.length}</span>` : '') + (M.alertas.length ? `<button class="btn sec sm" id="tend" title="Metas abaixo do ritmo para bater">${svgI('tendencia', '#B54708', 15)}Tendências <span class="td-n">${M.alertas.length}</span></button>` : ''))}
+  ${M.comMeta.length ? '' : semMetas()}
+  <div class="grid2" id="s-metas">${[...M.comMeta, ...M.ind.filter(x => !x.meta)].map(x => cartao(x, M)).join('')}</div>
+  <p class="nota">Conta o que o cliente já pagou e as vagas preenchidas. ${M.bonusUn ? `Cada meta batida paga ${brl(M.bonusUn)} de bônus.` : ''} "Por dia útil" conta de segunda a sexta.</p>`;
+  ligarTopo(el); ligarApp(); const t = $('#tend', el); if (t) t.onclick = () => tendencias(M);
+}
+function tendencias(M) {
+  const lin = a => { const x = a.x, pct = Math.round(x.tp);
+    const sub = a.tipo === 'TENDENCIA' ? `Para bater, faltam <b>${num(Math.ceil(x.nec * 10) / 10)}</b> por dia útil.` : `Precisa de <b>${num(Math.ceil(x.nec * 10) / 10)}</b> por dia útil, mais que o dobro do ritmo de agora (${num(x.ritmo)} por dia).`;
+    return `<div class="td-l"><div><div class="td-c">${x.nome}</div><div class="td-s">${sub}</div></div><span class="td-pill ${pct < 50 ? 'td-r' : 'td-a'}">${pct}% da meta</span></div>`; };
+  janelaNx(svgI('tendencia', '#B54708') + ' Tendências do mês', `<p class="td-s" style="margin:0 0 10px">Tendência é quanto vai fechar no fim do mês se o ritmo de hoje continuar.</p>${M.alertas.map(lin).join('')}`, '<button class="btn" data-x>Fechar</button>');
+}
+
+/* ---------- Meu bônus ---------- */
+function tBonus(el) {
+  const d = N.d, M = modelo(d), aberto = d.passou < d.diasMes;
+  cabecalho('Meu bônus', 'Quanto você já ganhou de bônus no mês e quanto pode ganhar até o fim');
+  const lin = M.comMeta.map(x => `<tr><td><b>${x.nome}</b> <span class="un">em unidades</span></td><td class="n">${num(x.meta)}</td><td class="n"><b>${num(x.real)}</b></td><td class="n"><span style="font-weight:700;color:${corMeta(x.at)}">${Math.round(x.at)}%</span></td><td class="n">${x.bat ? `<b style="color:var(--ok)">${brl(M.bonusUn)}</b>` : '<span style="color:var(--muted)">R$ 0,00</span>'}</td><td class="n">${x.batPr ? brl(M.bonusUn) : '<span style="color:var(--muted)">R$ 0,00</span>'}</td></tr>`).join('');
+  el.innerHTML = `${barraTopo(M.comMeta.length ? `<button class="btn sec sm" id="bxls">${IC.planilha}Baixar planilha</button>` : '')}
+    ${M.comMeta.length ? `<div class="res3"><div class="bk dest"><small>BÔNUS ATÉ AGORA</small><b>${brl(M.bAt)}</b><span>com o que você já fez</span></div>
+      <div class="bk"><small>${aberto ? 'SE CONTINUAR NESSE RITMO' : 'BÔNUS DO MÊS'}</small><b>${brl(aberto ? M.bPr : M.bAt)}</b><span>${aberto ? `até o fim do mês (${M.nPr} de ${M.comMeta.length} metas)` : 'mês fechado'}</span></div>
+      <div class="bk"><small>METAS BATIDAS</small><b>${M.nBat} de ${M.comMeta.length}</b><span>${M.g.exigirMeta ? 'a comissão libera batendo todas' : M.bonusUn ? brl(M.bonusUn) + ' por meta batida' : 'metas com meta no mês'}</span></div></div>
+      <div class="sec">Seu bônus por meta</div><div class="tw"><table><thead><tr><th>Meta</th><th class="n">Meta</th><th class="n">Feito</th><th class="n">%</th><th class="n">Bônus agora</th><th class="n">No ritmo</th></tr></thead><tbody>${lin}</tbody></table></div>
+      <div id="bcamp"></div>
+      <p class="nota">Cada meta batida paga ${brl(M.bonusUn)}. "No ritmo" é o bônus se você continuar como até hoje.${M.g.exigirMeta ? ' A comissão do mês só é liberada batendo todas as metas.' : ''}</p>` : semMetas() + '<div id="bcamp"></div>'}`;
+  ligarTopo(el);
+  const x = $('#bxls', el); if (x) x.onclick = () => planilhaBonus(M);
+  bonusCampanhas($('#bcamp', el));
+}
+function planilhaBonus(M) {
+  const n = v => (Math.round((+v || 0) * 100) / 100).toFixed(2).replace('.', ','), cel = v => /[;"\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
+  const l = [['Meta', 'Meta', 'Feito', '%', 'Bônus agora', 'No ritmo'], ...M.comMeta.map(x => [x.nome, x.meta, x.real, Math.round(x.at), n(x.bat ? M.bonusUn : 0), n(x.batPr ? M.bonusUn : 0)]), ['Total', '', '', '', n(M.bAt), n(M.bPr)]];
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + l.map(r => r.map(cel).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+  a.download = `bonus-${N.d.mes}-${String(N.d.eu.nome).split(' ')[0].toLowerCase()}.csv`; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------- Comissões (o extrato, a ciência e a contestação entram pelo nex-novidades.js) ---------- */
+const ST = { aprovada: ['pa', 'aprovada'], garantia: ['mu', 'em garantia'], estornada: ['bd', 'estornada'], paga: ['ok', 'paga'] };
+function tCom(el) {
+  const d = N.d, r = d.resumo, pago = r.pago, papel = d.eu.papel;
+  cabecalho('Minhas comissões', 'Cada venda e cada vaga entra sozinha, pelo CRM e pela Seleção terceirizada');
+  const its = d.itens.filter(x => N.aba === 'tudo' || x.tipo === N.aba);
+  const st = x => pago && x.status === 'aprovada' ? ST.paga : r.travada && x.status !== 'estornada' ? ['wa', 'aguardando a meta'] : ST[x.status] || ST.aprovada;
+  const soma = f => d.itens.filter(f).reduce((s, x) => s + (+x.valor || 0), 0);
+  el.innerHTML = `${barraTopo()}<section class="card" id="s-com"><h2>${svgI('carteira', '#1A5CFF')} Minhas comissões</h2><p class="h">Venda de plano, venda do Recrutamento e vaga preenchida de ${esc(mesNome(d.mes))}.</p>
+    <div class="mini"><div><small>TOTAL</small><b>${brl(r.comissao)}</b></div><div><small>${pago ? 'PAGA' : 'APROVADA'}</small><b>${brl(pago ? pago.valor : r.liberada)}</b></div><div><small>EM GARANTIA</small><b>${brl(soma(x => x.status === 'garantia'))}</b></div><div><small>ESTORNADA</small><b>${brl(soma(x => x.status === 'estornada'))}</b></div></div>
+    <div class="tabs" role="tablist">${[['tudo', 'Tudo'], ['venda', 'Venda de planos'], ['rs', 'Venda do Recrutamento'], ['vaga', 'Vagas preenchidas']].map(([k, t]) => `<button role="tab" aria-selected="${N.aba === k}" class="${N.aba === k ? 'on' : ''}" data-ab="${k}">${t}</button>`).join('')}</div>
+    ${its.length ? `<div class="tw"><table><thead><tr><th>Data</th><th>O quê</th><th>Cliente</th><th class="n">Comissão</th><th>Situação</th></tr></thead><tbody>${its.map(x => `<tr><td>${dt(x.data)}</td><td>${esc(x.oque)}${x.pct ? `<div class="un">${x.pct}% de ${brl(x.base)}</div>` : x.candidato ? `<div class="un">${esc(x.candidato)}</div>` : ''}</td><td>${esc(x.cliente)}</td><td class="n"><b>${brl(x.valor)}</b></td><td><span class="tag ${st(x)[0]}">${st(x)[1]}${x.status === 'garantia' ? ' até ' + dt(x.garantiaAte) : ''}</span></td></tr>`).join('')}</tbody></table></div>`
+      : `<div class="vazio">Nenhuma comissão ${N.aba === 'tudo' ? '' : 'deste tipo '}em ${esc(mesNome(d.mes))}.<br>${papel === 'suporte' ? 'No atendimento, o que conta são as metas e o bônus.' : 'Ela entra quando o cliente paga ou quando o candidato é contratado.'}</div>`}
+    ${d.regras.garantia ? `<div class="pr">${svgI('info', 'var(--azul)')}<span>A comissão da vaga preenchida fica em garantia por ${d.regras.garantia} dias: se a pessoa contratada sair antes, ela pode ser estornada.</span></div>` : ''}</section>`;
+  ligarTopo(el);
+  $$('[data-ab]', el).forEach(b => b.onclick = () => { N.aba = b.dataset.ab; pintarMeu(); });
+}
+
+/* ---------- Ranking: cada um vê a própria posição e os primeiros colocados (a proprietária vê a lista) ---------- */
+function tRank(el) {
+  const d = N.d, M = modelo(d), rk = d.ranking || [], i = rk.findIndex(x => x.eu), g = d.regras || {};
+  cabecalho('Ranking', `${d.passou < d.diasMes ? 'Pontos do mês até agora' : 'Mês fechado: posições finais'}. Venda vale ${g.ptVenda || 0}, vaga ${g.ptVaga || 0} e atendimento ${g.ptAtend || 0} pontos.`);
+  // empate em pontos fica na mesma posição
+  let pos = 0, ult = null; const lst = rk.map((p, j) => { if (p.pts !== ult) { pos = j + 1; ult = p.pts; } return { ...p, pos }; });
+  const top = lst.filter(p => p.pts > 0).slice(0, 3), cores = ['#B54708', '#667085', '#9A6B3A'];
+  const podio = top.length ? `<div class="sec">Primeiros colocados</div><div class="podio">${top.map((p, j) => `<div>${svgI('medalha', cores[j] || '#667085', 20)}<div style="min-width:0"><b style="display:block">${p.pos}º lugar</b><span style="font-size:13px;color:var(--muted)">${p.eu ? 'Você' : esc(String(p.nome).split(' ')[0])}</span></div></div>`).join('')}</div>` : '';
+  if (d.todos && !N.quem) {
+    el.innerHTML = barraTopo() + (lst.length ? `<div class="tw"><table><thead><tr><th>Posição</th><th>Pessoa</th><th class="n">Pontos</th></tr></thead><tbody>${lst.map(p => `<tr><td><b>${p.pos}º</b></td><td>${p.pos <= 3 && p.pts > 0 ? svgI('medalha', cores[p.pos - 1], 15) + ' ' : ''}<b>${esc(p.nome)}</b></td><td class="n">${p.pts.toLocaleString('pt-BR')} pts</td></tr>`).join('')}</tbody></table></div><p class="nota">Cada pessoa da equipe vê só a própria posição e os três primeiros, como no Minhas Metas.</p>` : '<div class="card vazio">Ainda sem pontos neste mês.</div>');
+    return ligarTopo(el);
+  }
+  if (i < 0) { el.innerHTML = barraTopo() + '<div class="card vazio">Você ainda não aparece no ranking deste mês.</div>' + podio; return ligarTopo(el); }
+  const eu = lst[i], acima = lst.slice(0, i).reverse().find(p => p.pts > eu.pts);
+  const prox = !eu.pts ? 'Faça a primeira venda, vaga ou atendimento do mês para pontuar.' : !acima ? (lst.length > 1 ? 'Você está em 1º lugar. Continue assim!' : '') : (() => { const f = acima.pts - eu.pts + 1; return `Faltam <b>${f} pontos</b> para passar ${esc(String(acima.nome).split(' ')[0])}${g.ptVenda && f <= g.ptVenda ? ': 1 venda de plano já resolve' : ''}.`; })();
+  el.innerHTML = `${barraTopo()}<div class="card"><div class="rkc">${anel(lst.length ? 100 - (eu.pos - 1) / Math.max(1, lst.length) * 100 : 0, '#1A5CFF', 140, `${eu.pos}º<small>DE ${lst.length}</small>`)}
+    <div style="flex:1;min-width:200px"><div class="kv"><span>PONTOS</span><b>${eu.pts.toLocaleString('pt-BR')}</b></div><div class="kv"><span>METAS BATIDAS</span><b>${M.comMeta.length ? M.nBat + ' de ' + M.comMeta.length : '—'}</b></div><div class="kv"><span>PESSOAS NO RANKING</span><b>${lst.length}</b></div>
+    ${prox ? `<div class="pr" style="margin-top:14px">${svgI('sobe', 'var(--azul)')}<span>${prox}</span></div>` : ''}</div></div></div>${podio}
+    <p class="nota">Empate em pontos fica na mesma posição. Você vê a sua posição e os três primeiros colocados.</p>`;
+  ligarTopo(el);
+}
+
+/* ---------- Campanhas (prêmios por período, à parte do bônus das metas) ---------- */
+const CP = { lista: {}, img: {}, err: {}, eq: {} };
+const CP_FONTE = { vendas: ['Vendas de planos (empresas novas)', 0], recrut: ['Vendas do NEXUM Recrutamento', 0], vagas: ['Vagas preenchidas', 0], valor: ['Valor das mensalidades vendidas (R$)', 1] };
+const cpRs = c => !!(CP_FONTE[c.fonte] || [])[1];
+const cpVal = (c, v) => cpRs(c) ? brl(v) : num(v);
+const cpCada = c => c.tipoPremio === 'CADA';
+const cpRegra = c => cpCada(c) ? `a cada ${cpVal(c, c.cada)} paga ${brl(c.valorCada)}${+c.teto > 0 ? `, até ${brl(c.teto)} por pessoa` : ''}` : `alvo ${cpVal(c, c.alvo)} · prêmio ${brl(c.premio)}`;
+const cpSit = c => { const h = hojeISO(); return c.cancelada ? 'CANCELADA' : h < c.inicio ? 'AGENDADA' : h > c.fim ? 'ENCERRADA' : 'EM_ANDAMENTO'; };
+const cpPill = c => ({ AGENDADA: '<span class="pill wa">Agendada</span>', EM_ANDAMENTO: '<span class="pill ok">Em andamento</span>', ENCERRADA: '<span class="pill mu">Encerrada</span>', CANCELADA: '<span class="pill mu">Cancelada</span>' })[cpSit(c)];
+const cpImgOk = s => typeof s === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(s);
+async function campanhas(mes, forcar) {
+  if (CP.lista[mes] && !forcar) return CP.lista[mes];
+  try { const s = await FB.db.collection('nexCampanhas').where('mes', '==', mes).get(); CP.err[mes] = null;
+    CP.lista[mes] = s.docs.map(x => ({ id: x.id, ...x.data() })).sort((a, b) => String(a.inicio).localeCompare(String(b.inicio)) || String(a.nome).localeCompare(String(b.nome))); }
+  catch (e) { CP.err[mes] = e; CP.lista[mes] = null; }
+  return CP.lista[mes];
+}
+async function cpImagem(id) { if (id in CP.img) return CP.img[id]; try { const s = await FB.db.collection('nexCampanhaImagens').doc(id).get(); CP.img[id] = s.exists && cpImgOk(s.data().imagem) ? s.data().imagem : null; } catch (e) { CP.img[id] = null; } return CP.img[id]; }
+// venda nova = 1ª mensalidade (a comissão das próximas mensalidades não conta como venda); nunca passa do total do mês que o conector manda
+function vendaNova(x, g) { if (x.nova === true || x.parcela === 1) return true; if (x.nova === false || +x.parcela > 1) return false; return !(+g.pctRec && +g.pct1 !== +g.pctRec && x.pct != null && +x.pct === +g.pctRec); }
+function cpFeito(c, dd) {
+  if (!dd) return null; const g = dd.regras || {}, r = dd.resumo || {}, its = (dd.itens || []).filter(x => x.status !== 'estornada' && String(x.data || '').slice(0, 10) >= c.inicio && String(x.data || '').slice(0, 10) <= c.fim);
+  if (c.fonte === 'vagas') return Math.min(its.filter(x => x.tipo === 'vaga').length, +r.vagas || Infinity);
+  if (c.fonte === 'recrut') return its.filter(x => x.tipo === 'rs' && vendaNova(x, g)).length;
+  if (c.fonte === 'valor') return its.filter(x => (x.tipo === 'venda' || x.tipo === 'rs') && vendaNova(x, g)).reduce((s, x) => s + (+x.base || 0), 0);
+  return Math.min(its.filter(x => x.tipo === 'venda' && vendaNova(x, g)).length, r.vendas != null ? +r.vendas : Infinity);
+}
+function cpResultado(c, v) {
+  if (v == null) return null;
+  if (cpCada(c)) { const n = +c.cada || 0, pg = n > 0 ? Math.floor(v / n) : 0, teto = +c.teto > 0 ? +c.teto : Infinity, ganho = Math.min(pg * (+c.valorCada || 0), teto), noLimite = ganho >= teto;
+    return { valor: v, ganho, pagamentos: pg, noLimite, falta: noLimite || !n ? 0 : n - (v % n) }; }
+  const at = v >= (+c.alvo || 0) && +c.alvo > 0; return { valor: v, ganho: at ? +c.premio || 0 : 0, atingiu: at, falta: Math.max(0, (+c.alvo || 0) - v) };
+}
+async function bonusCampanhas(box) {
+  if (!box) return; const l = await campanhas(N.d.mes); if (!l || !$('#bcamp')) return;
+  const ganhos = l.filter(c => !c.cancelada && cpSit(c) !== 'AGENDADA').map(c => ({ c, r: cpResultado(c, cpFeito(c, N.d)) })).filter(x => x.r && x.r.ganho > 0);
+  if (!ganhos.length) return;
+  box.innerHTML = `<div class="sec">${svgI('bandeira', '#1A5CFF')} Prêmios de campanha <small>à parte do bônus das metas</small></div><div class="tw"><table><thead><tr><th>Campanha</th><th>Período</th><th class="n">Feito</th><th class="n">Ganhou</th></tr></thead><tbody>${ganhos.map(({ c, r }) => `<tr><td><b>${esc(c.nome)}</b></td><td>${ddmm(c.inicio)} a ${ddmm(c.fim)}</td><td class="n">${cpVal(c, r.valor)}</td><td class="n"><b style="color:var(--ok)">${brl(r.ganho)}</b></td></tr>`).join('')}</tbody></table></div>`;
+}
+function cpEu(c, r) {
+  if (!r) return '';
+  if (!cpCada(c)) { const p = +c.alvo ? Math.min(100, r.valor / c.alvo * 100) : 0;
+    return `<div class="cp-eu"><div class="bk dest"><small>${r.atingiu ? 'ALVO BATIDO' : 'VOCÊ JÁ FEZ'}</small><b>${r.atingiu ? brl(c.premio) : cpVal(c, r.valor)}</b><span>${r.atingiu ? cpVal(c, r.valor) + ' na campanha' : 'de ' + cpVal(c, c.alvo) + ' do alvo'}</span></div><div class="bk"><small>${r.atingiu ? 'PRÊMIO' : cpSit(c) === 'ENCERRADA' ? 'CAMPANHA ENCERRADA' : 'FALTA'}</small><b>${r.atingiu ? 'Garantido' : cpSit(c) === 'ENCERRADA' ? 'Sem prêmio' : cpVal(c, r.falta)}</b><span>${r.atingiu ? 'você bateu o alvo' : cpSit(c) === 'ENCERRADA' ? 'o alvo era ' + cpVal(c, c.alvo) : 'para ganhar ' + brl(c.premio)}</span></div></div>
+      <div class="bar" style="--c:${r.atingiu ? '#0E9F5B' : '#1A5CFF'};margin-top:12px"><i><s style="width:${p}%"></s></i><b>${Math.round(p)}%</b></div>`; }
+  const parte = r.noLimite ? 100 : Math.max(0, Math.min(100, (c.cada - r.falta) / c.cada * 100));
+  return `<div class="cp-eu"><div class="bk dest"><small>VOCÊ JÁ GANHOU</small><b>${brl(r.ganho)}</b><span>${r.valor > 0 ? `${cpVal(c, r.valor)} na campanha` : 'nada na campanha ainda'}${r.pagamentos ? ` · ${r.pagamentos} pagamento${r.pagamentos > 1 ? 's' : ''}` : ''}</span></div>
+    ${cpSit(c) === 'ENCERRADA' && !r.noLimite ? `<div class="bk"><small>CAMPANHA ENCERRADA</small><b>${r.pagamentos}</b><span>pagamento${r.pagamentos === 1 ? '' : 's'} completo${r.pagamentos === 1 ? '' : 's'}</span></div></div>` : `<div class="bk"><small>${r.noLimite ? 'LIMITE DA CAMPANHA' : 'FALTA PARA O PRÓXIMO'}</small><b>${r.noLimite ? brl(c.teto) : cpVal(c, r.falta)}</b><span>${r.noLimite ? 'você chegou ao máximo desta campanha' : `para ganhar mais ${brl(c.valorCada)}`}</span></div></div>`}
+    <div class="bar" style="--c:${r.noLimite ? '#0E9F5B' : '#1A5CFF'};margin-top:12px"><i><s style="width:${parte}%"></s></i><b>${r.noLimite ? 'Limite' : Math.round(parte) + '%'}</b></div>`;
+}
+async function cpEquipe(mes) {
+  if (CP.eq[mes]) return CP.eq[mes];
+  const eq = (N.d.equipe || []).filter(p => p.email);
+  CP.eq[mes] = await Promise.all(eq.map(p => api('/api/nex/painel', { mes, email: p.email }).then(dd => ({ p, d: dd })).catch(() => ({ p, d: null }))));
+  return CP.eq[mes];
+}
+function cpTabela(c, lista) {
+  const linhas = lista.map(({ p, d: dd }) => ({ p, r: cpResultado(c, cpFeito(c, dd)) })), tot = linhas.reduce((s, l) => s + (l.r ? l.r.ganho : 0), 0);
+  const sit = r => !r ? '<span class="un">sem dados</span>' : cpCada(c) ? (r.noLimite ? '<span class="pill ok">Chegou ao limite</span>' : `<span class="pill mu">Faltam ${cpVal(c, r.falta)} para o próximo</span>`) : r.atingiu ? '<span class="pill ok">Bateu o alvo</span>' : `<span class="pill mu">Falta ${cpVal(c, r.falta)}</span>`;
+  return `<div class="cp-tot">${svgI('moeda', '#0E9F5B', 20)}<div><small>${cpSit(c) === 'ENCERRADA' ? 'Total da campanha a pagar' : 'Total a pagar até agora'}</small><b>${brl(tot)}</b></div><span>${cpCada(c) ? 'Conta os pagamentos completos de cada pessoa' : 'Soma o prêmio de quem bateu o alvo'}. Fica à parte da comissão e do bônus das metas: você paga junto quando acertar o mês.</span></div>
+    <div class="tw" style="margin-top:12px"><table><thead><tr><th>Pessoa</th><th class="n">Feito na campanha</th><th class="n">Ganhou</th><th>Situação</th></tr></thead><tbody>${linhas.map(({ p, r }) => `<tr><td>${esc(p.nome)}</td><td class="n">${r ? cpVal(c, r.valor) : '—'}</td><td class="n">${r && r.ganho > 0 ? `<b style="color:var(--ok)">${brl(r.ganho)}</b>${cpCada(c) && r.pagamentos ? `<div class="un">${r.pagamentos} pagamento${r.pagamentos > 1 ? 's' : ''}</div>` : ''}` : '<span class="un">R$ 0,00</span>'}</td><td>${sit(r)}</td></tr>`).join('') || '<tr><td colspan="4" class="vazio">Ninguém na equipe ainda.</td></tr>'}</tbody></table></div>`;
+}
+async function tCamp(el) {
+  const d = N.d, dono = !!d.todos && !N.quem;
+  cabecalho('Campanhas', dono ? 'Prêmios por período, além das metas do mês. Conta só o que cada pessoa fez dentro do período.' : 'Prêmios por período, além das metas do mês');
+  el.innerHTML = barraTopo() + '<div class="sk" style="height:160px"></div>'; ligarTopo(el);
+  const l = await campanhas(d.mes, true); if (N.tab !== 'camp' || !$('#corpo')) return;
+  if (!l) { const perm = /permission|insufficient/i.test((CP.err[d.mes] && (CP.err[d.mes].code || CP.err[d.mes].message)) || '');
+    el.innerHTML = barraTopo() + `<div class="card vazio">${perm ? (dono ? 'As campanhas precisam da regra nova do Firestore (nexCampanhas). Cole as regras do NEXUM RH da pasta nova e abra de novo.' : 'As campanhas ainda não estão ligadas. Assim que a proprietária ligar, elas aparecem aqui.') : 'Não foi possível carregar as campanhas agora. Toque em Atualizar.'}</div>`; return ligarTopo(el); }
+  const mesOk = d.mes >= mesAtual();
+  el.innerHTML = barraTopo(dono && mesOk ? `<button class="btn sm" id="cpNova">${svgI('bandeira', '#fff', 15)}Nova campanha</button>` : '') + (l.map(c => `<section class="card" style="margin-bottom:14px" data-cp="${esc(c.id)}">${c.temImagem ? `<div class="camp-img" data-img="${esc(c.id)}"><span class="spin"></span></div>` : ''}
+      <div style="display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;align-items:flex-start"><div style="min-width:0"><b style="font-size:16.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">${svgI('bandeira', '#1A5CFF')} ${esc(c.nome)} ${cpPill(c)}</b><div class="cp-l">${esc((CP_FONTE[c.fonte] || [''])[0])} · de ${ddmm(c.inicio)} a ${ddmm(c.fim)} · ${cpRegra(c)}</div></div>
+      ${dono && !c.cancelada && cpSit(c) !== 'ENCERRADA' ? `<div style="display:flex;gap:6px;flex-wrap:wrap"><label class="btn sec sm" style="margin:0">${IC.imagem}${c.temImagem ? 'Trocar imagem' : 'Pôr imagem'}<input type="file" accept="image/*" data-pimg="${esc(c.id)}" hidden></label>${c.temImagem ? `<button class="btn sec sm" data-timg="${esc(c.id)}">Tirar imagem</button>` : ''}<button class="btn sec sm" data-canc="${esc(c.id)}">Cancelar</button></div>` : ''}</div>
+      ${c.cancelada ? `<p class="cp-l">Motivo: ${esc(c.motivo || '')}</p>` : cpSit(c) === 'AGENDADA' ? `<p class="cp-l">Começa em ${ddmm(c.inicio)}.</p>` : dono ? `<div data-eq="${esc(c.id)}"><div class="sk" style="height:90px;margin-top:12px"></div></div>` : cpEu(c, cpResultado(c, cpFeito(c, d)))}</section>`).join('') || `<div class="card vazio">Nenhuma campanha em ${esc(mesNome(d.mes))}.${dono && mesOk ? ' Toque em Nova campanha para criar.' : ''}</div>`)
+    + `<p class="nota">O valor da campanha conta o que entrou no NEX dentro do período (data da comissão) e fica à parte do bônus das metas.${dono ? ' Com imagem, a equipe vê a campanha assim que entra no NEX, até tocar em Entendido.' : ''}</p>`;
+  ligarTopo(el);
+  $$('[data-img]', el).forEach(async b => { const im = await cpImagem(b.dataset.img); if (!im) return b.remove(); b.innerHTML = `<img alt="Imagem da campanha" src="${im}">`; b.onclick = () => verImagem(im); });
+  if (dono) { const eqs = $$('[data-eq]', el); if (eqs.length) { const lista = await cpEquipe(d.mes); eqs.forEach(b => { const c = l.find(x => x.id === b.dataset.eq); if (c) b.innerHTML = cpTabela(c, lista); }); } }
+  const nv = $('#cpNova', el); if (nv) nv.onclick = () => novaCampanha();
+  $$('[data-canc]', el).forEach(b => b.onclick = () => janelaNx('Cancelar campanha', '<label class="f w" style="display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:600;color:var(--muted)">Motivo (a equipe vê)<input class="inp" id="cpMot" maxlength="200"></label><div class="err" id="cpErr"></div>',
+    '<button class="btn sec" data-x>Voltar</button><button class="btn" data-ok>Cancelar campanha</button>', async (m, fechar) => { const mot = $('#cpMot', m).value.trim(); if (mot.length < 3) throw new Error('Escreva o motivo.');
+      await FB.db.collection('nexCampanhas').doc(b.dataset.canc).set({ cancelada: true, motivo: mot.slice(0, 200), canceladaEm: new Date().toISOString() }, { merge: true }); fechar(); toast('Campanha cancelada.'); tCamp(el); }));
+  $$('[data-pimg]', el).forEach(i => i.onchange = async () => { const f = i.files[0]; if (!f) return; try { const img = await comprimir(f); await FB.db.collection('nexCampanhaImagens').doc(i.dataset.pimg).set({ imagem: img, em: new Date().toISOString() }); await FB.db.collection('nexCampanhas').doc(i.dataset.pimg).set({ temImagem: true }, { merge: true }); CP.img[i.dataset.pimg] = img; toast('Imagem da campanha salva.'); tCamp(el); } catch (e) { toast(erroFs(e), true); } });
+  $$('[data-timg]', el).forEach(b => b.onclick = async () => { if (!confirm('Tirar a imagem desta campanha?')) return; try { await FB.db.collection('nexCampanhas').doc(b.dataset.timg).set({ temImagem: false }, { merge: true }); await FB.db.collection('nexCampanhaImagens').doc(b.dataset.timg).delete().catch(() => { }); delete CP.img[b.dataset.timg]; toast('Imagem tirada.'); tCamp(el); } catch (e) { toast(erroFs(e), true); } });
+}
+const erroFs = e => /permission|insufficient/i.test((e && (e.code || e.message)) || '') ? 'Sem permissão. Cole as regras novas do Firestore (nexCampanhas).' : (e && e.message) || 'Não foi possível salvar.';
+function novaCampanha() {
+  const h = hojeISO(), m = N.d.mes > h.slice(0, 7) ? N.d.mes : h.slice(0, 7), ini = m === h.slice(0, 7) ? h : m + '-01', ult = m + '-' + String(new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate()).padStart(2, '0'); let img = null;
+  janelaNx('Nova campanha', `<div class="fg"><label class="f w">Nome<input class="inp" id="mcNome" maxlength="60" placeholder="Ex.: Semana do plano anual"></label>
+    <label class="f w">O que conta<select class="inp" id="mcFonte">${Object.entries(CP_FONTE).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('')}</select></label>
+    <label class="f">Começa em<input class="inp" id="mcIni" type="date" value="${ini}" min="${m}-01" max="${ult}"></label><label class="f">Termina em<input class="inp" id="mcFim" type="date" value="${ult}" min="${m}-01" max="${ult}"></label>
+    <div class="f w" style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:600;color:var(--muted)">Como a campanha paga<div class="seg" id="mcTipo" role="radiogroup" aria-label="Como a campanha paga"><label class="on"><input type="radio" name="mcTipo" value="ALVO" checked><span>Prêmio ao bater o alvo</span></label><label><input type="radio" name="mcTipo" value="CADA"><span>A cada quantidade</span></label></div></div>
+    <div class="mc-alvo" style="display:contents"><label class="f">Alvo por pessoa<input class="inp" id="mcAlvo" type="number" min="0" step="any"></label><label class="f">Prêmio de quem bater (R$)<input class="inp" id="mcPremio" type="number" min="0" step="any"></label></div>
+    <div class="mc-cada" style="display:none"><label class="f">A cada<input class="inp" id="mcCada" type="number" min="0" step="any" placeholder="Ex.: 3"></label><label class="f">Paga (R$)<input class="inp" id="mcValorCada" type="number" min="0" step="any" placeholder="Ex.: 100"></label><label class="f w">Limite por pessoa (R$, opcional)<input class="inp" id="mcTeto" type="number" min="0" step="any" placeholder="Sem limite"></label><p id="mcEx" class="un" style="grid-column:1/-1;margin:0"></p></div>
+    <label class="f w">Imagem da campanha (opcional)<input class="inp" id="mcImg" type="file" accept="image/*"></label><div id="mcPrev" style="grid-column:1/-1"></div></div>
+    <p class="un" style="margin:12px 0 0">A campanha termina no mesmo mês em que começa. O prêmio fica à parte da comissão e do bônus das metas. Com imagem, a equipe vê a campanha ao entrar no NEX, até tocar em Entendido.</p><div class="err" id="cpErr"></div>`,
+    '<button class="btn sec" data-x>Cancelar</button><button class="btn" data-ok>Criar campanha</button>', async (mm, fechar) => {
+      const cada = $('input[name="mcTipo"]:checked', mm).value === 'CADA', v = k => +$(k, mm).value || 0, nome = $('#mcNome', mm).value.trim(), i0 = $('#mcIni', mm).value, f0 = $('#mcFim', mm).value;
+      if (nome.length < 3) throw new Error('Dê um nome para a campanha.'); if (!i0 || !f0 || f0 < i0) throw new Error('Confira as datas.'); if (i0.slice(0, 7) !== f0.slice(0, 7)) throw new Error('A campanha tem que começar e terminar no mesmo mês.');
+      if (cada ? !(v('#mcCada') > 0 && v('#mcValorCada') > 0) : !(v('#mcAlvo') > 0 && v('#mcPremio') > 0)) throw new Error(cada ? 'Preencha "a cada" e quanto paga.' : 'Preencha o alvo e o prêmio.');
+      const u = FB.auth.currentUser, doc = { nome: nome.slice(0, 60), fonte: $('#mcFonte', mm).value, inicio: i0, fim: f0, mes: i0.slice(0, 7), tipoPremio: cada ? 'CADA' : 'ALVO', ...(cada ? { cada: v('#mcCada'), valorCada: v('#mcValorCada'), teto: v('#mcTeto') } : { alvo: v('#mcAlvo'), premio: v('#mcPremio') }), temImagem: !!img, cancelada: false, criadaEm: new Date().toISOString(), por: (u && u.email || '').toLowerCase() };
+      const ref = await FB.db.collection('nexCampanhas').add(doc); if (img) { await FB.db.collection('nexCampanhaImagens').doc(ref.id).set({ imagem: img, em: doc.criadaEm }); CP.img[ref.id] = img; }
+      fechar(); toast('Campanha criada. A equipe já vê no NEX.'); N.mes = doc.mes; if (N.d.mes !== doc.mes) return carregar(); tCamp($('#corpo')); }, mm => {
+      const ex = () => { const n = +$('#mcCada', mm).value, vv = +$('#mcValorCada', mm).value, t = +$('#mcTeto', mm).value, f = { fonte: $('#mcFonte', mm).value };
+        if (!(n > 0 && vv > 0)) { $('#mcEx', mm).textContent = 'Ex.: a cada 3 vendas, R$ 100. Quem fizer 7 ganha R$ 200 e faltam 2 para o próximo.'; return; }
+        const x = cpRs(f) ? n * 2.5 : n * 2 + 1, gg = Math.min(Math.floor(x / n) * vv, t > 0 ? t : Infinity); $('#mcEx', mm).textContent = `Ex.: quem fizer ${cpVal(f, x)} ganha ${brl(gg)}${t > 0 && gg >= t ? ' (chegou ao limite)' : ` e faltam ${cpVal(f, n - (x % n))} para o próximo`}.`; };
+      const tp = () => { const cada = $('input[name="mcTipo"]:checked', mm).value === 'CADA'; $$('#mcTipo label', mm).forEach(l => l.classList.toggle('on', l.querySelector('input').checked)); $('.mc-alvo', mm).style.display = cada ? 'none' : 'contents'; $('.mc-cada', mm).style.display = cada ? 'contents' : 'none'; ex(); };
+      $$('input[name="mcTipo"]', mm).forEach(i => i.onchange = tp); ['#mcCada', '#mcValorCada', '#mcTeto'].forEach(k => $(k, mm).oninput = ex); $('#mcFonte', mm).onchange = ex; tp();
+      $('#mcImg', mm).onchange = async e => { const f = e.target.files[0]; img = null; $('#mcPrev', mm).innerHTML = ''; if (!f) return; try { img = await comprimir(f); $('#mcPrev', mm).innerHTML = `<div class="camp-img" style="margin:0"><img alt="Prévia da imagem" src="${img}"></div>`; } catch (er) { e.target.value = ''; toast(er.message, true); } };
+    });
+}
+// a imagem diminui no próprio aparelho (JPEG até 1280 px) para caber no banco
+function comprimir(file) { return new Promise((ok, no) => { if (!/^image\//.test(file.type || '')) return no(new Error('Escolha uma imagem (JPG, PNG ou WEBP).'));
+  const url = URL.createObjectURL(file), im = new Image();
+  im.onload = () => { URL.revokeObjectURL(url); let lado = 1280, q = .82;
+    for (let t = 0; t < 10; t++) { const k = Math.min(1, lado / Math.max(im.width, im.height)), cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(im.width * k)); cv.height = Math.max(1, Math.round(im.height * k));
+      const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height); const out = cv.toDataURL('image/jpeg', q);
+      if (out.length <= 480000) return ok(out); if (q > .56) q -= .1; else lado = Math.round(lado * .8); }
+    no(new Error('A imagem ficou grande demais. Escolha uma imagem menor.')); };
+  im.onerror = () => { URL.revokeObjectURL(url); no(new Error('Não consegui abrir esta imagem. Escolha um JPG ou PNG.')); }; im.src = url; }); }
+function verImagem(src) { if (!cpImgOk(src)) return; const dv = document.createElement('div'); dv.className = 'modal'; dv.innerHTML = `<img alt="Imagem da campanha" src="${src}" style="max-width:100%;max-height:92vh;border-radius:16px;background:#fff">`; dv.onclick = () => dv.remove(); document.body.appendChild(dv); }
+// ao entrar: a campanha aberta aparece com a imagem até a pessoa tocar em Entendido (guardado por pessoa e por campanha)
+async function campanhasAviso() {
+  const d = N.d; if (!d || N.quem || d.mes !== mesAtual()) return;
+  const l = await campanhas(d.mes), u = FB.auth.currentUser; if (!l || !u) return;
+  const abertas = l.filter(c => ['AGENDADA', 'EM_ANDAMENTO'].includes(cpSit(c))), bd = $('[data-campn]'); if (bd) { bd.textContent = abertas.length; bd.hidden = !abertas.length; }
+  if (d.todos || $('.camp-pop') || CP.avisou) return; CP.avisou = 1;
+  const k = id => 'nex:cv:' + u.uid + ':' + id, visto = id => { try { return !!localStorage.getItem(k(id)); } catch (e) { return true; } };
+  const fila = abertas.filter(c => !visto(c.id));
+  const prox = async () => { const c = fila.shift(); if (!c) return; const im = c.temImagem ? await cpImagem(c.id) : null;
+    janelaNx('', `${im ? `<img class="cp-img" alt="Imagem da campanha" src="${im}">` : ''}<div class="cp-t">${svgI('bandeira', '#1A5CFF', 15)} ${cpSit(c) === 'AGENDADA' ? 'Campanha que vai começar' : 'Campanha em andamento'}</div><h3>${esc(c.nome)}</h3>
+      <div class="cp-f"><div><small>Período</small><b>${ddmm(c.inicio)} a ${ddmm(c.fim)}</b></div><div><small>O que conta</small><b>${esc((CP_FONTE[c.fonte] || [''])[0])}</b></div>${cpCada(c) ? `<div><small>A cada</small><b>${cpVal(c, c.cada)}</b></div><div><small>Paga</small><b>${brl(c.valorCada)}${+c.teto > 0 ? ` <span class="un">até ${brl(c.teto)}</span>` : ''}</b></div>` : `<div><small>Alvo por pessoa</small><b>${cpVal(c, c.alvo)}</b></div><div><small>Prêmio de quem bater</small><b>${brl(c.premio)}</b></div>`}</div>`,
+      '<button class="btn" data-ok style="flex:1">Entendido</button>', async (m, fechar) => { try { localStorage.setItem(k(c.id), '1'); } catch (e) { } fechar(); prox(); }, null, 'camp-pop'); };
+  prox();
+}
+
+/* ---------- Resultado final ---------- */
+async function tFim(el) {
+  const d = N.d, M = modelo(d), r = M.r, fechado = !(d.passou < d.diasMes);
+  cabecalho('Resultado final', fechado ? `${esc(mesNome(d.mes))} fechado` : 'O resultado do mês aparece aqui quando o mês terminar');
+  const hist = d.hist || [], max = Math.max(1, ...hist.map(h => h.total));
+  const graf = `<section class="card" style="margin-top:16px"><h2>${svgI('sobe', '#1A5CFF')} Seus últimos 6 meses</h2><p class="h">Comissão e bônus por mês.</p><div class="graf">${hist.map(h => `<div class="${h.mes === d.mes ? 'at' : ''}"><b>${h.total ? brl(h.total).replace(',00', '') : ''}</b><i style="height:${Math.round(h.total / max * 100)}%"></i>${new Date(h.mes + '-15').toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}</div>`).join('')}</div></section>`;
+  if (!fechado) { el.innerHTML = barraTopo() + `<div class="card vazio">${svgI('cadeado', '#98A2B3', 26)}<br><br>O mês ainda está em andamento: faltam ${d.diasMes - d.passou} dia(s).<br>Acompanhe em Meu painel e em Meu bônus. O resultado final aparece aqui depois do último dia.</div>` + graf; return ligarTopo(el); }
+  const rk = d.ranking || [], i = rk.findIndex(x => x.eu); let pos = null; if (i >= 0) { pos = 1; for (let j = 0; j < i; j++) if (rk[j].pts > rk[i].pts) pos = j + 2; }
+  const card = (k, v, s) => `<div class="bk"><small>${k}</small><b style="font-size:22px">${v}</b>${s ? `<span>${s}</span>` : ''}</div>`;
+  el.innerHTML = barraTopo() + `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
+    ${card('METAS BATIDAS', M.comMeta.length ? M.nBat + ' de ' + M.comMeta.length : '—')}${card('POSIÇÃO', pos ? pos + 'º' : '—', rk.length ? `de ${rk.length} no ranking` : '')}${card('COMISSÃO', brl(r.comissao))}${card('BÔNUS DAS METAS', brl(r.bonus))}
+    <div class="bk" id="fimCamp"><small>CAMPANHAS</small><b style="font-size:22px"><span class="spin"></span></b><span>pago à parte</span></div>
+    <div class="bk dest"><small>TOTAL</small><b style="font-size:24px">${brl(r.total)}</b><span>comissão + bônus</span></div>
+    ${card('SITUAÇÃO', r.pago ? 'Paga' : r.travada ? 'Aguardando' : r.total > 0 ? 'A pagar' : '—', r.pago ? `em ${new Date(r.pago.em).toLocaleDateString('pt-BR')} · ${brl(r.pago.valor)}` : r.travada ? 'a comissão espera a meta' : 'a proprietária marca quando pagar')}</div>
+    <div class="pr">${svgI('info', 'var(--azul)')}<span>O extrato em PDF, a ciência e a contestação de um valor ficam na aba Comissões.</span></div>` + graf;
+  ligarTopo(el);
+  const l = await campanhas(d.mes), b = $('#fimCamp b'); if (!b) return;
+  const tot = (l || []).filter(c => !c.cancelada).reduce((s, c) => { const x = cpResultado(c, cpFeito(c, d)); return s + (x ? x.ganho : 0); }, 0);
+  b.textContent = l ? brl(tot) : '—';
+}
+
+/* ---------- Conquistas (dos últimos meses fechados) ---------- */
+const MEDALHAS = [['TODAS', 'Todas as metas', 'Bateu todas as metas do mês', 'alvo'], ['SUPERMETA', 'Supermeta', 'Passou de 120% em uma meta', 'sobe'], ['TOP1', '1º lugar', 'Terminou o mês em 1º no ranking', 'trofeu'], ['SEQUENCIA', 'Três seguidos', 'Três meses seguidos batendo todas', 'pulso'], ['CAMPANHA', 'Campanhas', 'Ganhou prêmio em uma campanha', 'bandeira']];
+const CQ = {};
+async function tConq(el) {
+  const d = N.d, chave = (N.quem || 'eu') + ':' + mesAtual();
+  cabecalho('Conquistas', 'Medalhas dos seus últimos 6 meses fechados');
+  el.innerHTML = barraTopo() + `<div class="medalhas">${MEDALHAS.map(() => '<div class="sk" style="height:118px"></div>').join('')}</div>`; ligarTopo(el);
+  if (!CQ[chave]) {
+    const meses = []; for (let k = 1; k <= 6; k++) { const x = new Date(mesAtual() + '-15T12:00:00'); x.setMonth(x.getMonth() - k); meses.push(x.toISOString().slice(0, 7)); }
+    const ds = await Promise.all(meses.map(m => api('/api/nex/painel', { mes: m, email: N.quem || undefined }).catch(() => null)));
+    const cps = await Promise.all(meses.map(m => campanhas(m)));
+    CQ[chave] = meses.map((m, j) => ({ m, d: ds[j], cps: cps[j] })).filter(x => x.d).reverse();
+  }
+  if (N.tab !== 'conq' || !$('#corpo')) return;
+  const L = CQ[chave], res = {}; MEDALHAS.forEach(([id]) => res[id] = { vezes: 0, ultimo: '' });
+  let seq = 0; L.forEach(({ m, d: dd, cps }) => { const M = modelo(dd), todas = M.comMeta.length > 0 && M.nBat === M.comMeta.length; const marca = id => { res[id].vezes++; res[id].ultimo = m; };
+    if (todas) marca('TODAS'); if (M.comMeta.some(x => x.real >= x.meta * 1.2)) marca('SUPERMETA');
+    const rk = dd.ranking || []; if (rk.length && rk[0].eu && rk[0].pts > 0) marca('TOP1');
+    seq = todas ? seq + 1 : 0; if (seq >= 3) marca('SEQUENCIA');
+    if ((cps || []).some(c => !c.cancelada && (cpResultado(c, cpFeito(c, dd)) || {}).ganho > 0)) marca('CAMPANHA'); });
+  if (!L.length) { el.innerHTML = barraTopo() + '<div class="card vazio">As conquistas aparecem depois que o primeiro mês fechar.</div>'; return ligarTopo(el); }
+  el.innerHTML = barraTopo(seq > 1 ? `<span class="chip">${svgI('pulso', '#1A5CFF', 14)} <b>${seq}</b> meses seguidos batendo todas as metas</span>` : '') + `<div class="medalhas">${MEDALHAS.map(([id, nome, desc, ic]) => { const x = res[id];
+    return `<div class="card md${x.vezes ? '' : ' nao'}"><div style="display:flex;gap:12px;align-items:center"><span class="mi">${svgI(ic, x.vezes ? '#1A5CFF' : '#98A2B3', 22)}</span><div><b>${nome}</b><div class="un">${desc}</div></div></div><div class="kv"><span>${x.vezes ? x.vezes + (x.vezes === 1 ? ' VEZ' : ' VEZES') : 'AINDA NÃO'}</span><b style="font-size:13px">${x.ultimo ? esc(mesNome(x.ultimo)) : ''}</b></div></div>`; }).join('')}</div>
+    <p class="nota">Conta ${L.length} mês(es) fechado(s), de ${esc(mesNome(L[0].m))} a ${esc(mesNome(L[L.length - 1].m))}.</p>`;
+  ligarTopo(el);
+}
+
+/* ---------- Como eu ganho ---------- */
+function tRegras(el) {
+  const d = N.d, g = d.regras;
+  cabecalho('Como eu ganho', 'Regras definidas pela proprietária');
+  el.innerHTML = `<section class="card" id="s-regras"><h2>${svgI('info', '#1A5CFF')} Como eu ganho</h2><p class="h">Valem para ${esc(mesNome(d.mes))}.</p>
+    <div class="regra"><b>Plano novo</b><span>${g.pct1}% da 1ª mensalidade${g.pctRec && g.meses ? ` + ${g.pctRec}% das próximas ${g.meses}` : ''}</span></div>
+    <div class="regra"><b>Recrutamento</b><span>A mesma regra, na venda do NEXUM Recrutamento</span></div>
+    <div class="regra"><b>Vaga</b><span>${brl(g.vaga)} por vaga preenchida${g.garantia ? `, liberada após ${g.garantia} dias` : ''}</span></div>
+    <div class="regra"><b>Bônus</b><span>${brl(g.bonus)} por meta batida no mês</span></div>
+    ${g.exigirMeta ? '<div class="regra"><b>Meta do mês</b><span>A comissão só é liberada se você bater todas as metas do mês que a proprietária colocou.</span></div>' : ''}
+    <div class="regra"><b>Ranking</b><span>Venda vale ${g.ptVenda || 0}, vaga ${g.ptVaga || 0} e atendimento ${g.ptAtend || 0} pontos. Você vê a sua posição e os três primeiros.</span></div>
+    <div class="regra"><b>Campanhas</b><span>Prêmios por período que a proprietária cria. Ficam à parte da comissão e do bônus.</span></div>
+    <div class="regra"><b>Quando cai</b><span>Só conta pagamento de cliente confirmado. A proprietária aprova e marca como paga.</span></div></section>`;
+}
+
+/* ---------- janela (modal) ---------- */
+function janelaNx(titulo, corpo, botoes, salvar, monta, cls) {
+  const dv = document.createElement('div'); dv.className = 'modal' + (cls ? ' ' + cls : '');
+  dv.innerHTML = `<div class="mb" role="dialog" aria-modal="true"${titulo ? '' : ' aria-label="Campanha"'}>${titulo ? `<div class="mh"><h3>${titulo}</h3><button aria-label="Fechar">${IC.x}</button></div>` : ''}<div class="mc">${corpo}</div><div class="mf">${botoes}</div></div>`;
+  document.body.appendChild(dv); const tecla = e => { if (e.key === 'Escape' && !cls) fechar(); }, fechar = () => { dv.remove(); removeEventListener('keydown', tecla); };
+  addEventListener('keydown', tecla); const xb = dv.querySelector('.mh button'); if (xb) xb.onclick = fechar; $$('[data-x]', dv).forEach(b => b.onclick = fechar); if (!cls) dv.onclick = e => { if (e.target === dv) fechar(); };
+  const ok = dv.querySelector('[data-ok]'); if (ok && salvar) ok.onclick = async () => { ok.disabled = true; const er = dv.querySelector('#cpErr'); if (er) er.textContent = ''; try { await salvar(dv, fechar); } catch (e) { if (er) er.textContent = erroFs(e); else toast(erroFs(e), true); ok.disabled = false; } };
+  if (monta) monta(dv); const f = dv.querySelector('input,select,button[data-ok]'); if (f) setTimeout(() => f.focus(), 30);
+  return fechar;
 }
 function pintarEquipe() {
   const d = N.d, el = $('#corpo'), eq = d.equipe || [], tot = eq.reduce((s, p) => s + p.total, 0), apagar = eq.filter(p => !p.pago && p.total > 0), mt = d.metas || {}, ch = e => String(e).toLowerCase().replace(/[^\w.-]/g, '_');
@@ -244,5 +643,5 @@ function pintarEquipe() {
 try { firebase.initializeApp(FIREBASE_CONFIG); FB = { auth: firebase.auth(), db: firebase.firestore() }; FB.auth.onAuthStateChanged(u => { if (!u) { N.d = null; return telaLogin(); } $('#root').innerHTML = '<div class="login"><form class="box"><p>Carregando…</p></form></div>'; carregar(); }); }
 catch (e) { document.getElementById('root').innerHTML = '<div class="login"><form class="box"><h1>Sem conexão</h1><p>Não foi possível carregar o NEX. Confira a internet e abra de novo.</p></form></div>'; }
 </script>
-<script src="nex-novidades.js?v=20261214g"></script>
+<script src="nex-novidades.js?v=20261215a"></script>
 </body></html>
