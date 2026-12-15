@@ -3072,6 +3072,21 @@ function treinLinksHTML(quando, pill) {
         <div class="tr-bar"><i style="width:${l.pct || 0}%"></i></div><div class="hint" style="font-size:12px">Enviado em ${l.criadoEm ? new Date(l.criadoEm).toLocaleDateString('pt-BR') : '?'}${l.criadoPor ? ` por ${esc(l.criadoPor)}` : ''}</div></div>
         ${l.ativo !== false ? `<button class="btn ghost sm" data-tl-off="${esc(l.id)}">Desativar link</button>` : ''}</li>`; }).join('')}</ul></section>`;
 }
+/* links prontos de treinamento (página aula.html sem código: cada link abre uma trilha; o primeiro abre o catálogo) */
+const TREIN_LINKS = [['', 'Todos os treinamentos', 'Catálogo com todas as trilhas e busca nas aulas', '<path d="M4 5h7v14H4zM13 5h7v14h-7z"/>'],
+  ['rh', 'Treinamento RH', 'Para quem usa o NEXUM RH', '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 11.5a2.7 2.7 0 1 0 0-5.4M17.5 19h3a4.5 4.5 0 0 0-3.5-4.4"/>'],
+  ['portal', 'Treinamento Colaborador', 'Para o funcionário usar o Portal no celular', '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/>'],
+  ['rs', 'Treinamento Recrutamento e Seleção', 'Para quem usa o Recrutamento', '<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 13h18"/>'],
+  ['crm', 'CRM', 'Para a equipe comercial da NEXUM', '<path d="M4 5h16l-6 7.5V19l-4 1.5v-8z"/>'],
+  ['nex', 'NEX', 'Pontos, metas, ranking e bônus da equipe', '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>'],
+  ['metas', 'Minhas Metas e Bônus', 'Para cada pessoa da equipe acompanhar as metas', '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>'],
+  ['vagas', 'Vagas para candidatos', 'Para o candidato usar o NEXUM Vagas', '<circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5l-4.8-4.8M8.5 11h5M11 8.5v5"/>']];
+const treinUrl = m => 'https://rh.nexumdp.com.br/aula.html' + (m ? '?m=' + m : '');
+function treinLinksHtml() {
+  return `<details class="tl-box"${A.treinLinksAberto === false ? '' : ' open'}><summary><b>Links prontos de treinamento</b><span class="hint">Mande para o cliente, para o funcionário ou para o candidato. Abre direto nas aulas, sem cadastro.</span></summary>
+    <ul class="tl-ls">${TREIN_LINKS.map((l, k) => `<li><span class="tl-ic">${ic(l[3])}</span><div style="flex:1 1 200px;min-width:0"><b>${esc(l[1])}</b><div class="hint" style="font-size:12px">${esc(l[2])}</div><code class="tl-u">${esc(treinUrl(l[0]).replace('https://', ''))}</code></div>
+      <div class="tl-bt"><button class="btn sec sm" data-tlc="${k}">Copiar</button><a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`${l[1]} da NEXUM, em vídeo com narração: ${treinUrl(l[0])}`)}">WhatsApp</a><a class="btn ghost sm" target="_blank" rel="noopener" href="${treinUrl(l[0])}">Abrir</a></div></li>`).join('')}</ul></details>`;
+}
 async function vTrein(el) {
   el.innerHTML = '<div class="panel"><p class="hint">Lendo o progresso das empresas…</p></div>';
   const ts = (A.tenants || []).filter(t => !t.bloqueado);
@@ -3095,7 +3110,7 @@ async function vTrein(el) {
   const pill = { ok: '<span class="pill ok">Assistiu tudo</span>', and: '<span class="pill warn">Parou no meio</span>', nao: '<span class="pill bad">Não começou</span>' };
   const kpi = (v, t, k) => `<button class="kpi tr-k${f === k ? ' on' : ''}" data-tf="${k}"><b>${v}</b><span>${t}</span></button>`;
   el.innerHTML = `<section class="panel"><h2 style="margin:0 0 4px">Treinamento em vídeo dos clientes</h2><p class="hint" style="margin:0 0 12px">As aulas seguem em ordem e não dá para adiantar, então “assistiu tudo” quer dizer que alguém da empresa viu todas até o fim. A empresa conta pela pessoa que mais avançou.</p>
-    <div class="kpis" style="margin-bottom:12px">${kpi(linhas.length, 'empresas', 'todos')}${kpi(n('ok'), 'assistiram tudo', 'ok')}${kpi(n('and'), 'pararam no meio', 'and')}${kpi(n('nao'), 'não começaram', 'nao')}</div>
+    ${treinLinksHtml()}<div class="kpis" style="margin-bottom:12px">${kpi(linhas.length, 'empresas', 'todos')}${kpi(n('ok'), 'assistiram tudo', 'ok')}${kpi(n('and'), 'pararam no meio', 'and')}${kpi(n('nao'), 'não começaram', 'nao')}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><input class="inp" id="tr-q" placeholder="Buscar empresa" value="${esc(A.treinQ || '')}" style="flex:1;min-width:200px" aria-label="Buscar empresa"><button class="btn sec sm" id="tr-at">Atualizar</button></div>
     ${vis.length ? `<ul class="list">${vis.map(l => `<li><div class="av">${esc((l.t.nome || '?').slice(0, 2).toUpperCase())}</div><div class="t" style="flex:1;min-width:0"><div><b>${esc(l.t.nome)}</b> ${pill[l.st]}</div>
       <div>${l.d.concluidoEm && !l.d.concluido ? 'concluiu o treinamento (as aulas novas são opcionais para quem já concluiu)' : l.total ? `${l.feitas} de ${l.total} aulas · ${l.pct}%` : 'nenhuma aula assistida'}${l.ultimo ? ` · última atividade ${quando(l.ultimo)}` : ''}${l.st === 'and' && l.d.ultimaAula ? ` · parou em “${esc(l.d.ultimaAula)}”` : ''}${l.d.concluidoEm ? ` · concluiu em ${new Date(l.d.concluidoEm).toLocaleDateString('pt-BR')}` : ''}</div>
@@ -3105,6 +3120,8 @@ async function vTrein(el) {
     try { await FB.db.doc(`treinoLinks/${k.split('/')[0]}/duvidas/${k.split('/')[1]}`).update({ resposta: t, respondidoPor: 'Equipe NEXUM', respondidoEm: new Date().toISOString() }); toast('Resposta enviada. A pessoa vê no link das aulas.'); A.treinCache = null; vTrein(el); } catch (e) { b.disabled = false; toast('Não foi possível responder: ' + (e.code || e.message), true); } });
   $$('[data-tl-off]', el).forEach(b => b.onclick = async () => { try { await FB.db.doc(`treinoLinks/${b.dataset.tlOff}`).update({ ativo: false }); A.treinCache = null; vTrein(el); } catch (e) { toast('Não foi possível desativar: ' + (e.code || e.message), true); } });
   $$('[data-tf]', el).forEach(b => b.onclick = () => { A.treinF = b.dataset.tf; vTrein(el); });
+  $$('[data-tlc]', el).forEach(b => b.onclick = () => { const u = treinUrl(TREIN_LINKS[+b.dataset.tlc][0]); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast('Link copiado: ' + TREIN_LINKS[+b.dataset.tlc][1] + '.'), () => toast('Não foi possível copiar. Use o botão Abrir e copie da barra do navegador.', true)); });
+  { const d = $('.tl-box', el); if (d) d.ontoggle = () => { A.treinLinksAberto = d.open; }; }
   $$('[data-trm]', el).forEach(b => b.onclick = async () => { const on = b.dataset.trv !== '1'; b.disabled = true; try { await FB.db.doc(`tenants/${b.dataset.trm}/meta/treinamento`).set({ mostrar: on }, { merge: true }); toast(on ? 'Pronto: a aba Treinamento volta a aparecer no sistema do cliente, sem bloquear nada.' : 'A aba Treinamento sumiu do sistema do cliente de novo.'); A.treinCache = null; vTrein(el); } catch (e) { b.disabled = false; toast('Não foi possível: ' + (e.code || e.message), true); } });
   $$('[data-trr]', el).forEach(b => b.onclick = () => go('reun'));
   $('#tr-at', el).onclick = () => { A.treinCache = null; vTrein(el); };
@@ -3112,7 +3129,10 @@ async function vTrein(el) {
 }
 { const _goTr = go; go = function (v, ms) { if (v === 'trein') { A.view = 'trein'; $$('.side .nav button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === 'trein')); $('#side').classList.remove('open'); $('#t-view').textContent = 'Treinamento dos clientes'; const el = $('#view'); el.innerHTML = ''; vTrein(el); $('.content').scrollTop = 0; return; } return _goTr(v, ms); }; }
 (function () { const st = document.createElement('style'); st.textContent = `.tr-bar{height:6px;border-radius:99px;background:var(--line,#e3e8f0);overflow:hidden;margin:6px 0 4px;max-width:360px}.tr-bar i{display:block;height:100%;background:linear-gradient(90deg,#1f5eff,#f26a1b)}
-  button.kpi.tr-k{cursor:pointer;text-align:left;font:inherit;color:inherit;border:0;border-radius:0}button.kpi.tr-k:hover{background:var(--bg,#f4f6fa)}button.kpi.tr-k.on{box-shadow:inset 0 -3px 0 #1f5eff}`; document.head.appendChild(st); })();
+  button.kpi.tr-k{cursor:pointer;text-align:left;font:inherit;color:inherit;border:0;border-radius:0}button.kpi.tr-k:hover{background:var(--bg,#f4f6fa)}button.kpi.tr-k.on{box-shadow:inset 0 -3px 0 #1f5eff}
+  .tl-box{border:1px solid var(--line,#e3e8f0);border-radius:14px;padding:12px 14px;margin:0 0 14px}.tl-box summary{cursor:pointer;display:flex;flex-direction:column;gap:2px;list-style:none}.tl-box summary::-webkit-details-marker{display:none}.tl-box summary b{font-size:15px}
+  .tl-ls{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:8px}.tl-ls li{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--line,#e3e8f0);border-radius:12px;padding:10px}
+  .tl-ic{width:36px;height:36px;flex:0 0 36px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#1f5eff,#6d8dff);color:#fff}.tl-ic svg{width:20px;height:20px}.tl-u{font-size:11.5px;color:var(--mut,#64748b);word-break:break-all}.tl-bt{display:flex;gap:6px;flex-wrap:wrap;flex-basis:100%;padding-left:46px}.tl-bt a{text-decoration:none}`; document.head.appendChild(st); })();
 setTimeout(() => { try { if (A.user && document.getElementById('view') && !document.querySelector('.side .nav button[data-v="trein"]')) renderApp(); } catch(e){self.__eng&&__eng(e)} }, 0);
 </script>
 
