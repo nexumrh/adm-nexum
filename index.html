@@ -3953,11 +3953,11 @@ async function fb42Consertar(el) {
   const testar = async () => { mostra('Testando com um login de funcionário…'); const r = await asaasCall('/api/firebase-diag', { testar: true }); return r.teste || { ok: false, detalhe: 'sem resposta' }; };
   try {
     mostra('Conferindo e publicando a regra corrigida…');
-    const r1 = await asaasCall('/api/firebase-diag', { consertar: true }); (r1.acoes || []).forEach(a => log.push('✓ ' + a));
+    const r1 = await asaasCall('/api/firebase-diag', { consertar: true }); (r1.acoes || []).forEach(a => log.push('Feito: ' + a));
     if (r1.publicou) await espera(45);
     let t = await testar();
-    if (!t.ok) { log.push('O Firebase ainda recusa (' + t.detalhe + '). Publicando a versão simples…'); const r2 = await asaasCall('/api/firebase-diag', { consertar: true, variante: 'B' }); (r2.acoes || []).forEach(a => log.push('✓ ' + a)); await espera(45); t = await testar(); }
-    log.push(t.ok ? '✅ Teste com login de funcionário: ponto, chat e biometria GRAVANDO normalmente. Feche e abra o Portal no celular e bata o ponto.' : '❌ Ainda recusado: ' + t.detalhe + '. Mande este print para o suporte.');
+    if (!t.ok) { log.push('O Firebase ainda recusa (' + t.detalhe + '). Publicando a versão simples…'); const r2 = await asaasCall('/api/firebase-diag', { consertar: true, variante: 'B' }); (r2.acoes || []).forEach(a => log.push('Feito: ' + a)); await espera(45); t = await testar(); }
+    log.push(t.ok ? 'Pronto. Teste com login de funcionário: ponto, chat e biometria GRAVANDO normalmente. Feche e abra o Portal no celular e bata o ponto.' : 'Ainda recusado: ' + t.detalhe + '. Mande este print para o suporte.');
     mostra('', true);
   } catch (e) { log.push('Erro: ' + (e.message || e)); mostra('', true); }
 }
@@ -3970,7 +3970,7 @@ async function fb42(el, consertar, fundo) {
     const rg = r.regras || {};
     box.innerHTML = `<ul style="margin:6px 0 10px;padding-left:18px">${ac.erro ? `<li>App Check: não consegui ler (${esc(ac.erro)})</li>` : linhas}
       <li><b>Regras publicadas</b>: ${rg.erro ? `não consegui ler (${esc(rg.erro)})` : `<span class="pill ${rg.certa ? 'ok' : 'bad'}">${rg.certa ? 'as certas' : 'DIFERENTES das certas'}</span> <span class="hint">versão ${esc(rg.versao || '?')} · publicada em ${rg.publicadaEm ? new Date(rg.publicadaEm).toLocaleString('pt-BR').slice(0, 17) : '?'}</span>`}</li></ul>
-      ${(r.acoes || []).length ? `<div style="padding:10px 14px;border-radius:10px;background:var(--ok-s,#E8F8F0)">${r.acoes.map(a => `<div>✓ ${esc(a)}</div>`).join('')}<div class="hint" style="margin-top:6px">Espere 1 minuto e teste o ponto de novo (Ctrl+Shift+R no Portal).</div></div>` : ''}
+      ${(r.acoes || []).length ? `<div style="padding:10px 14px;border-radius:10px;background:var(--ok-s,#E8F8F0)">${r.acoes.map(a => `<div>Feito: ${esc(a)}</div>`).join('')}<div class="hint" style="margin-top:6px">Espere 1 minuto e teste o ponto de novo (Ctrl+Shift+R no Portal).</div></div>` : ''}
       ${r.fundo ? `<div style="margin-top:10px"><b>A fundo</b> <button class="btn ghost sm" id="fb42-cp">Copiar</button><pre id="fb42-pre" style="white-space:pre-wrap;font-size:12px;max-height:420px;overflow:auto;background:var(--bg,#F5F7FB);padding:10px;border-radius:8px">${esc(JSON.stringify(r.fundo, null, 1))}</pre></div>` : ''}`;
     const cp = $('#fb42-cp', el); if (cp) cp.onclick = () => copiar(JSON.stringify(r.fundo, null, 1), 'Copiado. Cole na conversa com o suporte.');
   } catch (e) { box.innerHTML = `<p style="color:var(--bad)">${esc(/Rota não encontrada/.test(e.message || '') ? 'O conector ainda é o antigo: publique o worker.js novo (publicar.bat).' : e.message)}</p>`; }
@@ -4935,5 +4935,6 @@ async function vNexM68(el) {
 <script src="nexum-pay-adm.js?v=20261215a"></script>
 <script src="nex-metas.js?v=20261215b"></script>
 <script src="nex-metas-adm.js?v=20261215c"></script>
+<script src="status-monitor-adm.js?v=20261215a"></script>
 </body>
 </html>
