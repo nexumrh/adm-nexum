@@ -12,6 +12,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="nex-metas.js?v=20261215b"></script>
 <style>
 :root{--azul:#1A5CFF;--azul2:#4F86FF;--navy:#0A1733;--navy2:#13265C;--muted:#5B6B8C;--line:#E3E7F1;--bg:#F2F4FA;--ok:#0E9F5B;--ok-s:#E3F6EC;--warn:#E08A00;--warn-s:#FFF1DA;--bad:#D93A3A;--bad-s:#FDE8E8;--pri-s:#EAF0FF;--sh:0 1px 2px rgba(10,23,51,.04),0 10px 30px -18px rgba(10,23,51,.22)}
 *{box-sizing:border-box}html,body{margin:0}body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--navy);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
@@ -212,7 +213,7 @@ function telaLogin(msg) {
 }
 async function carregar() {
   const v = $('#cv'); if (v) v.style.opacity = '.55';
-  try { N.d = await api('/api/nex/painel', { mes: N.mes, email: N.quem || undefined }); pintar(); }
+  try { N.d = await api('/api/nex/painel', { mes: N.mes, email: N.quem || undefined }); await extrasCarregar(N.d); pintar(); }
   catch (e) { if (/só para a equipe/i.test(e.message)) { $('#root').innerHTML = `<div class="login"><form class="box"><h1>Sem acesso</h1><p>${esc(e.message)} Peça para a proprietária incluir o seu e-mail em Equipe da NEXUM, no Painel.</p><button class="btn" type="button" id="sx">Sair</button></form></div>`; $('#sx').onclick = () => FB.auth.signOut(); return; }
     if (!N.d) $('#root').innerHTML = `<div class="login"><form class="box"><h1>Não foi possível abrir</h1><p>${esc(e.message)}</p><button class="btn" type="button" onclick="location.reload()">Tentar de novo</button></form></div>`; else toast(e.message, true); }
 }
@@ -240,6 +241,7 @@ Object.assign(IC, {
   tendencia: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l6 6 4-4 8 8"/><path d="M21 11v6h-6"/></svg>',
   planilha: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg>',
   cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
+  estrela: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>',
   relogio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   sair: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>',
@@ -262,21 +264,37 @@ function diasUteis(m) {
   return { tot, pas: Math.min(pas, tot), n, dia: h < ini ? 0 : h > fim ? n : +h.slice(8, 10) };
 }
 // o modelo do mês: cada meta com o realizado, a meta, o %, a tendência (ritmo de hoje até o fim), quanto falta e quanto por dia útil
+// metas extras que a proprietária define no Painel (nexMetas): medidas aqui com os dados do sistema
+async function extrasCarregar(d) {
+  d.extras = []; d.extrasErro = '';
+  if (!window.NXMETAS || !FB.auth.currentUser) return;
+  const u = FB.auth.currentUser, email = N.quem || u.email || (d.eu && d.eu.email) || '';
+  try { const doc = await NXMETAS.ler(FB.db, d.mes, email); if (doc && doc.itens && doc.itens.length) d.extras = await NXMETAS.medir(FB.db, d.mes, { email, uid: N.quem ? '' : u.uid }, d, doc.itens); }
+  catch (e) { d.extrasErro = /permission|insufficient/i.test(e.code || e.message || '') ? 'regras' : 'erro'; }
+}
 function modelo(d) {
   const r = d.resumo || {}, m = r.meta || {}, g = d.regras || {}, du = diasUteis(d.mes), rest = Math.max(0, du.tot - du.pas), bat = r.bat || {};
   const defs = [['vendas', 'Vendas de planos', 'empresas novas', 'sobe', '#1A5CFF'], ['vagas', 'Vagas preenchidas', 'vagas', 'pessoa', '#0E9F5B'], ['atend', 'Atendimento', 'atendimentos', 'chat', '#E08A00']];
+  const conta = (o, real, meta) => { const tend = du.pas ? real / du.pas * du.tot : real, at = meta ? real / meta * 100 : 0, tp = meta ? tend / meta * 100 : 0, gap = Math.max(0, meta - real);
+    return Object.assign(o, { real, meta, tend, at, tp, gap, nec: rest ? gap / rest : gap, ritmo: du.pas ? real / du.pas : 0 }); };
+  const bonusUn = +g.bonus || 0;
   const ind = defs.map(([k, nome, un, ic, base]) => {
-    const real = +r[k] || 0, meta = +m[k] || 0, b = !!bat[k], tend = du.pas ? real / du.pas * du.tot : real, at = meta ? real / meta * 100 : 0, tp = meta ? tend / meta * 100 : 0, gap = Math.max(0, meta - real);
-    const notaOk = k !== 'atend' || !+m.nota || (r.nota != null && +r.nota >= +m.nota);
-    return { k, nome, un, ic, base, real, meta, bat: b, tend, at, tp, gap, nec: rest ? gap / rest : gap, ritmo: du.pas ? real / du.pas : 0, batPr: meta > 0 && (b || (tp >= 100 && notaOk)), notaOk };
+    const real = +r[k] || 0, meta = +m[k] || 0, b = !!bat[k], notaOk = k !== 'atend' || !+m.nota || (r.nota != null && +r.nota >= +m.nota), x = conta({ k, nome, un, ic, base, bat: b, notaOk, bon: bonusUn }, real, meta);
+    x.batPr = meta > 0 && (b || (x.tp >= 100 && notaOk)); return x;
   });
-  const comMeta = ind.filter(x => x.meta > 0), nBat = comMeta.filter(x => x.bat).length, bonusUn = +g.bonus || 0;
-  const bAt = +r.bonus || 0, bPr = Math.max(bAt, comMeta.filter(x => x.batPr).length * bonusUn);
+  const T = (window.NXMETAS && NXMETAS.TIPOS) || {};
+  const ext = (d.extras || []).map(e => { const t = T[e.tipo] || {}, notaOk = !e.notaMin || (e.media != null && e.media >= e.notaMin), x = conta({ k: 'x_' + e.id, nome: e.nome, un: e.tipo === 'manual' ? (e.un || '') : t.un, ic: t.ic || 'alvo', base: t.cor || '#1A5CFF', rs: !!t.rs, extra: e, notaOk, bon: +e.bonus || 0 }, +e.real || 0, +e.alvo || 0);
+    x.bat = window.NXMETAS ? NXMETAS.batida(e) : false; x.batPr = x.bat || (x.tp >= 100 && notaOk); return x; });
+  ind.push(...ext);
+  const comMeta = ind.filter(x => x.meta > 0), nBat = comMeta.filter(x => x.bat).length;
+  const bxAt = ext.filter(x => x.meta > 0 && x.bat).reduce((s, x) => s + x.bon, 0), bxPr = ext.filter(x => x.meta > 0 && x.batPr).reduce((s, x) => s + x.bon, 0);
+  const bAt = (+r.bonus || 0) + bxAt, bPr = Math.max(+r.bonus || 0, ind.filter(x => !x.extra && x.meta > 0 && x.batPr).length * bonusUn) + bxPr;
   const alertas = [];
-  if (d.mes === mesAtual() && du.pas >= Math.max(3, du.tot * .25) && du.pas < du.tot) comMeta.forEach(x => { if (x.bat) return;
+  if (d.mes === mesAtual() && du.pas >= Math.max(3, du.tot * .25) && du.pas < du.tot) comMeta.forEach(x => { if (x.bat || (x.extra && x.extra.tipo === 'manual')) return;
     if (x.tp < 80) alertas.push({ tipo: 'TENDENCIA', x }); else if (x.gap > 0 && x.nec > 2 * x.ritmo) alertas.push({ tipo: 'RITMO', x }); });
-  return { r, m, g, du, rest, ind, comMeta, nBat, bonusUn, bAt, bPr, alertas, nPr: comMeta.filter(x => x.batPr).length };
+  return { r, m, g, du, rest, ind, comMeta, nBat, bonusUn, bAt, bPr, bxAt, bxPr, alertas, nPr: comMeta.filter(x => x.batPr).length };
 }
+const fmtM = (x, v) => x.rs ? brl(v) : num(v);
 const corMeta = p => p >= 100 ? '#0E9F5B' : p >= 80 ? '#E08A00' : '#1A5CFF';
 function anel(p, cor, tam, txt, fundo) { const sw = tam > 100 ? 13 : 7, r = tam / 2 - sw / 2 - 1, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, p / 100));
   return `<div class="ring" style="width:${tam}px;height:${tam}px"><svg viewBox="0 0 ${tam} ${tam}" width="${tam}" height="${tam}" aria-hidden="true"><circle cx="${tam / 2}" cy="${tam / 2}" r="${r}" fill="none" stroke="${fundo || cor + '22'}" stroke-width="${sw}"/><circle cx="${tam / 2}" cy="${tam / 2}" r="${r}" fill="none" stroke="${cor}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${(c * f).toFixed(1)} ${c.toFixed(1)}"/></svg><b style="font-size:${tam > 100 ? 30 : 13}px">${txt != null ? txt : Math.round(p) + '%'}</b></div>`; }
@@ -308,7 +326,7 @@ function cabecalho(t, s) {
 }
 const barraTopo = extra => `<div class="barra"><button class="btn sec sm" data-atu>${IC.atu}Atualizar</button>${extra || ''}</div>`;
 function ligarTopo(el) { $$('[data-atu]', el).forEach(b => b.onclick = () => carregar()); }
-const semMetas = () => `<div class="card aviso-vazio">${svgI('alvo', '#1A5CFF', 22)}<div><b>Nenhuma meta definida para ${esc(mesNome(N.d.mes))} ainda.</b><span>Assim que a proprietária definir as metas no Painel, elas aparecem aqui.</span></div></div>`;
+const semMetas = () => `<div class="card aviso-vazio">${svgI('alvo', '#1A5CFF', 22)}<div><b>Nenhuma meta definida para ${esc(mesNome(N.d.mes))} ainda.</b><span>Assim que a proprietária definir as metas no Painel do Dono, elas aparecem aqui.</span></div></div>`;
 
 function pintarMeu() {
   const el = $('#corpo'); if (!el) return;
@@ -319,18 +337,20 @@ function pintarMeu() {
 
 /* ---------- Meu painel ---------- */
 function cartao(x, M) {
-  const c = x.meta ? corMeta(x.at) : '#98A2B3', g = M.g;
-  const nota = x.k === 'atend' && M.r.nota != null ? `<div class="mc2-f">Nota média <b>${String(M.r.nota).replace('.', ',')}</b>${+M.m.nota ? ` · mínima ${String(M.m.nota).replace('.', ',')}${x.notaOk ? '' : ' <span class="tag wa">abaixo</span>'}` : ''}</div>` : '';
-  return `<div class="mc2${x.meta ? '' : ' sem'}" style="--c:${c}"><div class="mc2-t"><span class="ic" style="background:${x.base}18;color:${x.base}">${IC[x.ic]}</span><div><b>${x.nome}</b><span>em unidades</span></div></div>
-    <div class="mc2-v"><b>${num(x.real)}</b><span>${x.meta ? 'de ' + num(x.meta) + ' ' + x.un : x.un + ' · sem meta'}</span></div>
+  const c = x.meta ? corMeta(x.at) : '#98A2B3', e = x.extra, f = v => fmtM(x, v), aberto = N.d.mes === mesAtual();
+  const nota = x.k === 'atend' && M.r.nota != null ? `<div class="mc2-f">Nota média <b>${String(M.r.nota).replace('.', ',')}</b>${+M.m.nota ? ` · mínima ${String(M.m.nota).replace('.', ',')}${x.notaOk ? '' : ' <span class="tag wa">abaixo</span>'}` : ''}</div>`
+    : e && e.tipo === 'avaliacoes' ? `<div class="mc2-f">Nota média <b>${e.media != null ? e.media.toFixed(1).replace('.', ',') : '—'}</b>${e.notaMin ? ` · mínima ${String(e.notaMin).replace('.', ',')}${x.notaOk || e.media == null ? '' : ' <span class="tag wa">abaixo</span>'}` : ''}</div>` : '';
+  const sub = e ? (e.tipo === 'manual' ? 'lançado pela proprietária' : e.ok === false ? 'sem acesso a estes dados' : 'meta da proprietária') : 'em unidades';
+  return `<div class="mc2${x.meta ? '' : ' sem'}" style="--c:${c}"><div class="mc2-t"><span class="ic" style="background:${x.base}18;color:${x.base}">${IC[x.ic] || IC.alvo}</span><div><b>${esc(x.nome)}</b><span>${sub}</span></div></div>
+    <div class="mc2-v"><b>${f(x.real)}</b><span>${x.meta ? 'de ' + f(x.meta) + (x.un ? ' ' + esc(x.un) : '') : esc(x.un) + ' · sem meta'}</span></div>
     ${x.meta ? `<div class="bar"><i><s style="width:${Math.min(100, x.at)}%"></s></i><b>${Math.round(x.at)}%</b></div>
-    <div class="mc2-f">${x.bat ? '<span class="tag ok">Meta batida</span>' : x.gap > 0 ? `Faltam <b>${num(x.gap)}</b>${M.rest && N.d.mes === mesAtual() ? `, cerca de ${num(Math.ceil(x.nec * 10) / 10)} por dia útil` : ''}` : 'Meta atingida, falta a nota mínima'}</div>
-    ${nota}${M.bonusUn ? `<div class="mc2-b${x.bat ? '' : ' pa'}">${x.bat ? `Bônus garantido <b>${brl(M.bonusUn)}</b>` : `Batendo a meta ganha <b>${brl(M.bonusUn)}</b>${x.batPr && N.d.mes === mesAtual() ? ' · no ritmo de hoje você chega lá' : ''}`}</div>` : ''}` : nota}</div>`;
+    <div class="mc2-f">${x.bat ? '<span class="tag ok">Meta batida</span>' : x.gap > 0 ? `Faltam <b>${f(x.gap)}</b>${M.rest && aberto && !(e && e.tipo === 'manual') ? `, cerca de ${x.rs ? brl(x.nec) : num(Math.ceil(x.nec * 10) / 10)} por dia útil` : ''}` : 'Meta atingida, falta a nota mínima'}</div>
+    ${nota}${x.bon ? `<div class="mc2-b${x.bat ? '' : ' pa'}">${x.bat ? `Bônus garantido <b>${brl(x.bon)}</b>` : `Batendo a meta ganha <b>${brl(x.bon)}</b>${x.batPr && aberto ? ' · no ritmo de hoje você chega lá' : ''}`}</div>` : ''}` : nota}</div>`;
 }
 function tMeu(el) {
   const d = N.d, M = modelo(d), r = M.r, pago = r.pago, aberto = d.passou < d.diasMes;
   cabecalho(N.quem ? esc(d.eu.nome) : 'Olá, ' + esc(String(d.eu.nome).split(' ')[0]), 'O que você já fez no mês, a sua meta e quanto falta');
-  el.innerHTML = `${appCard()}${d.todos ? `<section class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px"><div style="flex:1;min-width:220px"><b>As metas, as regras e os pagamentos ficam no Painel</b><div style="font-size:13px;color:var(--muted)">Painel &gt; Plataforma &gt; Metas e comissões (NEX). As campanhas você cria aqui, na aba Campanhas.</div></div><a class="btn" href="https://adm.nexumdp.com.br/" style="text-decoration:none">Abrir o Painel</a></section>` : ''}
+  el.innerHTML = `${appCard()}${d.todos ? `<section class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px"><div style="flex:1;min-width:220px"><b>As metas, as regras e os pagamentos ficam no Painel do Dono</b><div style="font-size:13px;color:var(--muted)">Painel do Dono &gt; NEX (equipe) &gt; Metas da equipe. Lá você define a meta de cada pessoa, inclusive avaliações no CRM e valor vendido. As campanhas você cria aqui, na aba Campanhas.</div></div><a class="btn" href="https://adm.nexumdp.com.br/" style="text-decoration:none">Abrir o Painel</a></section>` : ''}
   <section class="hero" aria-label="Resumo do mês"><div><small>Comissão do mês até agora</small><b class="big">${brl(r.comissao)}</b><div class="sub">${pago ? `paga em ${new Date(pago.em).toLocaleDateString('pt-BR')} · ${brl(pago.valor)}` : r.travada ? `<b>Libera quando você bater a meta do mês</b> (${r.nBat} de ${r.nMetas} batida${r.nMetas > 1 ? 's' : ''})` : `${brl(r.liberada)} já aprovados${r.comissao > r.liberada ? ` · ${brl(r.comissao - r.liberada)} em garantia` : ''}`}</div></div>
     <div class="k"><small>Bônus de meta</small><b>${M.comMeta.length ? brl(M.bAt) : '—'}</b><div class="sub">${M.comMeta.length ? (aberto ? `no ritmo: ${brl(M.bPr)}` : 'bônus do mês') : 'sem meta neste mês'}</div></div>
     <div class="k"><small>${aberto ? 'Previsão do mês' : 'Total do mês'}</small><b>${brl(aberto ? d.previsao + M.bPr : r.total)}</b><div class="sub">${aberto ? 'comissão + bônus no ritmo de hoje' : 'comissão + bônus'}</div></div>
@@ -338,7 +358,7 @@ function tMeu(el) {
   ${barraTopo((M.comMeta.length ? `<span class="chip">Metas batidas <b>${M.nBat}</b> de ${M.comMeta.length}</span>` : '') + (M.alertas.length ? `<button class="btn sec sm" id="tend" title="Metas abaixo do ritmo para bater">${svgI('tendencia', '#B54708', 15)}Tendências <span class="td-n">${M.alertas.length}</span></button>` : ''))}
   ${M.comMeta.length ? '' : semMetas()}
   <div class="grid2" id="s-metas">${[...M.comMeta, ...M.ind.filter(x => !x.meta)].map(x => cartao(x, M)).join('')}</div>
-  <p class="nota">Conta o que o cliente já pagou e as vagas preenchidas. ${M.bonusUn ? `Cada meta batida paga ${brl(M.bonusUn)} de bônus.` : ''} "Por dia útil" conta de segunda a sexta.</p>`;
+  <p class="nota">Conta o que o cliente já pagou e as vagas preenchidas. ${M.bonusUn ? `Vendas, vagas e atendimento pagam ${brl(M.bonusUn)} por meta batida.` : ''}${N.d.extrasErro === 'regras' ? ' As metas extras da proprietária ainda não aparecem porque falta ligar as regras novas.' : ''} "Por dia útil" conta de segunda a sexta.</p>`;
   ligarTopo(el); ligarApp(); const t = $('#tend', el); if (t) t.onclick = () => tendencias(M);
 }
 function tendencias(M) {
@@ -352,21 +372,21 @@ function tendencias(M) {
 function tBonus(el) {
   const d = N.d, M = modelo(d), aberto = d.passou < d.diasMes;
   cabecalho('Meu bônus', 'Quanto você já ganhou de bônus no mês e quanto pode ganhar até o fim');
-  const lin = M.comMeta.map(x => `<tr><td><b>${x.nome}</b> <span class="un">em unidades</span></td><td class="n">${num(x.meta)}</td><td class="n"><b>${num(x.real)}</b></td><td class="n"><span style="font-weight:700;color:${corMeta(x.at)}">${Math.round(x.at)}%</span></td><td class="n">${x.bat ? `<b style="color:var(--ok)">${brl(M.bonusUn)}</b>` : '<span style="color:var(--muted)">R$ 0,00</span>'}</td><td class="n">${x.batPr ? brl(M.bonusUn) : '<span style="color:var(--muted)">R$ 0,00</span>'}</td></tr>`).join('');
+  const lin = M.comMeta.map(x => `<tr><td><b>${esc(x.nome)}</b> <span class="un">${x.extra ? 'meta da proprietária' : 'em unidades'}</span></td><td class="n">${fmtM(x, x.meta)}</td><td class="n"><b>${fmtM(x, x.real)}</b></td><td class="n"><span style="font-weight:700;color:${corMeta(x.at)}">${Math.round(x.at)}%</span></td><td class="n">${x.bat && x.bon ? `<b style="color:var(--ok)">${brl(x.bon)}</b>` : '<span style="color:var(--muted)">R$ 0,00</span>'}</td><td class="n">${x.batPr && x.bon ? brl(x.bon) : '<span style="color:var(--muted)">R$ 0,00</span>'}</td></tr>`).join('');
   el.innerHTML = `${barraTopo(M.comMeta.length ? `<button class="btn sec sm" id="bxls">${IC.planilha}Baixar planilha</button>` : '')}
     ${M.comMeta.length ? `<div class="res3"><div class="bk dest"><small>BÔNUS ATÉ AGORA</small><b>${brl(M.bAt)}</b><span>com o que você já fez</span></div>
       <div class="bk"><small>${aberto ? 'SE CONTINUAR NESSE RITMO' : 'BÔNUS DO MÊS'}</small><b>${brl(aberto ? M.bPr : M.bAt)}</b><span>${aberto ? `até o fim do mês (${M.nPr} de ${M.comMeta.length} metas)` : 'mês fechado'}</span></div>
-      <div class="bk"><small>METAS BATIDAS</small><b>${M.nBat} de ${M.comMeta.length}</b><span>${M.g.exigirMeta ? 'a comissão libera batendo todas' : M.bonusUn ? brl(M.bonusUn) + ' por meta batida' : 'metas com meta no mês'}</span></div></div>
+      <div class="bk"><small>METAS BATIDAS</small><b>${M.nBat} de ${M.comMeta.length}</b><span>${M.g.exigirMeta ? 'a comissão libera batendo todas' : 'metas do mês'}</span></div></div>
       <div class="sec">Seu bônus por meta</div><div class="tw"><table><thead><tr><th>Meta</th><th class="n">Meta</th><th class="n">Feito</th><th class="n">%</th><th class="n">Bônus agora</th><th class="n">No ritmo</th></tr></thead><tbody>${lin}</tbody></table></div>
       <div id="bcamp"></div>
-      <p class="nota">Cada meta batida paga ${brl(M.bonusUn)}. "No ritmo" é o bônus se você continuar como até hoje.${M.g.exigirMeta ? ' A comissão do mês só é liberada batendo todas as metas.' : ''}</p>` : semMetas() + '<div id="bcamp"></div>'}`;
+      <p class="nota">${M.bonusUn ? `Vendas, vagas e atendimento pagam ${brl(M.bonusUn)} por meta batida. ` : ''}${M.bxAt || M.bxPr ? 'O bônus das metas extras da proprietária é pago por ela à parte. ' : ''}"No ritmo" é o bônus se você continuar como até hoje.${M.g.exigirMeta ? ' A comissão do mês só é liberada batendo todas as metas.' : ''}</p>` : semMetas() + '<div id="bcamp"></div>'}`;
   ligarTopo(el);
   const x = $('#bxls', el); if (x) x.onclick = () => planilhaBonus(M);
   bonusCampanhas($('#bcamp', el));
 }
 function planilhaBonus(M) {
   const n = v => (Math.round((+v || 0) * 100) / 100).toFixed(2).replace('.', ','), cel = v => /[;"\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
-  const l = [['Meta', 'Meta', 'Feito', '%', 'Bônus agora', 'No ritmo'], ...M.comMeta.map(x => [x.nome, x.meta, x.real, Math.round(x.at), n(x.bat ? M.bonusUn : 0), n(x.batPr ? M.bonusUn : 0)]), ['Total', '', '', '', n(M.bAt), n(M.bPr)]];
+  const l = [['Meta', 'Meta', 'Feito', '%', 'Bônus agora', 'No ritmo'], ...M.comMeta.map(x => [x.nome, x.meta, x.real, Math.round(x.at), n(x.bat ? x.bon : 0), n(x.batPr ? x.bon : 0)]), ['Total', '', '', '', n(M.bAt), n(M.bPr)]];
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + l.map(r => r.map(cel).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
   a.download = `bonus-${N.d.mes}-${String(N.d.eu.nome).split(' ')[0].toLowerCase()}.csv`; document.body.appendChild(a); a.click(); a.remove();
 }
@@ -556,7 +576,7 @@ async function tFim(el) {
   const rk = d.ranking || [], i = rk.findIndex(x => x.eu); let pos = null; if (i >= 0) { pos = 1; for (let j = 0; j < i; j++) if (rk[j].pts > rk[i].pts) pos = j + 2; }
   const card = (k, v, s) => `<div class="bk"><small>${k}</small><b style="font-size:22px">${v}</b>${s ? `<span>${s}</span>` : ''}</div>`;
   el.innerHTML = barraTopo() + `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
-    ${card('METAS BATIDAS', M.comMeta.length ? M.nBat + ' de ' + M.comMeta.length : '—')}${card('POSIÇÃO', pos ? pos + 'º' : '—', rk.length ? `de ${rk.length} no ranking` : '')}${card('COMISSÃO', brl(r.comissao))}${card('BÔNUS DAS METAS', brl(r.bonus))}
+    ${card('METAS BATIDAS', M.comMeta.length ? M.nBat + ' de ' + M.comMeta.length : '—')}${card('POSIÇÃO', pos ? pos + 'º' : '—', rk.length ? `de ${rk.length} no ranking` : '')}${card('COMISSÃO', brl(r.comissao))}${card('BÔNUS DAS METAS', brl(r.bonus))}${M.bxAt ? card('METAS EXTRAS', brl(M.bxAt), 'pago à parte') : ''}
     <div class="bk" id="fimCamp"><small>CAMPANHAS</small><b style="font-size:22px"><span class="spin"></span></b><span>pago à parte</span></div>
     <div class="bk dest"><small>TOTAL</small><b style="font-size:24px">${brl(r.total)}</b><span>comissão + bônus</span></div>
     ${card('SITUAÇÃO', r.pago ? 'Paga' : r.travada ? 'Aguardando' : r.total > 0 ? 'A pagar' : '—', r.pago ? `em ${new Date(r.pago.em).toLocaleDateString('pt-BR')} · ${brl(r.pago.valor)}` : r.travada ? 'a comissão espera a meta' : 'a proprietária marca quando pagar')}</div>
@@ -605,6 +625,7 @@ function tRegras(el) {
     <div class="regra"><b>Bônus</b><span>${brl(g.bonus)} por meta batida no mês</span></div>
     ${g.exigirMeta ? '<div class="regra"><b>Meta do mês</b><span>A comissão só é liberada se você bater todas as metas do mês que a proprietária colocou.</span></div>' : ''}
     <div class="regra"><b>Ranking</b><span>Venda vale ${g.ptVenda || 0}, vaga ${g.ptVaga || 0} e atendimento ${g.ptAtend || 0} pontos. Você vê a sua posição e os três primeiros.</span></div>
+    ${(d.extras || []).filter(x => x.alvo > 0).map(x => `<div class="regra"><b>${esc(x.nome)}</b><span>Meta de ${x.tipo === 'valor' ? brl(x.alvo) : num(x.alvo)}${x.notaMin ? ` com nota média de pelo menos ${String(x.notaMin).replace('.', ',')}` : ''}${x.bonus ? `, vale ${brl(x.bonus)} de bônus, pago à parte` : ''}. ${esc(((window.NXMETAS && NXMETAS.TIPOS[x.tipo]) || {}).desc || '')}</span></div>`).join('')}
     <div class="regra"><b>Campanhas</b><span>Prêmios por período que a proprietária cria. Ficam à parte da comissão e do bônus.</span></div>
     <div class="regra"><b>Quando cai</b><span>Só conta pagamento de cliente confirmado. A proprietária aprova e marca como paga.</span></div></section>`;
 }
