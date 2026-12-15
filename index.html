@@ -962,15 +962,19 @@ function supChat(prot) {
 }
 async function painelIA(el) {
   if ($('#ia-p', el)) return; let antigas = false; try { const d = (await FB.db.doc('plataforma/ia').get()).data() || {}; antigas = !!(d.groqKey || d.claudeKey || d.workspace); } catch(e){self.__eng&&__eng(e)}
-  el.insertAdjacentHTML('beforeend', `<section class="panel" id="ia-p"><h2 style="margin-bottom:4px">Assistente de IA</h2><p class="hint" style="margin-top:0">As chaves da Groq e da Anthropic ficam guardadas como segredos no servidor do NEXUM RH (Cloudflare), e não no código nem no banco. Para trocar uma chave, troque o segredo no painel da Cloudflare. O servidor confere o login e limita o uso por pessoa.</p>
+  el.insertAdjacentHTML('beforeend', `<section class="panel" id="ia-p"><h2 style="margin-bottom:4px">Assistente de IA</h2><p class="hint" style="margin-top:0">As chaves da Groq e da Anthropic ficam guardadas como segredos no servidor do NEXUM RH (Cloudflare), e não no código nem no banco. Para trocar uma chave, troque o segredo no painel da Cloudflare. O servidor confere o login e limita o uso por pessoa. Se a Groq falhar, ele passa sozinho para as IAs grátis de reserva (Cloudflare Workers AI e, só no chat do site sem login, Google Gemini).</p>
     <div class="row" style="gap:8px"><button class="btn sec" id="ia-t">Testar a IA</button>${antigas ? '<button class="btn danger" id="ia-del">Apagar chaves antigas do banco</button>' : ''}</div><p class="hint" id="ia-r" style="margin:8px 0 0">${antigas ? 'Ainda há chaves antigas guardadas no banco (plataforma/ia). Elas não são mais usadas e podem ser apagadas.' : 'Nenhuma chave guardada no banco.'}</p></section>`);
   const del = $('#ia-del', el); if (del) del.onclick = async () => { try { const F = firebase.firestore.FieldValue; await FB.db.doc('plataforma/ia').set({ groqKey: F.delete(), claudeKey: F.delete(), workspace: F.delete(), atualizadoEm: new Date().toISOString() }, { merge: true }); del.remove(); $('#ia-r', el).textContent = 'Chaves antigas apagadas do banco.'; toast('Chaves antigas apagadas.'); } catch (e) { toast('Não foi possível apagar: ' + (e.code || e.message), true); } };
   $('#ia-t', el).onclick = async () => { const r0 = $('#ia-r', el); r0.textContent = 'Testando…';
-    const msg = (r) => r.ok ? 'funcionando' : r.status === 401 ? 'login recusado' : r.status === 503 ? 'sem chave no servidor' : r.status === 429 ? 'limite de uso atingido' : `erro ${r.status}`;
-    let g = 'sem conexão', c = 'sem conexão';
-    try { g = msg(await iaFetch('/ia/groq', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'openai/gpt-oss-120b', max_tokens: 20, messages: [{ role: 'user', content: 'Responda só: ok' }] }) })); } catch(e){self.__eng&&__eng(e)}
-    try { c = msg(await iaFetch('/ia/claude', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 20, messages: [{ role: 'user', content: 'Responda só: ok' }] }) })); } catch(e){self.__eng&&__eng(e)}
-    r0.textContent = `Groq: ${g}. Anthropic: ${c}.`; };
+    const VIA = { cloudflare: 'pela reserva grátis da Cloudflare', gemini: 'pela reserva grátis do Google Gemini', anthropic: 'pela reserva da Anthropic', groq: 'pela Groq (grátis)' };
+    const msg = async (r) => { if (!r.ok) return r.status === 401 ? 'login recusado' : r.status === 503 ? 'sem chave no servidor' : r.status === 429 ? 'limite de uso atingido' : `erro ${r.status}`; let j = {}; try { j = await r.json(); } catch(e){self.__eng&&__eng(e)} return 'funcionando' + (j.nexum_reserva ? ' ' + (VIA[j.nexum_reserva] || '') : '') + (j.model ? ` (${j.model})` : ''); };
+    let g = 'sem conexão', c = 'sem conexão', sd = null;
+    try { sd = await (await fetch(NEXUM_IA_URL + '/saude', { cache: 'no-store' })).json(); } catch(e){self.__eng&&__eng(e)}
+    try { g = await msg(await iaFetch('/ia/groq', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'openai/gpt-oss-120b', ...iaOpc('openai/gpt-oss-120b', 20), messages: [{ role: 'user', content: 'Responda só: ok' }] }) })); } catch(e){self.__eng&&__eng(e)}
+    try { c = await msg(await iaFetch('/ia/claude', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 20, messages: [{ role: 'user', content: 'Responda só: ok' }] }) })); } catch(e){self.__eng&&__eng(e)}
+    const lig = (v) => v ? 'ligada' : 'desligada';
+    const srv = !sd ? 'Servidor sem resposta.' : !sd.ia ? 'O servidor ainda é a versão antiga: cole o servidor novo da IA para ter os modelos novos e as reservas grátis.' : `Servidor ${sd.ia}: texto com ${sd.modelo}, fotos com ${sd.visao}. Reserva Cloudflare ${lig(sd.cloudflare)}, reserva Gemini (só sem login) ${lig(sd.gemini)}, Anthropic ${sd.claude ? 'com chave' : 'sem chave (as telas do Claude respondem pela IA grátis)'}.`;
+    r0.textContent = `Groq: ${g}. Claude: ${c}. ${srv}`; };
 }
 
 /* ---------- Pedidos do site, vencimentos e comprovante de aceite ---------- */
@@ -1458,10 +1462,12 @@ function waBadge() {
 let waStatusHTML = () => `<div id="wa-stb" class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><span class="pill" style="background:#16A34A1A;color:#15803D"><i style="width:8px;height:8px;border-radius:50%;background:#16A34A;display:inline-block"></i>Envio pelo WhatsApp da empresa</span><button class="btn ghost sm" id="wa-app">Configurar o WhatsApp Business</button></div>`;
 function waLigarStatus() { const b = $('#wa-app'); if (b) b.onclick = waConfigApp; }
 async function waChaveIA() { return 'servidor'; }
+/* opções por modelo: gpt-oss pensa pouco e não mistura o pensamento no texto (com folga de tokens); Qwen responde direto */
+const iaOpc = (m, max) => /^openai\/gpt-oss/.test(m) ? { reasoning_effort: 'low', include_reasoning: false, max_tokens: max + 400 } : /^qwen\/qwen3\.8/.test(m) ? { reasoning_effort: 'none', reasoning_format: 'hidden', max_tokens: max } : { max_tokens: max };
 async function waIA(sistema, usuario, max = 400) {
   const k = await waChaveIA(); if (!k) return null;
-  for (const modelo of ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'openai/gpt-oss-20b']) {
-    try { const r = await iaFetch('/ia/groq', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: modelo, temperature: .3, max_tokens: max, messages: [{ role: 'system', content: sistema }, { role: 'user', content: usuario }] }) });
+  for (const modelo of ['openai/gpt-oss-120b', 'qwen/qwen3.8-27b', 'openai/gpt-oss-20b']) {
+    try { const r = await iaFetch('/ia/groq', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: modelo, temperature: .3, ...iaOpc(modelo, max), messages: [{ role: 'system', content: sistema }, { role: 'user', content: usuario }] }) });
       if (r.ok) { const j = await r.json(), t = j.choices && j.choices[0] && j.choices[0].message.content; if (t) return String(t).trim(); } } catch(e){self.__eng&&__eng(e)} }
   return null;
 }
