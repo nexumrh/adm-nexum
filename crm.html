@@ -411,12 +411,13 @@ function mudou() {
   _primeira = false;
   const sr = l.filter(i => i.etapa !== 'fim' && i.ultimaDe === 'cliente').length; document.title = (sr ? `(${sr}) ` : '') + 'CRM NEXUM';
   try { if (EMBED && parent !== window) parent.postMessage({ crmnx: true, semResposta: sr }, location.origin); else if (window.opener && !window.opener.closed) window.opener.postMessage({ crmnx: true, semResposta: sr }, location.origin); } catch(e){self.__eng&&__eng(e)}
-  if ($('.app')) { desenharNav(); if (C.view === 'npay') return; if (C.view === 'kanban') desenharKanban(); else { desenharLista(); const a = atual(); if (a && $('#ch') && !$('#ch-h')) return abrir(C.sel); if (a && a.canal === 'sistema') desenharMsgs(); desenharChatTopo(); if (a) desenharPerfil(); } }
+  if ($('.app')) { desenharNav(); if (C.view === 'npay' || C.view === 'ct') return; if (C.view === 'kanban') desenharKanban(); else { desenharLista(); const a = atual(); if (a && $('#ch') && !$('#ch-h')) return abrir(C.sel); if (a && a.canal === 'sistema') desenharMsgs(); desenharChatTopo(); if (a) desenharPerfil(); } }
 }
 
 /* ---------------- casca ---------------- */
 function desenhar() {
   if (C.view === 'npay') { $('#root').innerHTML = '<div class="app npv"><nav class="nav" id="nav"></nav><section class="np" id="np"></section></div>'; desenharNav(); return desenharNpay(); }
+  if (C.view === 'ct') { $('#root').innerHTML = '<div class="app ctv"><nav class="nav" id="nav"></nav><section class="ctw" id="ct"></section></div>'; desenharNav(); return window.desenharContratos ? desenharContratos() : null; }
   $('#root').innerHTML = `<div class="app ${C.sel && C.view === 'inbox' ? 'chat' : ''} ${C.pfOculto ? 'sem-pf' : ''}"><nav class="nav" id="nav"></nav>${C.view === 'kanban' ? '<section class="kb" id="kb"></section>' : '<section class="lst" id="lst"></section><section class="ch" id="ch"></section><aside class="pf" id="pf"></aside><button class="pf-aba" id="pf-aba" title="Mostrar perfil do cliente" aria-label="Mostrar perfil do cliente">' + I('seta') + '</button>'}</div>`;
   const aba = $('#pf-aba'); if (aba) aba.onclick = () => alternarPerfil(true);
   desenharNav(); if (C.view === 'kanban') desenharKanban(); else { desenharLista(); desenharChat(); }
@@ -434,7 +435,7 @@ function desenharNav() {
   const dot = c => `<i class="dot" style="background:${c}"></i>`, meus = ab.filter(i => i.atendenteEmail === C.user.email).length, nRisco = ab.filter(i => riscoDe(i).length).length, [nRt, atrRt] = contaRetornos(), nVc = podeFin() ? vencidas().length : 0, online = membros().filter(m => m.st === 'disponivel').length, stMeu = C.meuStatus;
   const waSt = webOn() ? ['#2BD576', 'WhatsApp conectado'] : C.web.status === 'qr' && webVivo() ? ['#F5B700', 'Ler QR code do WhatsApp'] : ['#8E8BA8', 'WhatsApp desconectado'];
   el.innerHTML = `<div class="brand"><img src="${LOGO}" alt="NEXUM"><span>CRM</span></div>
-    <button data-vw="inbox" class="${C.view === 'inbox' ? 'on' : ''}">${I('inbox')}<span>Caixa de entrada</span></button><button data-vw="kanban" class="${C.view === 'kanban' ? 'on' : ''}">${I('kanban')}<span>Kanban</span></button>${podeNpay() ? `<button data-vw="npay" class="${C.view === 'npay' ? 'on' : ''}">${I('cartao')}<span>Atendimento Nexum Pay</span>${C.npayN ? `<span class="n r" title="Esperando resposta">${C.npayN}</span>` : ''}</button>` : ''}
+    <button data-vw="inbox" class="${C.view === 'inbox' ? 'on' : ''}">${I('inbox')}<span>Caixa de entrada</span></button><button data-vw="kanban" class="${C.view === 'kanban' ? 'on' : ''}">${I('kanban')}<span>Kanban</span></button>${podeNpay() ? `<button data-vw="npay" class="${C.view === 'npay' ? 'on' : ''}">${I('cartao')}<span>Atendimento Nexum Pay</span>${C.npayN ? `<span class="n r" title="Esperando resposta">${C.npayN}</span>` : ''}</button>` : ''}<button data-vw="ct" class="${C.view === 'ct' ? 'on' : ''}">${I('nota')}<span>Contratos</span></button>
     <button id="nv-meus" class="${C.f.meus ? 'on' : ''}">${I('assumir')}<span>Atribuídos a mim</span>${meus ? `<span class="n">${meus}</span>` : ''}</button>
     <button id="nv-rt">${I('calendario')}<span>Retornos</span>${nRt ? `<span class="n ${atrRt ? 'r' : ''}" title="${atrRt ? 'Tem retorno atrasado' : 'Retornos de hoje'}">${nRt}</span>` : ''}</button>
     <button id="nv-risco" class="${C.f.risco ? 'on' : ''}">${I('alerta')}<span>Clientes em risco</span>${nRisco ? `<span class="n r">${nRisco}</span>` : ''}</button>${podeFin() ? `<button id="nv-vc">${I('moeda')}<span>Cobranças vencidas</span>${nVc ? `<span class="n r">${nVc}</span>` : ''}</button>` : ''}
@@ -2218,6 +2219,7 @@ const ETAPA_RQ65 = { inscrito: 'Inscrição recebida', triagem: 'Triagem', teste
   return r; }; }
 </script>
 <script src="crm-novidades.js?v=20261214f"></script>
+<script src="crm-contratos.js?v=20261215a"></script>
 <!-- proteção: se algum texto sobrar depois daqui ao subir o arquivo, ele fica escondido -->
 <plaintext hidden style="display:none">
 
