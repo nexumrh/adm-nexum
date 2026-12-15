@@ -20,7 +20,31 @@
   .nxm-tp{font-size:11.5px;color:var(--mut,#667085)}.nxm-x{border:0;background:none;color:var(--mut,#667085);cursor:pointer;padding:4px;border-radius:8px}.nxm-x:hover{background:#FEE4E2;color:#B42318}
   .nxm-add{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.nxm-ok{position:sticky;bottom:0;z-index:5;background:var(--card,#fff);border-top:1px solid var(--line,#E3E7F1);margin:14px -16px -16px;padding:12px 16px;border-radius:0 0 16px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   .nxm-sc{overflow-x:auto}.nxm-hero{background:linear-gradient(125deg,#071431,#0E2361 55%,#1A4BD6);color:#fff;border-radius:18px;padding:18px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
-  .nxm-hero h2{margin:0 0 4px;color:#fff}.nxm-hero p{margin:0;color:#C9D6F2;font-size:13.5px;max-width:640px}.nxm-hero .btn.sec{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)}`;
+  .nxm-hero h2{margin:0 0 4px;color:#fff}.nxm-hero p{margin:0;color:#C9D6F2;font-size:13.5px;max-width:640px}.nxm-hero .btn.sec{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)}
+  .nxm-rg{border:1px solid var(--line,#E3E7F1);border-radius:18px;background:var(--card,#fff);margin-top:16px;overflow:hidden;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+  .nxm-rg-h{display:flex;gap:14px;align-items:flex-start;padding:20px 22px 16px;border-bottom:1px solid var(--line,#E3E7F1);flex-wrap:wrap}
+  .nxm-rg-h h2{margin:0 0 3px;font-size:17px}.nxm-rg-h p{margin:0;color:var(--mut,#667085);font-size:13.5px;max-width:620px}
+  .nxm-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:#EEF3FF;color:#1A5CFF}.nxm-ic svg{width:20px;height:20px}
+  .nxm-rg-b{padding:18px 22px;display:grid;gap:14px}
+  .nxm-base{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:#F6F8FC;border:1px solid var(--line,#E3E7F1);font-size:13.5px;flex-wrap:wrap}
+  .nxm-base b{font-size:15px}.nxm-base .nxm-ic{width:34px;height:34px;border-radius:10px;background:#E7F8EF;color:#0E9F5B}.nxm-base .nxm-ic svg{width:18px;height:18px}
+  .nxm-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}@media(max-width:1100px){.nxm-g{grid-template-columns:1fr 1fr}}@media(max-width:720px){.nxm-g{grid-template-columns:1fr}}
+  .nxm-c{border:1px solid var(--line,#E3E7F1);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;transition:border-color .15s,box-shadow .15s}.nxm-c:focus-within{border-color:#1A5CFF;box-shadow:0 0 0 3px rgba(26,92,255,.10)}
+  .nxm-c-h{display:flex;gap:10px;align-items:center}.nxm-c-h b{font-size:14.5px;display:block}.nxm-c-h span{font-size:12px;color:var(--mut,#667085)}.nxm-c .nxm-ic{width:34px;height:34px;border-radius:10px}.nxm-c .nxm-ic svg{width:18px;height:18px}
+  .nxm-f label{display:block;font-size:12.5px;font-weight:600;color:var(--txt,#344054);margin-bottom:5px}
+  .nxm-af{display:flex;align-items:stretch;border:1px solid var(--line,#D0D5DD);border-radius:10px;overflow:hidden;background:#fff;transition:border-color .15s}.nxm-af:focus-within{border-color:#1A5CFF}
+  .nxm-af span{display:grid;place-items:center;padding:0 11px;background:#F6F8FC;color:var(--mut,#667085);font-size:13px;font-weight:600;white-space:nowrap}
+  .nxm-af input{flex:1;min-width:0;border:0;outline:0;padding:9px 11px;font:inherit;font-size:14.5px;font-weight:600;background:transparent;color:var(--ink,#101828)}
+  .nxm-pt{display:grid;grid-template-columns:1fr 108px;gap:8px;align-items:center;font-size:13.5px}.nxm-pt+.nxm-pt{border-top:1px dashed var(--line,#E3E7F1);padding-top:8px;margin-top:8px}
+  .nxm-c small{font-size:12px;color:var(--mut,#667085);line-height:1.45;margin-top:auto}
+  .nxm-sw{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line,#E3E7F1);border-radius:14px;cursor:pointer;position:relative}
+  .nxm-sw input{position:absolute;opacity:0;width:1px;height:1px}.nxm-sw i{flex:none;width:42px;height:24px;border-radius:99px;background:#D0D5DD;position:relative;transition:background .18s;margin-top:1px}
+  .nxm-sw i:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .18s}
+  .nxm-sw input:checked+i{background:#1A5CFF}.nxm-sw input:checked+i:after{transform:translateX(18px)}.nxm-sw input:focus-visible+i{outline:2px solid #1A5CFF;outline-offset:2px}
+  .nxm-sw b{display:block;font-size:14px}.nxm-sw span{font-size:12.5px;color:var(--mut,#667085)}
+  .nxm-ex{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:#F5F3FF;color:#3B2A7A;font-size:13.5px;line-height:1.5}.nxm-ex .nxm-ic{width:30px;height:30px;border-radius:9px;background:#fff;color:#7A5AF8}.nxm-ex .nxm-ic svg{width:16px;height:16px}
+  .nxm-rg-f{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 22px;border-top:1px solid var(--line,#E3E7F1);background:#FAFBFD}.nxm-st{flex:1;font-size:13px;color:var(--mut,#667085);display:flex;align-items:center;gap:8px}
+  .nxm-st i{width:8px;height:8px;border-radius:50%;background:#98A2B3}.nxm-st.mud i{background:#E08A00}.nxm-st.mud{color:#B54708;font-weight:600}`;
   document.head.appendChild(css);
 
   const X = { mes: (window.NXM && NXM.mes) || new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 7), pessoas: [], d: null };
@@ -33,6 +57,56 @@
   const barra = (real, alvo, ok) => { const p = alvo ? Math.min(100, real / alvo * 100) : 0; return alvo ? `<div class="nxm-bar"><i><s style="width:${p}%;background:${ok ? '#0E9F5B' : p >= 80 ? '#E08A00' : '#1A5CFF'}"></s></i><b>${Math.round(alvo ? real / alvo * 100 : 0)}%</b></div>` : '<span class="nxm-tp">sem meta</span>'; };
   const ICX = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 
+  const SV = {
+    regras: '<path d="M9 5h10M9 12h10M9 19h10"/><path d="m4 5 1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/>',
+    venda: '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',
+    vaga: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
+    alvo: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+    trofeu: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+    luz: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>'
+  };
+  const svg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SV[k]}</svg>`;
+  const RK = ['vaga', 'garantia', 'bonus', 'ptVenda', 'ptVaga', 'ptAtend'];
+  const campo = (k, t, v, pre, suf, step) => `<div class="nxm-f"><label for="nm-${k}">${t}</label><div class="nxm-af">${pre ? `<span>${pre}</span>` : ''}<input id="nm-${k}" type="number" min="0" step="${step || 1}" inputmode="decimal" value="${+v || 0}">${suf ? `<span>${suf}</span>` : ''}</div></div>`;
+  const pto = (k, t, v) => `<div class="nxm-pt"><label for="nm-${k}">${t}</label><div class="nxm-af"><input id="nm-${k}" type="number" min="0" step="1" inputmode="numeric" value="${+v || 0}"><span>pts</span></div></div>`;
+  function regrasHtml(d) {
+    const r = d.regras || {};
+    const base = `${+r.pct1 || 0}% da 1ª mensalidade${+r.pctRec ? ` + ${r.pctRec}% das próximas ${r.meses || 0}` : ''}`;
+    return `<section class="nxm-rg" aria-labelledby="nm-rg-t">
+      <div class="nxm-rg-h"><span class="nxm-ic">${svg('regras')}</span><div style="flex:1;min-width:240px"><h2 id="nm-rg-t">Regras de ganho da equipe</h2><p>Valem para todas as pessoas da equipe no NEX. Cada uma vê estas regras na aba Como eu ganho do app.</p></div></div>
+      <div class="nxm-rg-b">
+        <div class="nxm-base"><span class="nxm-ic">${svg('venda')}</span><div style="flex:1;min-width:220px"><div class="nxm-tp">Comissão das vendas de planos e do Recrutamento</div><b>${esc(base)}</b></div><span class="nxm-tp">Definida nas Comissões do CRM</span></div>
+        <div class="nxm-g">
+          <div class="nxm-c"><div class="nxm-c-h"><span class="nxm-ic" style="background:#E0F2FE;color:#0B7BB5">${svg('vaga')}</span><div><b>Vagas preenchidas</b><span>Seleção para clientes</span></div></div>
+            ${campo('vaga', 'Valor por vaga preenchida', r.vaga, 'R$', '', '0.01')}${campo('garantia', 'Garantia da vaga', r.garantia, '', 'dias')}
+            <small>A comissão da vaga fica em garantia e é liberada quando o prazo termina sem o candidato sair.</small></div>
+          <div class="nxm-c"><div class="nxm-c-h"><span class="nxm-ic" style="background:#FEF0C7;color:#B54708">${svg('alvo')}</span><div><b>Bônus de metas</b><span>Vendas, vagas e atendimento</span></div></div>
+            ${campo('bonus', 'Bônus por meta batida', r.bonus, 'R$', '', '0.01')}
+            <small>Pago para cada uma dessas metas batidas no mês. As metas extras (avaliações, valor vendido e outras) têm o bônus que você coloca em cada uma e são pagas à parte.</small></div>
+          <div class="nxm-c"><div class="nxm-c-h"><span class="nxm-ic" style="background:#F4EBFF;color:#7A5AF8">${svg('trofeu')}</span><div><b>Pontos do ranking</b><span>Quanto vale cada resultado</span></div></div>
+            <div>${pto('ptVenda', 'Venda', r.ptVenda)}${pto('ptVaga', 'Vaga preenchida', r.ptVaga)}${pto('ptAtend', 'Atendimento', r.ptAtend)}</div>
+            <small>O ranking do mês soma os pontos de cada pessoa. Cada uma vê a própria posição e os três primeiros.</small></div>
+        </div>
+        <label class="nxm-sw" for="nm-x"><input type="checkbox" id="nm-x" ${r.exigirMeta ? 'checked' : ''}><i aria-hidden="true"></i><div><b>Só liberar a comissão para quem bater as metas</b><span>Ligado, a comissão do mês fica aguardando até a pessoa bater as metas de vendas, vagas e atendimento.</span></div></label>
+        <div class="nxm-ex" id="nm-exr" aria-live="polite"></div>
+      </div>
+      <div class="nxm-rg-f"><span class="nxm-st" id="nm-st"><i></i><span>Sem alterações</span></span><button class="btn sec" id="nm-rd" disabled>Desfazer</button><button class="btn" id="nm-rs" disabled>Salvar regras</button></div>
+    </section>`;
+  }
+  function ligarRegras(el, d, acao) {
+    const r0 = d.regras || {}, val = () => { const o = { exigirMeta: $('#nm-x', el).checked }; RK.forEach(k => o[k] = +$('#nm-' + k, el).value || 0); return o; };
+    const mudou = () => { const o = val(); return RK.some(k => o[k] !== (+r0[k] || 0)) || o.exigirMeta !== !!r0.exigirMeta; };
+    const pinta = () => {
+      const o = val(), m = mudou(), st = $('#nm-st', el);
+      st.classList.toggle('mud', m); st.querySelector('span').textContent = m ? 'Alterações não salvas' : 'Sem alterações';
+      $('#nm-rs', el).disabled = !m; $('#nm-rd', el).disabled = !m;
+      $('#nm-exr', el).innerHTML = `<span class="nxm-ic">${svg('luz')}</span><div><b>Exemplo com estas regras:</b> quem preenche 2 vagas e bate 2 metas no mês ganha ${brl(2 * o.vaga + 2 * o.bonus)} (2 vagas de ${brl(o.vaga)} e 2 bônus de ${brl(o.bonus)}), além da comissão das vendas. No ranking, 3 vendas e 2 vagas somam ${(3 * o.ptVenda + 2 * o.ptVaga).toLocaleString('pt-BR')} pontos.${o.exigirMeta ? ' A comissão só é liberada se a pessoa bater as metas.' : ''}</div>`;
+    };
+    [...RK.map(k => '#nm-' + k), '#nm-x'].forEach(s => { const i = $(s, el); i.addEventListener('input', pinta); i.addEventListener('change', pinta); });
+    $('#nm-rd', el).onclick = () => { RK.forEach(k => $('#nm-' + k, el).value = +r0[k] || 0); $('#nm-x', el).checked = !!r0.exigirMeta; pinta(); };
+    $('#nm-rs', el).onclick = () => { const b = $('#nm-rs', el); b.disabled = true; b.textContent = 'Salvando…'; acao({ acao: 'regras', ...val() }, 'Regras salvas. A equipe já vê no NEX.'); };
+    pinta();
+  }
   async function medirPessoa(x) {
     x.medidos = [];
     if (!x.extras.length) return;
@@ -100,9 +174,7 @@
       <section class="panel"><h2 style="margin:0 0 8px">Comissões e pagamento</h2><div class="tbl-wrap"><table><thead><tr><th>Pessoa</th><th class="n">Comissão</th><th class="n">Bônus</th><th class="n">Total</th><th class="n">Metas extras</th><th></th></tr></thead><tbody>
         ${eq.map(p => { const x = X.pessoas.find(y => y.p.email === p.email), bx = x ? bonusX(x) : 0; return `<tr><td><b>${esc(p.nome)}</b><div class="hint">${esc(P[p.papel] || '')}</div></td><td class="n">${brl(p.comissao)}</td><td class="n">${brl(p.bonus)}</td><td class="n"><b>${brl(p.total)}</b></td><td class="n">${bx ? `${brl(bx)}<div class="hint">pagar à parte</div>` : '—'}</td><td class="n">${p.pago ? `<span class="pill ok">paga ${new Date(p.pago.em).toLocaleDateString('pt-BR')}</span>` : p.travada ? `<span class="pill warn" title="${brl(p.comissao)} esperando a meta">aguardando a meta</span>` : p.total > 0 ? `<button class="btn sm" data-nmp="${esc(p.email)}">Marcar como paga</button>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="6" class="hint">Ninguém na equipe ainda.</td></tr>'}</tbody></table></div></section>
       ${d.semResp && d.semResp.length ? `<section class="panel"><h2 style="margin:0 0 4px">Vagas preenchidas sem responsável (${d.semResp.length})</h2><p class="hint" style="margin:0 0 8px">Escolha quem da equipe fez a seleção para a comissão entrar.</p><ul class="list">${d.semResp.map(x => `<li><div class="t"><div>${esc(x.oque)}</div><div>${esc(x.cliente)}${x.candidato ? ' · ' + esc(x.candidato) : ''} · ${new Date(x.data + 'T12:00').toLocaleDateString('pt-BR')}</div></div><select class="inp" data-nma="${esc(x.id)}" style="width:auto"><option value="">Quem fez a seleção?</option>${eq.map(p => `<option value="${esc(p.email)}">${esc(p.nome)}</option>`).join('')}</select></li>`).join('')}</ul></section>` : ''}
-      <section class="panel"><h2 style="margin:0 0 4px">Regras</h2><p class="hint" style="margin:0 0 8px">A porcentagem das vendas é a mesma das Comissões do CRM (hoje ${d.regras.pct1}% da 1ª mensalidade${d.regras.pctRec ? ` + ${d.regras.pctRec}% das próximas ${d.regras.meses}` : ''}).</p>
-        <div class="grid">${[['vaga', 'Por vaga preenchida (R$)'], ['garantia', 'Garantia da vaga (dias)'], ['bonus', 'Bônus por meta batida (R$)'], ['ptVenda', 'Pontos por venda'], ['ptVaga', 'Pontos por vaga'], ['ptAtend', 'Pontos por atendimento']].map(([k, t]) => `<div class="fld"><label for="nm-${k}">${t}</label><input class="inp" id="nm-${k}" type="number" min="0" value="${+d.regras[k] || 0}"></div>`).join('')}</div>
-        <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px"><label class="row" style="gap:8px"><input type="checkbox" id="nm-x" ${d.regras.exigirMeta ? 'checked' : ''}> Só liberar a comissão para quem bater as metas de vendas, vagas e atendimento</label><span class="sp" style="flex:1"></span><button class="btn" id="nm-rs">Salvar regras</button></div></section>`;
+      ${regrasHtml(d)}`;
     ligar(el);
   }
 
@@ -112,7 +184,7 @@
     $('#nm-l', el).onclick = () => navigator.clipboard.writeText(URL_NEX68).then(() => toast('Link do NEX copiado.'), () => toast('Copie manualmente: ' + URL_NEX68, true));
     $$('[data-nmp]', el).forEach(b => b.onclick = async () => { const p = eq.find(x => x.email === b.dataset.nmp); if (!(await nxConfirm(`Marcar ${brl(p.total)} como pago para ${p.nome}?`))) return; b.disabled = true; acao({ acao: 'pagar', mes: d.mes, email: p.email, valor: p.total, vendas: p.vendasValor || 0 }, 'Marcado como pago.'); });
     $$('[data-nma]', el).forEach(s2 => s2.onchange = () => { if (s2.value) acao({ acao: 'atribuir', id: s2.dataset.nma, email: s2.value }, 'Responsável salvo.'); });
-    $('#nm-rs', el).onclick = () => { const o = { acao: 'regras', exigirMeta: $('#nm-x', el).checked }; ['vaga', 'garantia', 'bonus', 'ptVenda', 'ptVaga', 'ptAtend'].forEach(k => o[k] = +$('#nm-' + k, el).value || 0); acao(o, 'Regras salvas.'); };
+    ligarRegras(el, d, acao);
     $$('[data-nxp]', el).forEach(card => ligarCard(el, card));
     const cp = $('#nm-cp', el); if (cp) cp.onclick = async () => {
       const x0 = new Date(d.mes + '-15T12:00:00'); x0.setMonth(x0.getMonth() - 1); const ant = x0.toISOString().slice(0, 7); cp.disabled = true;
