@@ -1594,7 +1594,7 @@ async function convidarReuniao(i) {
         try {
           if (tid) await FB.db.doc(`reunioesTreino/${r.id}`).update({ tids: firebase.firestore.FieldValue.arrayUnion(tid) });
           const url = `https://rh.nexumdp.com.br/reuniao.html?r=${r.id}${nome ? '&n=' + encodeURIComponent(nome) : ''}${emp ? '&e=' + encodeURIComponent(emp) : ''}${tid ? '&t=' + tid : ''}`;
-          const txt = `Olá${nome ? ', ' + nome.split(' ')[0] : ''}! Você está convidado(a) para o *${r.titulo}*, ao vivo pelo Google Meet.\n📅 ${q(r)} (horário de Brasília)\n\nConfirme a presença e entre por aqui:\n${url}\n\nO botão de entrar libera 10 minutos antes.`;
+          const txt = `Olá${nome ? ', ' + nome.split(' ')[0] : ''}! Você está convidado(a) para o *${r.titulo}*, ao vivo pelo Google Meet.\nQuando: ${q(r)} (horário de Brasília)\n\nConfirme a presença e entre por aqui:\n${url}\n\nO botão de entrar libera 10 minutos antes.`;
           if (i.canal === 'sistema') await enviarSup(i, txt); else await enviarWA(i, txt);
           fechar(); toast('Convite enviado.');
         } catch (e) { b.disabled = false; toast('Não foi possível mandar: ' + (e.code || e.message), true); }
