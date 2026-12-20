@@ -20,6 +20,8 @@
 (function () {
   'use strict';
   const D = document;
+  /* ganchos para módulos extras (equipe-extra-adm.js): cada um pode sair sozinho */
+  const X = window.EQX = window.EQX || { notif: [], central: [], wa: [], sup: [], item: [], sig: [], tick: [], topo: [] };
   const SLA = 30; // prazo de resposta (minutos) no suporte e no WhatsApp
   const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* sem espaço */ } } };
   const ok = (f) => { try { return f(); } catch (e) { return undefined; } };
@@ -117,6 +119,7 @@
     (A.rec || []).filter((x) => ok(() => recParaMim(x)) && x.em > visto && x.autorUid !== A.uid).forEach((x) => l.push({ k: 'rec:' + x.id, ic: IC.recado, tit: `Recado de ${x.autor}`, sub: String(x.texto || '').slice(0, 120), desde: x.em, urg: true, abrir: () => { ok(recadosVisto); go('central'); } }));
     if (ok(() => A.papel !== 'dono')) (A.pe || []).filter((x) => x.status !== 'pendente' && minDe(x.respondidoEm || x.em) < 4320).forEach((x) => l.push({ k: 'pe:' + x.id, ic: IC.pedido, tit: `Pedido ${ok(() => PE_ST[x.status][0]) || x.status}: ${ok(() => PE_ACOES[x.acao]) || x.acao}`, sub: `${x.empresa}${x.resposta ? ' · ' + x.resposta : ''}`, desde: x.respondidoEm || x.em, abrir: () => go('central') }));
     if (pode('empresas')) (A.tenants || []).map((t) => ({ t, s: situacao(t) })).filter((x) => (x.s.k === 'ativo' || x.s.k === 'teste') && x.s.d <= 3).forEach((x) => l.push({ k: 'ren:' + x.t.id, ic: IC.predio, tit: `${x.t.nome} ${x.s.d === 0 ? 'vence hoje' : `vence em ${x.s.d} dia${x.s.d === 1 ? '' : 's'}`}`, sub: x.s.k === 'teste' ? 'Fim do teste grátis' : 'Assinatura para renovar', abrir: () => detalhes(x.t) }));
+    X.notif.forEach((f) => ok(() => l.push(...(f() || []))));
     return l;
   }
   function abrirNotifs() {
@@ -237,6 +240,7 @@
     }
     const chip = D.getElementById('eq-chip'); if (chip) chip.classList.add('eqx-chip');
     const who = D.querySelector('.side-foot .who'), nm = meuNome(); if (who && nm && who.textContent !== nm) who.textContent = nm;
+    if (top) X.topo.forEach((f) => ok(() => f(top)));
     bottomNav(); atualizaTopo(); offline();
   }
   function offline() {
@@ -314,6 +318,7 @@
     outros.forEach((x) => cr.appendChild(x));
     const dsp = D.createElement('section'); dsp.className = 'panel eqx-dspp'; dsp.innerHTML = desempenhoHTML(); cr.appendChild(dsp);
     if (conta) cr.appendChild(conta);
+    X.central.forEach((f) => ok(() => f(c, cl, cr)));
     hero.remove(); if (plx) plx.remove();
     el.prepend(c);
     c.querySelectorAll('[data-fk]').forEach((b) => b.onclick = () => { const x = fila().find((y) => y.k === b.dataset.fk); if (x) x.abrir(); });
@@ -380,7 +385,7 @@
       <span class="eqx-wt"><span class="eqx-wl1"><b>${esc(sem ? tel(c.numero) || 'Contato sem número' : c.nome)}</b><span class="eqx-wq">${esc(ok(() => waAgo(c.atualizadoEm)) || '')}</span></span>
       <span class="eqx-wl2">${esc(sem ? 'Sem nome · confira o contato' : tel(c.numero) || 'Número oculto')}${c.empresa ? ' · ' + esc(c.empresa) : ''}</span>
       <span class="eqx-wl3">${esc(quem + String(c.ultimaMsg || ''))}</span>
-      <span class="eqx-wl4"><span class="eqx-tag" style="--c:${esc(cor)}">${esc(ok(() => WA_NOME_COL[k]) || k)}</span>${esp ? `<span class="eqx-sla ${slaCls(c.atualizadoEm)}" data-eqx-d="${esc(c.atualizadoEm || '')}">${slaTxt(c.atualizadoEm)}</span>` : ''}${esp && foraH(c.atualizadoEm) ? '<span class="eqx-tag" style="--c:#7C3AED">Fora do horário</span>' : ''}${c.pesquisa && c.pesquisa.nota ? `<span class="eqx-wr">Nota ${estrelas(c.pesquisa.nota)}</span>` : ''}<span class="eqx-wr">${c.resp && c.resp.nome ? svg(IC.pessoa, 12) + ' ' + esc(primeiro(c.resp.nome)) : 'Sem responsável'}</span>${nl ? `<i class="eqx-nlb">${nl}</i>` : ''}</span></span></button></li>`;
+      <span class="eqx-wl4"><span class="eqx-tag" style="--c:${esc(cor)}">${esc(ok(() => WA_NOME_COL[k]) || k)}</span>${esp ? `<span class="eqx-sla ${slaCls(c.atualizadoEm)}" data-eqx-d="${esc(c.atualizadoEm || '')}">${slaTxt(c.atualizadoEm)}</span>` : ''}${esp && foraH(c.atualizadoEm) ? '<span class="eqx-tag" style="--c:#7C3AED">Fora do horário</span>' : ''}${c.pesquisa && c.pesquisa.nota ? `<span class="eqx-wr">Nota ${estrelas(c.pesquisa.nota)}</span>` : ''}${X.item.map((f) => ok(() => f(c)) || '').join('')}<span class="eqx-wr">${c.resp && c.resp.nome ? svg(IC.pessoa, 12) + ' ' + esc(primeiro(c.resp.nome)) : 'Sem responsável'}</span>${nl ? `<i class="eqx-nlb">${nl}</i>` : ''}</span></span></button></li>`;
   }
   function desenhaLista() {
     const ul = D.getElementById('eqx-wl'); if (!ul) return; const l = convsFiltradas(), todas = (WA.convs || []).filter((c) => ok(() => waVisivel(c)));
@@ -391,7 +396,7 @@
     const nb = ul.querySelector('[data-wnova]'); if (nb) nb.onclick = () => waNova();
     ul.dataset.sig = assinatura();
   }
-  const assinatura = () => JSON.stringify([A.eqxWf, A.eqxWq, A.eqxWcol, WA.aberto, BASE.foraAuto, (WA.convs || []).map((c) => [c.id, c.atualizadoEm, c.naoLidas, c.coluna, c.nome, c.resp && c.resp.email, c.oculto, c.pesquisa && c.pesquisa.nota])]);
+  const assinatura = () => JSON.stringify([A.eqxWf, A.eqxWq, A.eqxWcol, WA.aberto, BASE.foraAuto, (WA.convs || []).map((c) => [c.id, c.atualizadoEm, c.naoLidas, c.coluna, c.nome, c.resp && c.resp.email, c.oculto, c.pesquisa && c.pesquisa.nota, ...X.sig.map((f) => ok(() => f(c)))])]);
   function abrirConv(id) {
     if (WA.aberto && D.getElementById('modal-root').innerHTML) closeModal();
     WA.aberto = id; waChat(id); dock(); const ul = D.getElementById('eqx-wl'); if (ul) ul.querySelectorAll('[data-wc]').forEach((b) => b.classList.toggle('on', b.dataset.wc === id));
@@ -473,6 +478,7 @@
         ligaPesquisa(dest.querySelector('.eqx-pqw'), c); baseNoChat(conv, ta, c.nome);
         setTimeout(() => { conv.scrollTop = 0; b.scrollTop = 0; }, 350);
         conferirDestinatario(m, c);
+        X.wa.forEach((f) => ok(() => f(dest, c, m, conv)));
       } catch (e) { console.warn(e); }
       return r;
     };
@@ -492,6 +498,7 @@
         conv.querySelectorAll('button').forEach((y) => { const tx = y.textContent.trim(); if (tx && !tx.replace(EMOJI, '').trim()) { y.innerHTML = svg(/\u{1F4B3}/u.test(tx) ? '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6 15h4"/>' : IC.mais, 18); if (!y.getAttribute('aria-label')) y.setAttribute('aria-label', y.title || 'Opção'); } EMOJI.lastIndex = 0; });
         ficha.querySelectorAll('[data-fsup]').forEach((y) => { if (y.dataset.fsup === prot) y.closest('li').remove(); else y.onclick = () => { closeModal(); supChat(y.dataset.fsup); }; });
         ficha.querySelectorAll('[data-fdt]').forEach((y) => y.onclick = () => { const tt = (A.tenants || []).find((z) => z.id === y.dataset.fdt); closeModal(); if (tt) detalhes(tt); });
+        X.sup.forEach((f) => ok(() => f(conv, x, m)));
       } catch (e) { console.warn(e); }
       return r;
     };
@@ -840,8 +847,11 @@
   if (typeof renderApp === 'function') { const _ra = renderApp; renderApp = function () { const r = _ra.apply(this, arguments); try { moldura(); } catch (e) { console.warn(e); } return r; }; }
   if (typeof go === 'function') { const _go = go; go = function (v) { const r = _go.apply(this, arguments); try { if (on()) { dock(); bottomNav(); const c = D.querySelector('.content'); if (c) c.classList.toggle('eqx-full', A.view === 'crm' && A.eqxWa !== 'quadro'); } } catch (e) { console.warn(e); } return r; }; }
   /* a lista do WhatsApp continua viva com a conversa aberta */
-  setInterval(() => { try { if (!on()) return; ouvirStatus(); ouvirCrm(); capturaNotas(); foraAutomatico(); statusVivo(); moldura(); slaVivo(); const ul = D.getElementById('eqx-wl'); if (ul && A.view === 'crm' && ul.dataset.sig !== assinatura()) desenhaLista(); } catch (e) { /* segue */ } }, 1500);
+  setInterval(() => { try { if (!on()) return; ouvirStatus(); ouvirCrm(); capturaNotas(); foraAutomatico(); statusVivo(); moldura(); slaVivo(); X.tick.forEach((f) => ok(f)); const ul = D.getElementById('eqx-wl'); if (ul && A.view === 'crm' && ul.dataset.sig !== assinatura()) desenhaLista(); } catch (e) { /* segue */ } }, 1500);
   setTimeout(() => { try { if (on()) { moldura(); if (A.view === 'central' || A.view === 'crm' || A.view === 'empresas') go(A.view, true); } } catch (e) { /* segue */ } }, 0);
+
+  Object.assign(X, { svg, IC, ok, on, pode, LS, minDe, tempo, iniciais, tel, primeiro, norm, meuNome, desempenho, empresaDaConv, fichaEmpresa, abrirConv, atualizaTopo, situacaoSistema, SLA, D });
+  if (X.pronto) ok(X.pronto);
 
   /* ---------------- estilo ---------------- */
   const st = D.createElement('style'); st.id = 'eqx-css';
@@ -1042,7 +1052,7 @@ html[data-theme="dark"] .eqx-dw2{background:#3A2C10;color:#F7D38C}
   .eqx-ect{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.eqx-ect>span{font-size:12.5px;color:var(--mut)}
   .eqx-ef .eqx-mps{max-width:none;flex-basis:100%}.eqx-ef .eqx-chips{flex-wrap:nowrap;overflow:auto;width:100%;padding-bottom:2px}.eqx-chip2{white-space:nowrap}
   .eqx-hello{padding:18px}.eqx-hello h2{font-size:21px}.eqx-hs{align-items:flex-start}
-  .eqx-fi{padding:10px}.eqx-fi>svg{display:none}
+  .eqx-fi{padding:10px;flex-wrap:wrap;row-gap:6px}.eqx-fi .eqx-ft{flex:1 1 calc(100% - 80px);min-width:0}.eqx-fi>svg:last-child{display:none}.eqx-fi>svg{display:none}
   .eqx-ra .btn{flex:1}
 }
 /* menu Mais (celular) */
