@@ -699,7 +699,7 @@ async function transferir(i, fila) {
 }
 function finalizar(i) {
   const enc = String((C.robo && C.robo.encerrar) || 'Atendimento finalizado. Obrigado pelo contato, {nome}! Se precisar de algo, é só mandar uma mensagem aqui. 💙').replace(/\{nome\}/g, String(i.nome).split(' ')[0]);
-  if (i.canal === 'lead') { modal('Concluir lead', '<p style="margin-top:0">Como terminou?</p>', { foot: '<button class="btn sec" data-close>Cancelar</button><button class="btn bad" data-r="perdido">Perdido</button><button class="btn ok" data-r="ganho">Virou cliente 🎉</button>', onMount: m => $$('[data-r]', m).forEach(b => b.onclick = async () => { await atualizar(i, { status: b.dataset.r, atualizadoEm: agora() }); fechar(); toast('Lead concluído.'); }) }); return; }
+  if (i.canal === 'lead') { modal('Concluir lead', '<p style="margin-top:0">Como terminou?</p>', { foot: '<button class="btn sec" data-close>Cancelar</button><button class="btn bad" data-r="perdido">Perdido</button><button class="btn ok" data-r="ganho">Virou cliente</button>', onMount: m => $$('[data-r]', m).forEach(b => b.onclick = async () => { await atualizar(i, { status: b.dataset.r, atualizadoEm: agora() }); fechar(); toast('Lead concluído.'); }) }); return; }
   modal('Finalizar atendimento', `${i.canal === 'wa' ? `<label class="row"><input type="checkbox" id="fz-av" checked> Mandar a mensagem de encerramento</label><textarea class="inp" id="fz-t" rows="3" style="margin-top:8px">${esc(enc)}</textarea>${pesquisaPronta() ? `<label class="row" style="margin-top:10px"><input type="checkbox" id="fz-pq" ${pesquisaCfg().ativo !== false ? 'checked' : ''}> ${I('estrela')} Pedir avaliação de 1 a 5 (pesquisa de satisfação)</label>` : ''}` : '<p style="margin-top:0">O cliente recebe o aviso de que o atendimento foi concluído e o convite para avaliar com estrelas.</p>'}`,
     { foot: '<button class="btn sec" data-close>Cancelar</button><button class="btn ok" id="fz-ok">Finalizar</button>', onMount: m => $('#fz-ok', m).onclick = async () => {
       try { if (i.canal === 'wa') { const av = $('#fz-av', m); const pq = $('#fz-pq', m) && $('#fz-pq', m).checked; if (pq) await atualizar(i, { pesquisa: { pendente: true, em: agora(), atendente: i.atendente || C.nome }, avaliacao: null });
@@ -1199,7 +1199,7 @@ function pintarVencidas() {
     ${l.length ? l.map(x => `<div class="rt-c ${x.atraso > 7 ? 'atr' : ''}" data-vc="${esc(x.t.id)}"><div class="rt-q"><b>${x.atraso}</b><span>dia${x.atraso === 1 ? '' : 's'}</span></div>
       <div class="rt-t"><b>${esc(x.t.nome)}</b><p>${x.ca ? `Cobrança de <b>${brl(x.ca.valor)}</b> vencida em ${fd(x.ca.vencimento)}` : `Licença vencida em ${fd(x.t.expira)}, sem cobrança aberta`}</p><span class="hint">${esc(fmtTel(x.t.telefone || '') || 'sem telefone')}${x.rec ? ` · ${x.rec.n} lembrete${x.rec.n > 1 ? 's' : ''} automático${x.rec.n > 1 ? 's' : ''} enviado${x.rec.n > 1 ? 's' : ''}` : ''}</span></div>
       <div class="rt-a"><button class="btn sec sm" data-vca="ficha">${I('ficha')}Ficha</button>${soD(x.t.telefone).length >= 10 ? `<button class="btn sm" data-vca="wa">${I('wa')}Cobrar no WhatsApp</button>` : ''}</div></div>`).join('')
-      : `<div class="vazio" style="padding:26px 0">${I('okc')}<div>Nenhuma cobrança vencida. 🎉</div></div>`}`;
+      : `<div class="vazio" style="padding:26px 0">${I('okc')}<div>Nenhuma cobrança vencida.</div></div>`}`;
   const c = $('#vc-cfg', el); if (c) c.onclick = e => { e.preventDefault(); configuracoes('cobranca'); };
   $$('[data-vc]', el).forEach(d => $$('[data-vca]', d).forEach(b => b.onclick = () => { const x = l.find(y => y.t.id === d.dataset.vc); if (b.dataset.vca === 'wa') cobrarWhats(x); else { fechar(); abrirFicha(null, x.t); } }));
 }
@@ -1395,7 +1395,7 @@ const msgEsfriando = (x, nome) => { const p = (x.f || [])[0] || ''; return `Olá
 function abrirEsfriando() {
   const l = (C.saude.esfriando || []).map(id => ({ id, ...(C.saude.empresas || {})[id] })).filter(x => x.nome).sort((a, b) => a.s - b.s);
   modal('Clientes esfriando', `<p class="hint" style="margin-top:0">Clientes pagantes com nota de uso abaixo de 40 de 100${C.saude.em ? ` (medido ${new Date(C.saude.em).toLocaleString('pt-BR').slice(0, 17)})` : ''}. Quem para de usar costuma cancelar na renovação: ligue antes.</p>
-    ${l.length ? `<div class="esf-l">${l.map(x => `<div class="esf"><div style="flex:1;min-width:0"><b>${esc(x.nome)}</b> <span class="pill risco">${x.s}/100</span><div class="hint">${(x.f || []).map(esc).join(' · ')}</div>${x.desde ? `<div class="hint">Esfriando desde ${fd(String(x.desde).slice(0, 10))}</div>` : ''}</div>${soD(x.telefone).length >= 10 ? `<button class="btn sm" data-esf="${esc(x.id)}">Chamar no WhatsApp</button>` : '<span class="hint">sem telefone</span>'}</div>`).join('')}</div>` : '<p class="hint">Nenhum cliente esfriando agora. 🎉</p>'}`,
+    ${l.length ? `<div class="esf-l">${l.map(x => `<div class="esf"><div style="flex:1;min-width:0"><b>${esc(x.nome)}</b> <span class="pill risco">${x.s}/100</span><div class="hint">${(x.f || []).map(esc).join(' · ')}</div>${x.desde ? `<div class="hint">Esfriando desde ${fd(String(x.desde).slice(0, 10))}</div>` : ''}</div>${soD(x.telefone).length >= 10 ? `<button class="btn sm" data-esf="${esc(x.id)}">Chamar no WhatsApp</button>` : '<span class="hint">sem telefone</span>'}</div>`).join('')}</div>` : '<p class="hint">Nenhum cliente esfriando agora.</p>'}`,
     { largo: true, foot: '<button class="btn sec" data-close>Fechar</button>', onMount: m => $$('[data-esf]', m).forEach(b => b.onclick = async () => {
       const x = { id: b.dataset.esf, ...(C.saude.empresas || {})[b.dataset.esf] }, t = C.tenants.find(y => y.id === x.id) || {}, d = soD(x.telefone || t.telefone), numero = d.length <= 11 ? '55' + d : d, id = 'n_' + numero;
       try { const ref = FB.db.collection('wa_conversas').doc(id), s = await ref.get(), ant = s.exists ? s.data() : {};
@@ -1446,7 +1446,7 @@ function abrirFunil() {
     const pct = (a, b) => b ? Math.round(a / b * 100) : 0, mot = {}; l.filter(x => x.status === 'perdido').forEach(x => { const k = x.motivoPerda || 'Sem motivo registrado'; mot[k] = (mot[k] || 0) + 1; });
     const mt = Object.entries(mot).sort((a, b) => b[1] - a[1]), mx = Math.max(1, ...mt.map(x => x[1]));
     const org = {}; l.forEach(x => { const k = x.origem || 'site'; org[k] = org[k] || { t: 0, g: 0 }; org[k].t++; if (x.status === 'ganho') org[k].g++; });
-    const etapa = (rot, v, base, cor) => `<div class="fn-e"><div class="fn-b" style="width:${Math.max(6, pct(v, tot || 1))}%;background:${cor}"></div><span><b>${v}</b> ${rot}${base != null ? ` · ${pct(v, base)}%` : ''}</span></div>`;
+    const etapa = (rot, v, base, cor) => `<div class="fn-e"><div class="fn-b" style="width:${v ? Math.max(3, pct(v, tot || 1)) : 0}%;background:${cor}"></div><span><b>${v}</b> ${rot}${base != null ? ` · ${pct(v, base)}%` : ''}</span></div>`;
     $('#fn-c').innerHTML = tot ? `<div class="fn">${etapa('leads recebidos', tot, null, '#1F5FE8')}${etapa('conversaram com a equipe', contato, tot, '#4F46E5')}${etapa('viraram clientes', ganho, tot, '#0F8A5F')}${etapa('perdidos', perdido, tot, '#B42318')}</div>
       <p class="hint" style="margin:8px 0 14px">${n('novo')} ainda sem contato · ${n('contato')} em conversa agora · conversão final de ${pct(ganho, ganho + perdido)}% entre os concluídos.</p>
       <h3 style="margin:0 0 8px;font-size:15px">Por que perdemos</h3>${mt.length ? `<div class="fn-m">${mt.map(([k, v]) => `<div><span>${esc(k)}</span><div class="fn-mb"><i style="width:${v / mx * 100}%"></i></div><b>${v}</b></div>`).join('')}</div>` : '<p class="hint">Nenhum lead perdido no período.</p>'}
@@ -1703,7 +1703,7 @@ function atualizarSugestao() {
 const cv36Vivo = l => !!(l && l.aoVivo && !l.aoVivo.encerrado);
 { const _il36 = itemLead; itemLead = function (l) { const i = _il36.apply(this, arguments); try { if (!l.aoVivo) return i; const c = (l.conversa || []).filter(x => x && typeof x === 'object' && ['cliente', 'equipe'].includes(x.de)), u = c[c.length - 1];
   if (u) { i.ultima = u.t; i.ultimaDe = u.de === 'cliente' ? 'cliente' : 'nos'; i.em = u.em || l.atualizadoEm || i.em; }
-  i.sub = `${cv36Vivo(l) ? '🟢 Chat ao vivo do site' : 'Chat do site encerrado'}${l.empresa ? ' · ' + l.empresa : ''}`; if (cv36Vivo(l) && i.etapa === 'fim') i.etapa = 'atendendo';
+  i.sub = `${cv36Vivo(l) ? 'Chat ao vivo do site' : 'Chat do site encerrado'}${l.empresa ? ' · ' + l.empresa : ''}`; if (cv36Vivo(l) && i.etapa === 'fim') i.etapa = 'atendendo';
 } catch(e){self.__eng&&__eng(e)} return i; }; }
 async function cv36Enviar(i, t) {
   const em = new Date().toISOString(); await FB.db.doc(`leads/${i.id}`).update({ conversa: firebase.firestore.FieldValue.arrayUnion({ de: 'equipe', t: t.slice(0, 2000), em, por: C.nome || 'Equipe NEXUM' }), atualizadoEm: em, status: (i.raw.status || 'novo') === 'novo' ? 'contato' : i.raw.status, ...(!i.raw.atendenteEmail ? { atendente: C.nome, atendenteEmail: C.user.email } : {}) });
@@ -1874,14 +1874,14 @@ window.ERRO38 = { sistema: 'CRM', ctx: () => ({ tela: 'CRM' }), token: () => (ty
   const soN = v => String(v || '').replace(/\D/g, ''), tel = soN(i.raw.whatsapp || i.tel), nm = String(i.raw.empresa || i.empresa || '').toLowerCase().trim();
   const ts = (C.tenants || []).slice().sort((a, b) => String(a.nome || '').localeCompare(String(b.nome || '')));
   const pal = ts.find(t => (tel && soN(t.telefone).slice(-8) === tel.slice(-8)) || (nm && String(t.nome || '').toLowerCase().trim() === nm)), vend = i.raw.atendenteEmail || C.user.email;
-  modal('Concluir lead', `<p style="margin-top:0">Como terminou?</p><div class="row" style="gap:8px"><button class="btn bad" id="fl-p">Perdido</button><button class="btn ok" id="fl-g">Virou cliente 🎉</button></div>
+  modal('Concluir lead', `<p style="margin-top:0">Como terminou?</p><div class="row" style="gap:8px"><button class="btn bad" id="fl-p">Perdido</button><button class="btn ok" id="fl-g">Virou cliente</button></div>
     <div id="fl-gd" hidden style="margin-top:14px"><div class="fld"><label for="fl-t">Qual empresa virou cliente?</label><select class="inp" id="fl-t"><option value="">Ainda não tem conta (vincular depois)</option>${ts.map(t => `<option value="${esc(t.id)}" ${pal && pal.id === t.id ? 'selected' : ''}>${esc(t.nome || t.id)}</option>`).join('')}</select></div>
       <div class="fld" style="margin-top:10px"><label for="fl-v">Quem vendeu</label><select class="inp" id="fl-v">${opts(membros().map(m => [m.email, m.nome]), vend)}</select></div><p class="hint" style="margin:8px 0 0">A comissão entra quando o cliente pagar.</p><div class="row end" style="margin-top:10px"><button class="btn ok" id="fl-ok">Concluir como cliente</button></div></div>`,
     { foot: '<button class="btn sec" data-close>Cancelar</button>', onMount: m => {
       $('#fl-p', m).onclick = async () => { await atualizar(i, { status: 'perdido', atualizadoEm: agora() }); fechar(); toast('Lead concluído.'); };
       $('#fl-g', m).onclick = () => { $('#fl-gd', m).hidden = false; };
       $('#fl-ok', m).onclick = async () => { const ve = $('#fl-v', m).value, mb = membros().find(x => x.email === ve) || {};
-        await atualizar(i, { status: 'ganho', atualizadoEm: agora(), ganhoEm: agora(), tid: $('#fl-t', m).value || '', vendedorEmail: ve, vendedor: mb.nome || ve }); fechar(); toast('Lead concluído como cliente. 🎉'); };
+        await atualizar(i, { status: 'ganho', atualizadoEm: agora(), ganhoEm: agora(), tid: $('#fl-t', m).value || '', vendedorEmail: ve, vendedor: mb.nome || ve }); fechar(); toast('Lead concluído como cliente.'); };
     } });
 }; }
 { const _dn60 = desenharNav; desenharNav = function () {
@@ -2102,13 +2102,13 @@ function placar62() { const m = {}; ganhosMes62().forEach(l => { const k = Strin
 function bannerVenda62(l) {
   const r = placar62(), eu = r.findIndex(x => x.email === String(l.vendedorEmail || '').toLowerCase()), quem = l.vendedor || l.atendente || 'A equipe';
   document.querySelectorAll('.vd62').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'vd62'; d.setAttribute('role', 'status');
-  d.innerHTML = `<div class="vd62-t">🎉 Venda fechada!</div><b>${esc(quem)} fechou ${esc(l.empresa || l.nome || 'um novo cliente')}</b><span>${eu >= 0 ? `${r[eu].n}ª venda de ${esc(String(quem).split(' ')[0])} no mês · ${eu + 1}º no placar` : ''}</span><div class="row" style="gap:6px;margin-top:8px"><button class="btn sm" data-p>Ver o placar</button><button class="btn ghost sm" data-x style="color:#fff">Fechar</button></div>`;
+  d.innerHTML = `<div class="vd62-t">Venda fechada!</div><b>${esc(quem)} fechou ${esc(l.empresa || l.nome || 'um novo cliente')}</b><span>${eu >= 0 ? `${r[eu].n}ª venda de ${esc(String(quem).split(' ')[0])} no mês · ${eu + 1}º no placar` : ''}</span><div class="row" style="gap:6px;margin-top:8px"><button class="btn sm" data-p>Ver o placar</button><button class="btn ghost sm" data-x style="color:#fff">Fechar</button></div>`;
   document.body.appendChild(d); d.querySelector('[data-p]').onclick = () => { d.remove(); abrirPlacar62(); }; d.querySelector('[data-x]').onclick = () => d.remove(); setTimeout(() => d.remove(), 12000);
 }
 function abrirPlacar62() {
-  const r = placar62(), tot = r.reduce((s, x) => s + x.n, 0), max = Math.max(1, ...r.map(x => x.n)), med = ['🥇', '🥈', '🥉'];
+  const r = placar62(), tot = r.reduce((s, x) => s + x.n, 0), max = Math.max(1, ...r.map(x => x.n)), med = ['1º', '2º', '3º'];
   modal(`Placar de vendas · ${new Date().toLocaleDateString('pt-BR', { month: 'long' })}`, `<div class="mt" style="margin:0 0 12px"><div><b>${tot}</b><span>vendas no mês</span></div><div><b>${r.length}</b><span>vendedores com venda</span></div></div>
-    ${r.length ? r.map((x, i) => `<div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line2)"><span style="width:28px;text-align:center;font-size:${i < 3 ? 20 : 14}px">${med[i] || (i + 1) + 'º'}</span><div style="flex:1;min-width:0"><b>${esc(x.nome)}</b><div style="height:8px;border-radius:8px;background:var(--line2);margin-top:5px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round(x.n / max * 100)}%;background:${i === 0 ? '#FBBF24' : 'var(--pri)'}"></i></div></div><b style="font-size:18px">${x.n}</b></div>`).join('')
+    ${r.length ? r.map((x, i) => `<div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line2)"><span style="width:28px;text-align:center;font-size:${i < 3 ? 16 : 14}px;font-weight:800;color:${i === 0 ? '#B7791F' : 'var(--mut)'}">${med[i] || (i + 1) + 'º'}</span><div style="flex:1;min-width:0"><b>${esc(x.nome)}</b><div style="height:8px;border-radius:8px;background:var(--line2);margin-top:5px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round(x.n / max * 100)}%;background:${i === 0 ? '#FBBF24' : 'var(--pri)'}"></i></div></div><b style="font-size:18px">${x.n}</b></div>`).join('')
       : `<div class="vazio" style="padding:22px 0">${I('estrela')}<div>Nenhuma venda fechada neste mês ainda.<br>Ao concluir um lead como "Virou cliente", a venda entra no placar.</div></div>`}
     <label class="row" style="gap:8px;margin-top:14px"><input type="checkbox" id="pl-som" ${PLC62.som ? 'checked' : ''}> Tocar a comemoração quando alguém fechar uma venda</label>`,
     { foot: '<button class="btn sec" data-close>Fechar</button>', onMount: m => { $('#pl-som', m).onchange = e => { PLC62.som = e.target.checked; try { localStorage.setItem('crm:somVenda', PLC62.som ? '1' : '0'); } catch(x){self.__eng&&__eng(x)} if (PLC62.som) fanfarra62(); }; } });
@@ -2147,7 +2147,7 @@ function tempLead65(l) {
   const parado = Math.max(0, Math.floor(h / 24) - 2); if (parado) { p -= Math.min(40, parado * 3); motivos.push(`${Math.floor(h / 24)} dias sem resposta`); }
   p = Math.max(0, Math.min(100, Math.round(p))); return { p, k: p >= 60 ? 'quente' : p >= 35 ? 'morno' : 'frio', motivos };
 }
-const TEMP65 = { quente: ['🔥 Quente', '#B42318', '#FBE7E7'], morno: ['🌤 Morno', '#A86A12', '#FBF1DF'], frio: ['❄ Frio', '#0B47D6', '#E8F0FF'] };
+const TEMP65 = { quente: ['Quente', '#B42318', '#FBE7E7'], morno: ['Morno', '#A86A12', '#FBF1DF'], frio: ['Frio', '#0B47D6', '#E8F0FF'] };
 { const _il65 = itemLead; itemLead = function (l) { const i = _il65.apply(this, arguments); try { const t = tempLead65(l); if (t) { i.temp = t.p; i.tags = [TEMP65[t.k][0], ...(i.tags || []).filter(x => !/Quente|Morno|Frio/.test(x))]; } } catch(e){self.__eng&&__eng(e)} return i; }; }
 { const _iw65 = itemWA; itemWA = function (c) { const i = _iw65.apply(this, arguments); try { const l = c.leadId && (C.leads || []).find(x => x.id === c.leadId); const t = l && tempLead65(l); if (t) { i.temp = t.p; i.tags = [TEMP65[t.k][0], ...(i.tags || []).filter(x => !/Quente|Morno|Frio/.test(x))]; } } catch(e){self.__eng&&__eng(e)} return i; }; }
 (function () { const st = document.createElement('style'); st.textContent = `.tp65{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}.rq65 li{align-items:flex-start}.rq65 .tx{white-space:pre-wrap;font-size:13px;background:var(--line2,#F4F4F8);border-radius:10px;padding:8px 10px;margin-top:6px}`; document.head.appendChild(st); })();
@@ -2221,6 +2221,7 @@ const ETAPA_RQ65 = { inscrito: 'Inscrição recebida', triagem: 'Triagem', teste
 <script src="crm-novidades.js?v=20261214f"></script>
 <script src="crm-contratos.js?v=20261215a"></script>
 <script src="crm-fidelidade.js?v=20261215a"></script>
+<script src="crm-areas.js?v=20261220a"></script>
 <!-- proteção: se algum texto sobrar depois daqui ao subir o arquivo, ele fica escondido -->
 <plaintext hidden style="display:none">
 
