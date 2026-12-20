@@ -11,8 +11,8 @@
 (function () {
   if (typeof desenharPerfil !== 'function') return;
   const SIS = { rh: ['NEXUM RH', 'NEXUM_RH'], nexumcell: ['NexumCell', 'NEXUMCELL'], datacon: ['DATACON', 'DATACON'] };
-  const PLANOS_RH = { essencial: 'Ponto Essencial', profissional: 'Profissional', empresa: 'Empresa' };
-  const PADRAO = { NEXUM_RH: { tipo: 'planos', meses: 12, planos: [{ k: 'essencial', nome: 'Ponto Essencial', cheio: 99, fiel: 89 }, { k: 'profissional', nome: 'Profissional', cheio: 299, fiel: 269 }, { k: 'empresa', nome: 'Empresa', cheio: 499, fiel: 449 }] }, NEXUMCELL: { tipo: 'percentual', meses: 12, descontoPct: 10 }, DATACON: { tipo: 'percentual', meses: 12, descontoPct: 10 } };
+  const PLANOS_RH = { essencial: 'Ponto Essencial', profissional: 'Profissional', empresa: 'Empresarial' };
+  const PADRAO = { NEXUM_RH: { tipo: 'planos', meses: 12, planos: [{ k: 'essencial', nome: 'Ponto Essencial', cheio: 189, fiel: 149 }, { k: 'profissional', nome: 'Profissional', cheio: 349, fiel: 299 }, { k: 'empresa', nome: 'Empresarial', cheio: 589, fiel: 539 }] }, NEXUMCELL: { tipo: 'percentual', meses: 12, descontoPct: 10 }, DATACON: { tipo: 'percentual', meses: 12, descontoPct: 10 } };
   const PAY = 'https://pay.nexumdp.com.br/';
   const ICF = '<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-2.6 5 2.6-1.5-7"/>', ICM = '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>', ICC = '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>';
   const Ic = p => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;

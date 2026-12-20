@@ -438,9 +438,9 @@ const LINK_PAGAMENTO = '';
 const SEGREDO = ''; /* as chaves agora são geradas no servidor da NEXUM (worker nexum-rh) */
 
 const PLANOS = {
-  essencial:    { nome: 'Ponto Essencial', limite: 10,  preco: 99 },
-  profissional: { nome: 'Profissional', limite: 50,    preco: 299 },
-  empresa:      { nome: 'Empresa',      limite: 99999, preco: 499 }
+  essencial:    { nome: 'Ponto Essencial', limite: 10,  preco: 189 },
+  profissional: { nome: 'Profissional', limite: 50,    preco: 349 },
+  empresa:      { nome: 'Empresarial',  limite: 99999, preco: 589 }
 };
 const COLS = ['colab', 'ponto', 'ferias', 'folhas', 'ocorr', 'users', 'audit', 'avisos', 'solic', 'docs', 'metas', 'pesq', 'chat', 'bh', 'assin', 'holerites', 'acessos', 'faces', 'bioFalhas', 'adiant', 'vagas', 'cands', 'admis', 'agenda', 'templates'];
 const FB_ON = !!FIREBASE_CONFIG.apiKey && typeof firebase !== 'undefined' && location.protocol !== 'file:';
@@ -978,7 +978,7 @@ async function painelIA(el) {
 }
 
 /* ---------- Pedidos do site, vencimentos e comprovante de aceite ---------- */
-const NOME_PL = { essencial: 'Essencial', profissional: 'Profissional', empresa: 'Empresa', recrutamento: 'Só Recrutamento' };
+const NOME_PL = { essencial: 'Essencial', profissional: 'Profissional', empresa: 'Empresarial', recrutamento: 'Só Recrutamento' };
 const soD = v => String(v || '').replace(/\D/g, '');
 function linkWa(tel, txt) { const n = soD(tel); return n.length >= 10 ? `https://wa.me/55${n}?text=${encodeURIComponent(txt)}` : ''; }
 function vPed(el) {
@@ -1855,7 +1855,7 @@ function painelLeadsSup(el) {
 { const _ra8 = renderApp; renderApp = function () { const r = _ra8.apply(this, arguments); try { badgeLeads(); } catch(e){self.__eng&&__eng(e)} return r; }; }
 
 /* ---------- Links fixos do Mercado Pago (aparecem na aba Plano do RH dos clientes) ---------- */
-const MP_PLANOS = [['essencial', 'Essencial'], ['profissional', 'Profissional'], ['empresa', 'Empresa'], ['recrutamento', 'Recrutamento e Seleção (adicional)']], MP_MESES = [1, 3, 6, 12];
+const MP_PLANOS = [['essencial', 'Essencial'], ['profissional', 'Profissional'], ['empresa', 'Empresarial'], ['recrutamento', 'Recrutamento e Seleção (adicional)']], MP_MESES = [1, 3, 6, 12];
 async function painelLinksMP(el) {
   if (A.papel !== 'dono' || $('#mpl-p', el)) return; let mp = {};
   try { const s = await FB.db.doc('plataforma/mp').get(); mp = s.exists ? s.data() : {}; } catch(e){self.__eng&&__eng(e)}
@@ -2384,7 +2384,7 @@ setInterval(() => { try { if (FB_ON && A.user) { g16Ouvir(); plantaoAtribuir(); 
    nunca neste arquivo. Links de pagamento também pelo chat do suporte.
    ===================================================================== */
 const ASAAS_ST = { PENDING: ['warn', 'Aguardando'], RECEIVED: ['ok', 'Pago'], CONFIRMED: ['ok', 'Pago'], OVERDUE: ['bad', 'Vencida'], DELETED: ['', 'Cancelada'], REFUNDED: ['', 'Estornada'] };
-const ASAAS_PRECO = { essencial: 99, profissional: 299, empresa: 499, recrutamento: 289 };
+const ASAAS_PRECO = { essencial: 189, profissional: 349, empresa: 589, recrutamento: 289 };
 A.cob = A.cob || null; A.asaasCfg = A.asaasCfg || null;
 function asaasUrl() { let l = ''; try { l = localStorage.getItem('nx:asaasUrl') || ''; } catch(e){self.__eng&&__eng(e)} return ((A.asaasCfg && A.asaasCfg.conector) || l || '').replace(/\/+$/, ''); }
 async function asaasCall(rota, body, url) {
@@ -2626,7 +2626,7 @@ setInterval(() => { try { if (FB_ON && A.user && !A._l20) { A._l20 = true; FB.db
   catch (e) { toast('Não foi possível enviar: ' + (e.code || e.message), true); return false; } }; }
 </script>
 <script>
-/* Plano Ponto Essencial (R$ 99): só ponto. Clientes antigos do Essencial podem continuar com tudo. */
+/* Plano Ponto Essencial (R$ 189): só ponto. Clientes antigos do Essencial podem continuar com tudo. */
 try { PLANOS.essencial.nome = 'Ponto Essencial'; NOME_PL.essencial = 'Ponto Essencial'; const m = MP_PLANOS.find(x => x[0] === 'essencial'); if (m) m[1] = 'Ponto Essencial'; } catch(e){self.__eng&&__eng(e)}
 async function marcarCompleto(ids, valor) {
   for (const id of ids) await FB.db.doc(`tenants/${id}`).update({ completo: valor });
@@ -2635,7 +2635,7 @@ async function marcarCompleto(ids, valor) {
 if (typeof vEmpresas === 'function') { const _ve = vEmpresas; vEmpresas = function (el) { _ve.apply(this, arguments); try {
   if (!A.carregado) return;
   const antigos = A.tenants.filter(t => t.plano === 'essencial' && !t.trial && !t.completoDef && (t.criadoEm || '') < '2026-10-14');
-  if (antigos.length && !$('#pe-ant', el)) { el.insertAdjacentHTML('afterbegin', `<section class="panel" id="pe-ant" style="border-color:var(--warn,#d97706)"><div class="row" style="gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:240px"><b>${antigos.length} cliente(s) do Essencial antigo</b><div class="hint">O plano de R$ 99 agora é o Ponto Essencial (só ponto). Quem já pagava pelo Essencial com tudo pode continuar com todos os recursos: ${antigos.slice(0, 6).map(t => esc(t.nome)).join(', ')}${antigos.length > 6 ? '…' : ''}.</div></div><button class="btn sec" id="pe-nao">Passar para só ponto</button><button class="btn" id="pe-sim">Manter com tudo</button></div></section>`);
+  if (antigos.length && !$('#pe-ant', el)) { el.insertAdjacentHTML('afterbegin', `<section class="panel" id="pe-ant" style="border-color:var(--warn,#d97706)"><div class="row" style="gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:240px"><b>${antigos.length} cliente(s) do Essencial antigo</b><div class="hint">O plano de R$ 189 agora é o Ponto Essencial (só ponto). Quem já pagava pelo Essencial com tudo pode continuar com todos os recursos: ${antigos.slice(0, 6).map(t => esc(t.nome)).join(', ')}${antigos.length > 6 ? '…' : ''}.</div></div><button class="btn sec" id="pe-nao">Passar para só ponto</button><button class="btn" id="pe-sim">Manter com tudo</button></div></section>`);
     $('#pe-sim', el).onclick = async () => { try { await marcarCompleto(antigos.map(t => t.id), true); toast('Pronto: continuam com todos os recursos.'); go('empresas'); } catch (e) { toast('Não foi possível salvar: ' + (e.message || e), true); } };
     $('#pe-nao', el).onclick = () => confirmar(`Estas ${antigos.length} empresa(s) passam a ver só o ponto. Continuar?`, async () => { try { await marcarCompleto(antigos.map(t => t.id), false); toast('Pronto: agora são Ponto Essencial.'); go('empresas'); } catch (e) { toast('Não foi possível salvar: ' + (e.message || e), true); } }, 'Passar para só ponto'); }
   $$('tbody tr', el).forEach(tr => { const b = tr.querySelector('[data-dt]'); if (!b) return; const t = A.tenants.find(x => x.id === b.dataset.dt); if (!t || t.plano !== 'essencial') return;
@@ -2736,7 +2736,7 @@ async function painelPrevisao(el) {
   const recebido = (A.pag || []).filter(p => (p.data || '').startsWith(mes)).reduce((s, p) => s + num(p.valor), 0);
   const renov = ts.filter(t => !t.trial && !t.bloqueado && t.expira >= hj && t.expira <= fim).map(t => { const risco = pedido.has(t.id) ? 1 : esfr.has(t.id) ? 0.5 : 0.05; return { t, v: preco(t), p: 1 - risco, risco, motivo: pedido.has(t.id) ? 'pediu cancelamento' : esfr.has(t.id) ? 'uso caindo' : '' }; });
   const novos = ts.filter(t => (t.criadoEm || '') >= iso(addD(h, -90))), conv = novos.length >= 5 ? novos.filter(t => !t.trial).length / novos.length : 0.3;
-  const testes = ts.filter(t => t.trial && t.expira >= hj && t.expira <= fim).map(t => ({ t, v: preco(t) || (PLANOS.essencial || {}).preco || 99, p: conv }));
+  const testes = ts.filter(t => t.trial && t.expira >= hj && t.expira <= fim).map(t => ({ t, v: preco(t) || (PLANOS.essencial || {}).preco || 189, p: conv }));
   const espRen = renov.reduce((s, x) => s + x.v * x.p, 0), espTes = testes.reduce((s, x) => s + x.v * x.p, 0), prev = recebido + espRen + espTes;
   const otim = recebido + renov.reduce((s, x) => s + (x.risco === 1 ? 0 : x.v), 0) + testes.reduce((s, x) => s + x.v, 0), pess = recebido + renov.filter(x => !x.motivo).reduce((s, x) => s + x.v, 0);
   const risco = renov.filter(x => x.motivo).sort((a, b) => b.v - a.v);
@@ -4287,7 +4287,7 @@ function ligarEnvioRs57(m, p, tk) {
    ===================================================================== */
 { const _vu57 = vUpgrade36; vUpgrade36 = async function (el) { await _vu57.apply(this, arguments); if (A.view !== 'upgrade') return;
   let l = []; try { l = (await FB.db.collection('upgradeOfertas').get()).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => String(b.criadaEm || '').localeCompare(String(a.criadaEm || ''))); } catch(e){self.__eng&&__eng(e)}
-  const NM = { essencial: 'Ponto Essencial', profissional: 'Profissional', empresa: 'Empresa' }, ST = { enviada: ['warn', 'Enviada'], aceita: ['ok', 'Aceita'], recusada: ['bad', 'Recusada'] };
+  const NM = { essencial: 'Ponto Essencial', profissional: 'Profissional', empresa: 'Empresarial' }, ST = { enviada: ['warn', 'Enviada'], aceita: ['ok', 'Aceita'], recusada: ['bad', 'Recusada'] };
   const ac = l.filter(x => x.status === 'aceita'), ganho = ac.reduce((s, x) => s + ((+x.precoPara || 0) - (+x.precoDe || 0)), 0);
   el.insertAdjacentHTML('afterbegin', `<section class="panel"><div class="row" style="gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:260px"><h2 style="margin:0 0 4px">Propostas automáticas (todo dia 1º)</h2><p class="hint" style="margin:0">Quem está perto do limite de funcionários recebe a proposta do próximo plano no sistema, por e-mail e WhatsApp, com o link para baixar em PDF e aceitar com assinatura. Aceitou, o plano muda sozinho.</p></div><button class="btn sec" id="up57-r">Mandar agora</button></div>
     <div class="kpis" style="margin:12px 0 0"><div class="kpi"><b>${l.filter(x => x.status === 'enviada').length}</b><span>aguardando resposta</span></div><div class="kpi"><b>${ac.length}</b><span>aceitas</span></div><div class="kpi"><b>${brl(ganho)}</b><span>a mais por mês com as aceitas</span></div></div>
@@ -4309,15 +4309,15 @@ ICO.fid = '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5
 { const _go57f = go; go = function (v, ms) { if (v !== 'fid') return _go57f.apply(this, arguments); if (!podeVer('fid')) return _go57f.call(this, 'geral');
   A.view = 'fid'; $$('.side .nav button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === 'fid')); const sd = $('#side'); if (sd) sd.classList.remove('open'); $('#t-view').textContent = 'Plano Fidelidade';
   try { abrirGrupoMenu('FINANCEIRO', true); } catch(e){self.__eng&&__eng(e)} const el = $('#view'); el.innerHTML = '<div class="panel empty">Carregando…</div>'; vFid57(el).catch(e => { el.innerHTML = `<div class="panel empty"><b>Não foi possível carregar</b>${esc(e.code || e.message)}. Publique as regras novas do Firestore.</div>`; }); }; }
-const FID57 = { meses: 12, precos: { essencial: 89, profissional: 269, empresa: 449 }, negativarAuto: true, diasNotificar: 30, diasNegativar: 10 };
+const FID57 = { meses: 12, precos: { essencial: 149, profissional: 299, empresa: 539 }, negativarAuto: true, diasNotificar: 30, diasNegativar: 10 };
 const fidMulta57 = (f, hoje) => { if (!f || !f.fim || f.encerradaEm || f.fim < hoje) return { meses: 0, valor: 0, usados: f && f.meses || 0 }; const a = new Date(f.inicio + 'T12:00:00Z'), h = new Date(hoje + 'T12:00:00Z'); const us = Math.max(0, (h.getUTCFullYear() - a.getUTCFullYear()) * 12 + h.getUTCMonth() - a.getUTCMonth() + (h.getUTCDate() >= a.getUTCDate() ? 1 : 0)), rest = Math.max(0, (+f.meses || 12) - us); return { meses: rest, usados: us, valor: Math.round(rest * (+f.descontoMensal || 0) * 100) / 100 }; };
 async function vFid57(el) {
   const [cs, ts, mul, ads] = await Promise.all([FB.db.doc('plataforma/fidelidade').get(), FB.db.collection('tenants').get(), FB.db.collection('cobrancas').where('tipo', '==', 'multa').get(), FB.db.collection('fidelidadeAdesoes').get()]);
   const cfg = { ...FID57, ...(cs.exists ? cs.data() : {}) }; cfg.precos = { ...FID57.precos, ...((cs.exists && cs.data().precos) || {}) };
-  const P = { essencial: (PLANOS.essencial || {}).preco || 99, profissional: (PLANOS.profissional || {}).preco || 299, empresa: (PLANOS.empresa || {}).preco || 499 }, hj = iso(hoje());
+  const P = { essencial: (PLANOS.essencial || {}).preco || 189, profissional: (PLANOS.profissional || {}).preco || 349, empresa: (PLANOS.empresa || {}).preco || 589 }, hj = iso(hoje());
   const tens = ts.docs.map(d => ({ id: d.id, ...d.data() })), fiel = tens.filter(t => t.fidelidade), multas = mul.docs.map(d => ({ id: d.id, ...d.data() })), adesoes = ads.docs.map(d => ({ id: d.id, ...d.data() }));
   const canc = new Set((A.canc || []).filter(c => c.status === 'pedido').map(c => c.tid || c.id));
-  const NM = { essencial: 'Ponto Essencial', profissional: 'Profissional', empresa: 'Empresa' }, ativos = fiel.filter(t => !t.fidelidade.encerradaEm && t.fidelidade.fim >= hj);
+  const NM = { essencial: 'Ponto Essencial', profissional: 'Profissional', empresa: 'Empresarial' }, ativos = fiel.filter(t => !t.fidelidade.encerradaEm && t.fidelidade.fim >= hj);
   const stMulta = m => !m ? '' : ['RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH'].includes(m.status) ? '<span class="pill ok">Multa paga</span>' : m.status === 'DELETED' ? '<span class="pill">Cancelada</span>' : m.negativacao && m.negativacao.id ? '<span class="pill bad">Negativado (Serasa)</span>' : m.negativacao && m.negativacao.erro ? `<span class="pill bad" title="${esc(m.negativacao.erro)}">Erro ao negativar</span>` : m.notificacaoNeg ? `<span class="pill bad">Notificado · negativa em ${fd(m.notificacaoNeg.prazo)}</span>` : m.status === 'OVERDUE' ? '<span class="pill warn">Multa em atraso</span>' : '<span class="pill warn">Multa em aberto</span>';
   el.innerHTML = `<section class="panel"><div class="row" style="gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:260px"><h2 style="margin:0 0 4px">Plano Fidelidade (${cfg.meses} meses)</h2><p class="hint" style="margin:0">O cliente ganha desconto em troca de ficar ${cfg.meses} meses. Se sair antes, paga a multa proporcional ao desconto e aos meses que faltam. A multa é cobrada sozinha por e-mail e WhatsApp; sem pagamento, depois de ${cfg.diasNotificar} dias vai a notificação e, ${cfg.diasNegativar} dias depois, a negativação no Serasa pelo Asaas.</p></div><button class="btn" id="f57-of">Oferecer fidelidade</button><button class="btn sec" id="f57-cfg">Preços e regras</button></div>
     <div class="kpis" style="margin:12px 0 0">${['essencial', 'profissional', 'empresa'].map(k => `<div class="kpi"><b>${brl(cfg.precos[k])}</b><span>${NM[k]} fidelidade (cheio ${brl(P[k])})</span></div>`).join('')}<div class="kpi"><b>${ativos.length}</b><span>clientes na fidelidade</span></div></div></section>
