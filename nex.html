@@ -12,7 +12,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="nex-metas.js?v=20261215b"></script>
+<script src="nex-metas.js?v=20261220a"></script>
 <style>
 :root{--azul:#1A5CFF;--azul2:#4F86FF;--navy:#0A1733;--navy2:#13265C;--muted:#5B6B8C;--line:#E3E7F1;--bg:#F2F4FA;--ok:#0E9F5B;--ok-s:#E3F6EC;--warn:#E08A00;--warn-s:#FFF1DA;--bad:#D93A3A;--bad-s:#FDE8E8;--pri-s:#EAF0FF;--sh:0 1px 2px rgba(10,23,51,.04),0 10px 30px -18px rgba(10,23,51,.22)}
 *{box-sizing:border-box}html,body{margin:0}body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--navy);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
@@ -303,15 +303,18 @@ function anel(p, cor, tam, txt, fundo) { const sw = tam > 100 ? 13 : 7, r = tam 
 function casca() {
   const d = N.d, meses = []; for (let k = 0; k < 12; k++) { const x = new Date(); x.setDate(15); x.setMonth(x.getMonth() - k); meses.push(x.toISOString().slice(0, 7)); }
   if (!meses.includes(d.mes)) meses.unshift(d.mes);
-  const nv = (k, t, i) => `<button class="nv ${N.tab === k ? 'on' : ''}" data-ab2="${k}" ${N.tab === k ? 'aria-current="page"' : ''}>${IC[i]}${t}${k === 'camp' ? '<span class="bd2" data-campn hidden></span>' : ''}</button>`;
-  const bn = [['meu', 'Painel', 'casa'], ['bonus', 'Bônus', 'presente'], ['com', 'Comissões', 'carteira'], ['rank', 'Ranking', 'trofeu']];
+  const nv = (k, t, i) => `<button class="nv ${N.tab === k ? 'on' : ''}" data-ab2="${k}" ${N.tab === k ? 'aria-current="page"' : ''}>${IC[i] || ''}${t}${k === 'camp' ? '<span class="bd2" data-campn hidden></span>' : ''}</button>`;
+  // grupos do menu: o mês (metas e ganhos), o dia a dia (lançar, ponto, avisos, acessos, contrato) e o resto
+  const G1 = ['meu', 'bonus', 'com', 'rank'], G2 = ['lanc', 'ponto', 'avisos', 'acessos', 'contrato'], gr = l => ABAS.filter(a => l.includes(a[0])), resto = ABAS.filter(a => !G1.includes(a[0]) && !G2.includes(a[0]));
+  const bn = ABAS.some(a => a[0] === 'lanc') ? [['meu', 'Painel', 'casa'], ['lanc', 'Lançar', 'lanc'], ['ponto', 'Ponto', 'relogio'], ['bonus', 'Bônus', 'presente']] : [['meu', 'Painel', 'casa'], ['bonus', 'Bônus', 'presente'], ['com', 'Comissões', 'carteira'], ['rank', 'Ranking', 'trofeu']];
+  const fora = ABAS.filter(a => !bn.some(b => b[0] === a[0]));
   $('#root').innerHTML = `<div class="app"><aside class="side" aria-label="Menu"><div class="logo"><img src="nex-marca.webp" alt="NEX" style="height:34px;width:auto"></div>
-    <div class="gr">MEU MÊS</div>${ABAS.slice(0, 4).map(a => nv(...a)).join('')}<div class="gr">MAIS</div>${ABAS.slice(4).map(a => nv(...a)).join('')}
+    <div class="gr">MEU MÊS</div>${gr(G1).map(a => nv(...a)).join('')}${gr(G2).length ? `<div class="gr">DIA A DIA</div>${gr(G2).map(a => nv(...a)).join('')}` : ''}<div class="gr">MAIS</div>${resto.map(a => nv(...a)).join('')}
     <div class="eu"><div class="av" style="background:${cor(d.eu.nome)}">${esc(ini(d.eu.nome))}</div><div style="min-width:0"><b style="font-size:13.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(d.eu.nome)}</b><div style="font-size:12px;color:#9FB1DA">${esc(PAPEL[d.eu.papel] || 'Equipe NEXUM')}</div></div></div><button class="sair" id="sair">${IC.sair}Sair</button></aside>
     <main class="main" id="cv"><div class="mlogo"><img src="nex-marca.webp" alt="NEX" style="height:28px;width:auto"><button id="sair2">Sair</button></div>
       <div class="top"><div><h1 id="tt"></h1><p id="ts"></p><div class="chips" id="tc"></div></div><div class="dir">${N.quem ? '<button class="btn sec sm" id="volta">Voltar para a equipe</button>' : ''}<select class="sel" id="mes" aria-label="Mês">${meses.map(m => `<option value="${m}"${m === d.mes ? ' selected' : ''}>${esc(mesNome(m))}</option>`).join('')}</select></div></div><div id="corpo" class="fade"></div></main></div>
-    <nav class="bnav" aria-label="Menu">${bn.map(([k, t, i]) => `<button data-ab2="${k}" class="${N.tab === k ? 'on' : ''}">${IC[i]}${t}</button>`).join('')}<button id="bmais" class="${ABAS.slice(4).some(a => a[0] === N.tab) ? 'on' : ''}">${IC.mais}Mais</button></nav>
-    <div class="sheet" id="sheet"><div class="sh" role="dialog" aria-label="Mais opções">${ABAS.slice(4).map(([k, t, i]) => `<button data-ab2="${k}" class="${N.tab === k ? 'on' : ''}">${IC[i]}${t}</button>`).join('')}<button id="sair3">${IC.sair}Sair</button></div></div>`;
+    <nav class="bnav" aria-label="Menu">${bn.map(([k, t, i]) => `<button data-ab2="${k}" class="${N.tab === k ? 'on' : ''}">${IC[i] || ''}${t}</button>`).join('')}<button id="bmais" class="${fora.some(a => a[0] === N.tab) ? 'on' : ''}">${IC.mais}Mais</button></nav>
+    <div class="sheet" id="sheet"><div class="sh" role="dialog" aria-label="Mais opções">${fora.map(([k, t, i]) => `<button data-ab2="${k}" class="${N.tab === k ? 'on' : ''}">${IC[i] || ''}${t}</button>`).join('')}<button id="sair3">${IC.sair}Sair</button></div></div>`;
   $('#sair').onclick = $('#sair2').onclick = $('#sair3').onclick = () => FB.auth.signOut();
   $('#mes').onchange = e => { N.mes = e.target.value; carregar(); };
   const vt = $('#volta'); if (vt) vt.onclick = () => { N.quem = ''; carregar(); };
@@ -330,7 +333,7 @@ const semMetas = () => `<div class="card aviso-vazio">${svgI('alvo', '#1A5CFF', 
 
 function pintarMeu() {
   const el = $('#corpo'); if (!el) return;
-  const T = { meu: tMeu, bonus: tBonus, com: tCom, rank: tRank, camp: tCamp, fim: tFim, conq: tConq, regras: tRegras };
+  const T = Object.assign({ meu: tMeu, bonus: tBonus, com: tCom, rank: tRank, camp: tCamp, fim: tFim, conq: tConq, regras: tRegras }, window.NEX_TABS || {});
   (T[N.tab] || tMeu)(el);
   if (N.tab !== 'camp') campanhasAviso();
 }
@@ -519,7 +522,7 @@ const erroFs = e => /permission|insufficient/i.test((e && (e.code || e.message))
 function novaCampanha() {
   const h = hojeISO(), m = N.d.mes > h.slice(0, 7) ? N.d.mes : h.slice(0, 7), ini = m === h.slice(0, 7) ? h : m + '-01', ult = m + '-' + String(new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate()).padStart(2, '0'); let img = null;
   janelaNx('Nova campanha', `<div class="fg"><label class="f w">Nome<input class="inp" id="mcNome" maxlength="60" placeholder="Ex.: Semana do plano anual"></label>
-    <label class="f w">O que conta<select class="inp" id="mcFonte">${Object.entries(CP_FONTE).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('')}</select></label>
+    <label class="f w">O que conta<select class="inp" id="mcFonte">${Object.entries(CP_FONTE).filter(([k]) => k !== 'produto').map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('')}</select></label>
     <label class="f">Começa em<input class="inp" id="mcIni" type="date" value="${ini}" min="${m}-01" max="${ult}"></label><label class="f">Termina em<input class="inp" id="mcFim" type="date" value="${ult}" min="${m}-01" max="${ult}"></label>
     <div class="f w" style="display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:600;color:var(--muted)">Como a campanha paga<div class="seg" id="mcTipo" role="radiogroup" aria-label="Como a campanha paga"><label class="on"><input type="radio" name="mcTipo" value="ALVO" checked><span>Prêmio ao bater o alvo</span></label><label><input type="radio" name="mcTipo" value="CADA"><span>A cada quantidade</span></label></div></div>
     <div class="mc-alvo" style="display:contents"><label class="f">Alvo por pessoa<input class="inp" id="mcAlvo" type="number" min="0" step="any"></label><label class="f">Prêmio de quem bater (R$)<input class="inp" id="mcPremio" type="number" min="0" step="any"></label></div>
@@ -665,4 +668,7 @@ try { firebase.initializeApp(FIREBASE_CONFIG); FB = { auth: firebase.auth(), db:
 catch (e) { document.getElementById('root').innerHTML = '<div class="login"><form class="box"><h1>Sem conexão</h1><p>Não foi possível carregar o NEX. Confira a internet e abra de novo.</p></form></div>'; }
 </script>
 <script src="nex-novidades.js?v=20261215a"></script>
+<script src="nex-base.js?v=20261220a"></script>
+<script src="nex-rosto.js?v=20261220a"></script>
+<script src="nex-app.js?v=20261220a"></script>
 </body></html>

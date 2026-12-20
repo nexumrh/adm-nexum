@@ -1,0 +1,25 @@
+{
+ "name": "NEX dono",
+ "short_name": "NEX dono",
+ "description": "Metas, validação, ponto e contratos da equipe NEX",
+ "start_url": "nex-dono.html",
+ "scope": "nex-dono",
+ "display": "standalone",
+ "background_color": "#0A1733",
+ "theme_color": "#0A1733",
+ "lang": "pt-BR",
+ "icons": [
+  {
+   "src": "nex-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "nex-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}

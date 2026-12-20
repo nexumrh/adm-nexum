@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0A1733">
+<title>NEX dono</title>
+<link rel="icon" href="nex-32.png">
+<link rel="apple-touch-icon" href="nex-180.png">
+<link rel="manifest" href="nex-dono.webmanifest">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="nex-base.js?v=20261220a"></script>
+<script src="nex-metas.js?v=20261220a"></script>
+<style>
+:root{--azul:#1A5CFF;--navy:#0A1733;--muted:#5B6B8C;--line:#E3E7F1;--bg:#F2F4FA;--ok:#0E9F5B;--ok-s:#E3F6EC;--warn:#B54708;--warn-s:#FFF1DA;--bad:#D93A3A;--bad-s:#FDE8E8;--soft:#EEF3FF}
+*{box-sizing:border-box}html,body{margin:0}body{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--navy);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
+button,input,select,textarea{font:inherit}button{cursor:pointer}[hidden]{display:none!important}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+.side{background:radial-gradient(120% 40% at 0% 0%,rgba(26,92,255,.28),transparent 60%),var(--navy);color:#fff;padding:18px 12px;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;height:100vh;overflow:auto}
+.logo{display:flex;align-items:center;gap:10px;margin:0 8px 16px}.logo b{font-size:15px;letter-spacing:.02em}.logo small{display:block;color:#8EA2D3;font-size:11px;font-weight:600}
+.gr{font-size:10.5px;font-weight:700;letter-spacing:.14em;color:#6F84B8;margin:12px 12px 5px}
+.nv{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;color:#C3CFEC;font-size:14px;font-weight:500;position:relative}
+.nv:hover{background:rgba(255,255,255,.06);color:#fff}.nv.on{background:linear-gradient(90deg,rgba(46,107,255,.34),rgba(46,107,255,.12));color:#fff;font-weight:600}
+.nv:focus-visible{outline:2px solid #8FB0FF}.nv svg{width:18px;height:18px;flex:none}.nv .bd{margin-left:auto;background:#FFB020;color:#3B2500;font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px}
+.eu{margin-top:auto;padding:12px 10px 4px;border-top:1px solid rgba(255,255,255,.1);font-size:12.5px;color:#9FB1DA}.eu b{display:block;color:#fff;font-size:13.5px}
+.sair{all:unset;cursor:pointer;color:#9FB1DA;font-size:12.5px;padding:8px 12px}
+.main{padding:22px 28px 70px;min-width:0;max-width:1280px;width:100%}
+.top{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px}.top h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.02em}.top p{margin:4px 0 0;color:var(--muted);font-size:13.5px;max-width:720px}.top .dir{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.card h2{margin:0 0 4px;font-size:16.5px;display:flex;gap:8px;align-items:center}.card .h{margin:0 0 12px;color:var(--muted);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
+.kpi{all:unset;box-sizing:border-box;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center;cursor:default}.kpi[data-go]{cursor:pointer}.kpi[data-go]:hover{border-color:#B8C8F5}
+.kpi .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}.kpi .ic svg{width:20px;height:20px}.kpi b{font-size:22px;display:block;line-height:1.1}.kpi span{font-size:12.5px;color:var(--muted)}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}th{background:#F7F9FD;text-align:left;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:10px 12px;white-space:nowrap}
+td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}td.n,th.n{text-align:right;white-space:nowrap}.un{color:var(--muted);font-size:12.5px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;border-radius:99px;padding:3px 9px;background:var(--soft);color:#1E3A8A;white-space:nowrap}.pill.ok{background:var(--ok-s);color:#0B6B3E}.pill.wa{background:var(--warn-s);color:var(--warn)}.pill.bad{background:var(--bad-s);color:var(--bad)}.pill.mu{background:#F1F3F8;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;border-radius:11px;padding:9px 14px;font-weight:600;font-size:13.5px;background:var(--azul);color:#fff;text-decoration:none;white-space:nowrap}.btn:hover{filter:brightness(1.06)}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sec{background:#fff;color:var(--navy);border:1px solid var(--line)}.btn.ok{background:var(--ok)}.btn.bad{background:#fff;color:var(--bad);border:1px solid #F3C3C3}.btn.sm{padding:6px 10px;font-size:12.5px;border-radius:9px}.btn svg{width:16px;height:16px}
+.inp,.sel{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 11px;font-size:14px;color:var(--navy);width:100%}.inp:focus,.sel:focus{outline:3px solid #DCE6FF;border-color:var(--azul)}textarea.inp{resize:vertical;min-height:90px;line-height:1.5}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.f{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:600;color:var(--muted)}.f.w{grid-column:1/-1}
+.chk{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;color:var(--navy);font-weight:500;padding:8px 10px;border:1px solid var(--line);border-radius:10px}.chk input{margin-top:2px;width:17px;height:17px;flex:none}
+.barra{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.barra .sp{flex:1}
+.seg{display:inline-flex;background:#E8EDF8;border-radius:11px;padding:3px;gap:2px;flex-wrap:wrap}.seg button{all:unset;cursor:pointer;padding:7px 12px;border-radius:9px;font-size:13px;font-weight:600;color:var(--muted)}.seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 2px rgba(16,24,40,.1)}
+.bar{display:flex;align-items:center;gap:8px;min-width:120px}.bar i{flex:1;height:8px;background:#EEF1F7;border-radius:99px;overflow:hidden;display:block}.bar s{display:block;height:100%;border-radius:99px;background:var(--azul)}.bar b{font-size:12px;min-width:34px;text-align:right}
+.lc{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;background:#fff}.lc-h{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}.lc-h .t{flex:1;min-width:220px}.lc-h .t b{font-size:15px}
+.lc-d{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 14px;margin:10px 0;font-size:13px}.lc-d span{display:block;color:var(--muted);font-size:11.5px;font-weight:600}
+.alerta{display:flex;gap:9px;align-items:flex-start;border-radius:11px;padding:9px 12px;font-size:13px;margin:6px 0}.alerta svg{width:17px;height:17px;flex:none;margin-top:1px}.alerta.bad{background:var(--bad-s);color:#8A1F1F}.alerta.ok{background:var(--ok-s);color:#0B5F38}.alerta.wa{background:var(--warn-s);color:#7A3E00}.alerta.in{background:var(--soft);color:#1E3A8A}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;font-size:13px;flex:none}
+.foto{width:46px;height:46px;border-radius:10px;object-fit:cover;background:#EEF1F7;cursor:zoom-in;border:1px solid var(--line)}
+.vazio{padding:28px 14px;text-align:center;color:var(--muted);font-size:14px}
+.modal{position:fixed;inset:0;background:rgba(10,23,51,.5);display:grid;place-items:center;z-index:50;padding:14px}
+.mb{background:#fff;border-radius:18px;width:min(720px,100%);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(10,23,51,.3)}.mb.lg{width:min(960px,100%)}
+.mh{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}.mh h3{margin:0;font-size:17px;flex:1}.mh button{all:unset;cursor:pointer;padding:6px;border-radius:8px;color:var(--muted)}.mh button:hover{background:#F1F3F8}
+.mc{padding:16px 18px;overflow:auto}.mf{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line);flex-wrap:wrap}.err{color:var(--bad);font-size:13px;margin-top:8px;min-height:1px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;z-index:80;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:92vw}.toast.bad{background:var(--bad)}
+.login{min-height:100vh;display:grid;place-items:center;padding:16px;background:radial-gradient(80% 60% at 20% 0%,rgba(26,92,255,.35),transparent 60%),var(--navy)}
+.login form{background:#fff;border-radius:20px;padding:28px;width:min(400px,100%);display:flex;flex-direction:column;gap:12px}.login h1{margin:0;font-size:22px}.login p{margin:0;color:var(--muted);font-size:13.5px}
+.sk{background:linear-gradient(90deg,#EEF1F7,#F7F9FD,#EEF1F7);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:12px;height:120px}@keyframes sk{to{background-position:-200% 0}}
+.contrato{white-space:pre-wrap;font-family:Georgia,serif;font-size:14px;line-height:1.6;background:#FBFCFE;border:1px solid var(--line);border-radius:12px;padding:16px;max-height:52vh;overflow:auto}
+.mtop{display:none}
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{position:fixed;inset:0 auto 0 0;width:270px;z-index:40;transform:translateX(-100%);transition:transform .2s}.side.on{transform:none}.main{padding:14px 14px 70px}
+.mtop{display:flex;align-items:center;gap:10px;margin-bottom:12px}.mtop button{all:unset;cursor:pointer;padding:8px;border-radius:10px;background:#fff;border:1px solid var(--line)}.fg{grid-template-columns:1fr}.top h1{font-size:20px}}
+</style>
+</head>
+<body>
+<div id="root"><div class="login"><form><p>Carregando…</p></form></div></div>
+<script>
+'use strict';
+const FIREBASE_CONFIG = { apiKey: 'AIzaSyDdcLJdO2qnmiGsR1EsKFu-uJfs4FRNvA4', authDomain: 'nexum-30044.firebaseapp.com', projectId: 'nexum-30044', storageBucket: 'nexum-30044.firebasestorage.app', messagingSenderId: '988792881104', appId: '1:988792881104:web:c0517c2b62b6e9f14603d5' };
+const IA_URL = String(window.NEXUM_IA_URL || 'https://nexumrh.wevellenerrera21.workers.dev').replace(/\/+$/, '');
+const B = window.NEXB;
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const brl = v => (+v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const num = v => (+v || 0).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+const ini = n => String(n || '?').trim().split(/\s+/).map(x => x[0]).slice(0, 2).join('').toUpperCase();
+const CORES = ['#0E9F5B', '#E08A00', '#7A4DFF', '#D93A3A', '#0891B2', '#2E6BFF'], corDe = n => CORES[[...String(n)].reduce((s, c) => s + c.charCodeAt(0), 0) % CORES.length];
+const mesNome = m => { const [a, b] = m.split('-').map(Number); return new Date(a, b - 1, 15).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }); };
+const dataBR = d => d ? String(d).slice(8, 10) + '/' + String(d).slice(5, 7) + '/' + String(d).slice(0, 4) : '';
+const quando = iso => { if (!iso) return ''; const t = iso.toDate ? iso.toDate() : new Date(iso); return isNaN(t) ? '' : t.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); };
+const agoraISO = () => new Date().toISOString();
+const SV = {
+  casa: '<path d="M3 12l9-8 9 8M5 10v10h14V10"/>', ok: '<path d="M20 6 9 17l-5-5"/>', escudo: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  caixa: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>', alvo: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  cadeado: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>', relogio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  lista: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m4 6 1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>', sino: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+  bandeira: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', grupo: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20c0-2.6-1.4-4.6-3.6-5.5"/>',
+  doc: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>', engrenagem: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>', mais: '<path d="M12 5v14M5 12h14"/>', menu: '<path d="M4 7h16M4 12h16M4 17h16"/>', moeda: '<circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.5c0-1.4-1.3-2-3-2s-3 .8-3 2 1.3 1.8 3 2.2 3 1 3 2.3-1.3 2-3 2-3-.7-3-2"/>',
+  alerta: '<path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18h.01"/>', link: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
+  rosto: '<circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M8.5 15c1 1 2.2 1.5 3.5 1.5s2.5-.5 3.5-1.5"/>', imprimir: '<path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/>',
+  atu: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/>'
+};
+const ic = (k, t, cor) => `<svg viewBox="0 0 24 24" width="${t || 18}" height="${t || 18}" fill="none" stroke="${cor || 'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SV[k] || ''}</svg>`;
+const pill = s => { const x = B.STATUS[s] || [s, 'mu']; return `<span class="pill ${x[1]}">${esc(x[0])}</span>`; };
+const bar = (real, alvo) => { const p = alvo ? Math.min(100, real / alvo * 100) : 0; return `<div class="bar"><i><s style="width:${p}%;background:${p >= 100 ? '#0E9F5B' : p >= 80 ? '#E08A00' : '#1A5CFF'}"></s></i><b>${Math.round(p)}%</b></div>`; };
+function toast(t, bad) { const e = document.createElement('div'); e.className = 'toast' + (bad ? ' bad' : ''); e.setAttribute('role', 'status'); e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 4000); }
+const erroTxt = e => /permission|insufficient/i.test((e && (e.code || e.message)) || '') ? 'Sem permissão. Cole as regras novas do Firestore (pasta COLAR-nex-dono-20-dez).' : (e && e.message) || 'Não foi possível salvar.';
+function janela(titulo, corpo, botoes, salvar, monta, lg) {
+  const dv = document.createElement('div'); dv.className = 'modal';
+  dv.innerHTML = `<div class="mb${lg ? ' lg' : ''}" role="dialog" aria-modal="true" aria-label="${esc(titulo)}"><div class="mh"><h3>${esc(titulo)}</h3><button aria-label="Fechar">${ic('x')}</button></div><div class="mc">${corpo}<div class="err" id="jErr" role="alert"></div></div><div class="mf">${botoes}</div></div>`;
+  document.body.appendChild(dv); const tecla = e => { if (e.key === 'Escape') fechar(); }, fechar = () => { dv.remove(); removeEventListener('keydown', tecla); };
+  addEventListener('keydown', tecla); dv.querySelector('.mh button').onclick = fechar; $$('[data-x]', dv).forEach(b => b.onclick = fechar); dv.onclick = e => { if (e.target === dv) fechar(); };
+  const ok = dv.querySelector('[data-ok]'); if (ok && salvar) ok.onclick = async () => { ok.disabled = true; $('#jErr', dv).textContent = ''; try { await salvar(dv, fechar); } catch (e) { $('#jErr', dv).textContent = erroTxt(e); ok.disabled = false; } };
+  if (monta) monta(dv); const f = dv.querySelector('input:not([type=checkbox]),select,textarea'); if (f) setTimeout(() => f.focus(), 30);
+  return fechar;
+}
+const confirma = txt => new Promise(r => { let ok = false; janela('Confirmar', `<p style="margin:0;font-size:14.5px">${txt}</p>`, '<button class="btn sec" data-x>Voltar</button><button class="btn" data-ok>Confirmar</button>', async (m, fe) => { ok = true; fe(); });
+  const m = $$('.modal').pop(), obs = new MutationObserver(() => { if (!document.body.contains(m)) { obs.disconnect(); r(ok); } }); obs.observe(document.body, { childList: true }); });
+function verFoto(src) { if (!/^data:image\/(jpeg|png|webp);base64,/.test(String(src || ''))) return; const dv = document.createElement('div'); dv.className = 'modal'; dv.innerHTML = `<img alt="Foto" src="${src}" style="max-width:min(420px,92vw);border-radius:16px;background:#fff">`; dv.onclick = () => dv.remove(); document.body.appendChild(dv); }
+
+/* ---------- estado ---------- */
+const D = { pagos: {}, mes: B.mesBR(), view: 'geral', eq: { membros: {}, dono: null }, pessoas: [], produtos: [], lanc: [], cad: {}, rostos: [], ponto: [], just: [], rotinas: [], feitos: [], avisos: [], cienc: [], contratos: [], cfg: {}, fech: {}, metas: {}, camp: [], tenants: null, pag: null, erros: {}, filtro: { st: 'pendente', p: '', s: '' }, diaPonto: B.hojeBR() };
+let FB = null;
+const pessoa = email => D.pessoas.find(p => p.email === email) || { email, nome: email, papel: '' };
+const cadDe = email => D.cad[B.ch(email)] || null;
+async function col(nome, q) { try { const s = await (q ? q(FB.db.collection(nome)) : FB.db.collection(nome)).get(); D.erros[nome] = null; return s.docs.map(d => ({ id: d.id, ...d.data() })); } catch (e) { D.erros[nome] = e; return []; } }
+async function carregar() {
+  const m = D.mes, fim = m + '-31';
+  const s = await FB.db.doc('plataforma/equipe').get().catch(e => { D.erros.equipe = e; return null; });
+  D.eq = s && s.exists ? { membros: s.data().membros || {}, dono: s.data().dono || null } : { membros: {}, dono: null };
+  await migrarMatriculas();
+  D.pessoas = Object.entries(D.eq.membros).filter(([e, x]) => x && x.papel !== 'dono').map(([email, x]) => ({ email, ...x })).sort((a, b) => String(a.nome || a.email).localeCompare(String(b.nome || b.email)));
+  const [prod, lanc, cads, rostos, ponto, just, rot, feitos, av, ci, cts, cfg, fech, camp, metas, pagos] = await Promise.all([
+    col('nexProdutos'), col('nexLancamentos'), col('nexCadastros'), col('nexRostos'),
+    col('nexPonto', c => c.where('dia', '>=', m + '-01').where('dia', '<=', fim)), col('nexJustificativas'),
+    col('nexRotinas'), col('nexRotinaFeitos', c => c.where('dia', '==', B.hojeBR())), col('nexAvisos'), col('nexCiencias'), col('nexContratos'),
+    FB.db.doc('nexConfig/geral').get().then(x => x.exists ? x.data() : {}).catch(e => { D.erros.nexConfig = e; return {}; }),
+    col('nexFechamentos'), col('nexCampanhas', c => c.where('mes', '==', m)), col('nexMetas', c => c.where('mes', '==', m)), col('nexPagos', c => c.where('mes', '==', m))]);
+  D.produtos = prod.sort((a, b) => (b.ativo !== false) - (a.ativo !== false) || String(a.nome).localeCompare(String(b.nome)));
+  D.lanc = lanc.sort((a, b) => String(b.criadoEm || '').localeCompare(String(a.criadoEm || '')));
+  D.cad = {}; cads.forEach(c => D.cad[c.id] = c);
+  D.rostos = rostos; D.ponto = ponto; D.just = just.sort((a, b) => String(b.criadoEm || '').localeCompare(String(a.criadoEm || '')));
+  D.rotinas = rot; D.feitos = feitos; D.avisos = av.sort((a, b) => String(b.criadoEm || '').localeCompare(String(a.criadoEm || ''))); D.cienc = ci; D.contratos = cts.sort((a, b) => String(b.criadoEm || '').localeCompare(String(a.criadoEm || '')));
+  D.cfg = cfg || {}; D.fech = {}; fech.forEach(f => D.fech[f.id] = f); D.camp = camp; D.metas = {}; metas.forEach(x => D.metas[x.email] = x); D.pagos = {}; pagos.forEach(x => D.pagos[B.ch(x.email)] = x);
+  if (!D.tenants) { col('tenants').then(t => { D.tenants = t.filter(x => !x.robo); }); col('pagamentos').then(p => { D.pag = p; }); }
+}
+// grava a equipe trocando o mapa inteiro de membros (assim tirar alguém funciona) sem apagar os outros campos
+async function gravarEquipe(o) { const r = FB.db.doc('plataforma/equipe'), x = { ...o, atualizadoEm: agoraISO() }; try { await r.update(x); } catch (e) { if (e && e.code === 'not-found') await r.set(x); else throw e; } }
+// matrícula NEX + 7 números para todos, a proprietária também. A anterior fica guardada e continua servindo para entrar.
+async function migrarMatriculas() {
+  const m = { ...D.eq.membros }, usados = Object.values(m).map(x => x && (x.matricula || x.id)).filter(Boolean); let mudou = false;
+  Object.keys(m).forEach(e => { const x = m[e]; if (!x || B.MAT.test(x.matricula || '')) return; const nid = B.novaMat(usados), ant = x.matricula || x.id || ''; usados.push(nid); mudou = true;
+    m[e] = { ...x, id: nid, matricula: nid, ...(ant && ant !== nid ? (x.idAntigo && x.idAntigo !== ant ? { idAntigo: ant, idAntigo2: x.idAntigo } : { idAntigo: ant }) : {}) }; });
+  const u = FB.auth.currentUser, dono = D.eq.dono && B.MAT.test(D.eq.dono.matricula || '') ? D.eq.dono : { nome: (D.eq.dono && D.eq.dono.nome) || 'Proprietária', email: (u.email || '').toLowerCase(), matricula: B.novaMat(usados), desde: agoraISO() };
+  if (!mudou && D.eq.dono === dono) return;
+  try { await gravarEquipe({ membros: m, dono }); D.eq = { membros: m, dono }; if (mudou) toast('A equipe ganhou a matrícula NEX + 7 números. A antiga continua servindo para entrar.'); }
+  catch (e) { D.erros.equipe = e; }
+}
+
+/* ---------- casca ---------- */
+const MENU = [
+  ['MEU NEX', [['geral', 'Visão da equipe', 'casa'], ['validar', 'Validar lançamentos', 'escudo'], ['fechar', 'Fechamento do mês', 'cadeado']]],
+  ['METAS', [['produtos', 'Produtos', 'caixa'], ['metas', 'Metas do mês', 'alvo'], ['camp', 'Campanhas', 'bandeira']]],
+  ['ROTINA', [['ponto', 'Ponto e presença', 'relogio'], ['rotinas', 'Rotinas', 'lista'], ['avisos', 'Comunicados e lembretes', 'sino']]],
+  ['EQUIPE', [['equipe', 'Contratados e acessos', 'grupo'], ['contratos', 'Contratos', 'doc'], ['config', 'Configurações', 'engrenagem']]]
+];
+function contagens() {
+  return { validar: D.lanc.filter(l => (l.status || 'pendente') === 'pendente').length, ponto: D.rostos.filter(r => r.status === 'pendente').length + D.just.filter(j => j.status === 'pendente').length };
+}
+function casca() {
+  const n = contagens(), dono = D.eq.dono || {};
+  $('#root').innerHTML = `<div class="app"><aside class="side" id="side" aria-label="Menu"><div class="logo"><img src="nex-marca.webp" alt="NEX" style="height:30px;width:auto"><div><b>NEX dono</b><small>Metas e equipe da NEXUM</small></div></div>
+    ${MENU.map(([g, its]) => `<div class="gr">${g}</div>${its.map(([k, t, i]) => `<button class="nv${D.view === k ? ' on' : ''}" data-v="${k}"${D.view === k ? ' aria-current="page"' : ''}>${ic(i)}${t}${n[k] ? `<span class="bd">${n[k]}</span>` : ''}</button>`).join('')}`).join('')}
+    <div class="eu"><b>${esc(dono.nome || 'Proprietária')}</b>Matrícula ${esc(dono.matricula || '')}</div><button class="sair" id="sair">Sair</button></aside>
+    <main class="main"><div class="mtop"><button id="mnu" aria-label="Abrir o menu">${ic('menu')}</button><img src="nex-marca.webp" alt="NEX" style="height:26px;width:auto"><b>NEX dono</b></div>
+    <div class="top"><div><h1 id="tt"></h1><p id="ts"></p></div><div class="dir"><select class="sel" id="mes" aria-label="Mês" style="width:auto">${mesesOpc()}</select><button class="btn sec sm" id="atu">${ic('atu', 15)}Atualizar</button></div></div><div id="corpo"></div></main></div>`;
+  $('#sair').onclick = () => FB.auth.signOut();
+  $('#mnu').onclick = () => $('#side').classList.toggle('on');
+  $('#mes').onchange = async e => { D.mes = e.target.value; await recarregar(); };
+  $('#atu').onclick = () => recarregar();
+  $$('[data-v]').forEach(b => b.onclick = () => { D.view = b.dataset.v; $('#side').classList.remove('on'); pintar(); scrollTo({ top: 0 }); });
+}
+function mesesOpc() { const l = []; for (let k = -1; k < 12; k++) { const x = B.agoraBR(); x.setUTCDate(15); x.setUTCMonth(x.getUTCMonth() - k); l.push(x.toISOString().slice(0, 7)); } if (!l.includes(D.mes)) l.push(D.mes); return l.map(m => `<option value="${m}"${m === D.mes ? ' selected' : ''}>${esc(mesNome(m))}</option>`).join(''); }
+const VIEWS = {};
+function cab(t, s) { $('#tt').textContent = t; $('#ts').innerHTML = s || ''; }
+function pintar() { casca(); const f = VIEWS[D.view] || VIEWS.geral; const el = $('#corpo'); try { f(el); } catch (e) { console.error(e); el.innerHTML = `<div class="card vazio">Algo deu errado nesta tela: ${esc(e.message)}</div>`; } }
+async function recarregar() { const el = $('#corpo'); if (el) el.innerHTML = '<div class="sk"></div>'; await carregar(); pintar(); }
+function avisoRegras() {
+  const e = Object.values(D.erros).find(x => x && /permission|insufficient/i.test(x.code || x.message || ''));
+  return e ? `<div class="alerta wa">${ic('alerta')}<span>Parte do NEX dono ainda não tem permissão no banco. Cole as regras da pasta <b>COLAR-nex-dono-20-dez</b> no Firebase do NEXUM RH e toque em Atualizar.</span></div>` : '';
+}
+const fechado = () => !!(D.fech[D.mes] && D.fech[D.mes].fechado);
+const lancMes = () => D.lanc.filter(l => l.mes === D.mes);
+
+/* ---------- Visão da equipe ---------- */
+VIEWS.geral = el => {
+  cab('Visão da equipe', `${esc(mesNome(D.mes))}: o que cada pessoa lançou, o que você já validou, quanto falta para cada meta e quem está presente hoje. Só você vê esta tela.`);
+  const n = contagens(), hoje = B.hojeBR(), pend = lancMes().filter(l => B.situacao(l, fechado()) === 'pendente');
+  const presentes = new Set(D.ponto.filter(b => b.dia === hoje && b.tipo === 'entrada').map(b => b.email));
+  const linhas = D.pessoas.filter(p => p.ativo !== false).map(p => {
+    const r = B.resumo(D.lanc.filter(l => l.email === p.email), D.mes, fechado()), mt = (D.metas[p.email] || {}).itens || [], prod = mt.filter(x => x.tipo === 'produto');
+    const alvo = prod.reduce((s, x) => s + (+x.alvo || 0), 0), feito = prod.reduce((s, x) => s + Math.min(+x.alvo || 0, (r.porProduto[x.produtoId] || {}).validados || 0), 0);
+    const bat = prod.filter(x => (r.porProduto[x.produtoId] || {}).validados >= +x.alvo && +x.alvo > 0).length, c = cadDe(p.email) || {};
+    return { p, r, prod, alvo, feito, bat, c, pres: presentes.has(p.email) };
+  });
+  el.innerHTML = avisoRegras() + `<div class="kpis">
+    <button class="kpi" data-go="validar"><span class="ic" style="background:#FFF1DA;color:#B54708">${ic('escudo')}</span><div><b>${n.validar}</b><span>lançamentos para validar</span></div></button>
+    <div class="kpi"><span class="ic" style="background:#E3F6EC;color:#0E9F5B">${ic('ok')}</span><div><b>${lancMes().filter(l => l.status === 'validado').length}</b><span>validados em ${esc(mesNome(D.mes).split(' ')[0])}</span></div></div>
+    <div class="kpi"><span class="ic" style="background:#EEF3FF;color:#1A5CFF">${ic('moeda')}</span><div><b>${brl(linhas.reduce((s, x) => s + x.r.valorValidado, 0))}</b><span>a pagar pelo validado</span></div></div>
+    <button class="kpi" data-go="ponto"><span class="ic" style="background:#F4EBFF;color:#7A5AF8">${ic('relogio')}</span><div><b>${presentes.size} de ${linhas.length}</b><span>com entrada hoje${n.ponto ? ` · ${n.ponto} para você ver` : ''}</span></div></button></div>
+    ${fechado() ? `<div class="alerta in">${ic('cadeado')}<span>${esc(mesNome(D.mes))} está fechado. O que ficou sem validar foi descontado.</span></div>` : pend.length && D.mes < B.mesBR() ? `<div class="alerta wa">${ic('alerta')}<span>${pend.length} lançamento(s) de ${esc(mesNome(D.mes))} ficaram sem validação. Valide ou recuse, e feche o mês.</span></div>` : ''}
+    <section class="card"><h2>${ic('grupo')}Equipe em ${esc(mesNome(D.mes))}</h2><p class="h">Metas por produto contam só o que você validou. O que ainda está pendente aparece à parte e é descontado se não for validado até o fechamento.</p>
+    <div class="tw"><table><thead><tr><th>Pessoa</th><th>Metas por produto</th><th class="n">Validados</th><th class="n">Pendentes</th><th class="n">Descontados</th><th class="n">A receber</th><th>Hoje</th></tr></thead><tbody>
+    ${linhas.map(x => `<tr><td><div style="display:flex;gap:10px;align-items:center"><span class="av" style="background:${corDe(x.p.nome || x.p.email)}">${esc(ini(x.p.nome || x.p.email))}</span><div><b>${esc(x.p.nome || x.p.email)}</b><div class="un">${esc(x.p.matricula || '')} · ${esc(B.SETORES[x.c.setor] || 'sem setor')}${x.c.situacao === 'teste' ? ' · <b>em teste</b>' : ''}</div></div></div></td>
+      <td>${x.prod.length ? `${bar(x.feito, x.alvo)}<div class="un">${x.bat} de ${x.prod.length} batidas · faltam ${num(Math.max(0, x.alvo - x.feito))}</div><button class="btn sec sm" data-det="${esc(x.p.email)}" style="margin-top:6px">Ver metas</button>` : '<span class="un">sem meta de produto</span>'}</td>
+      <td class="n"><b>${x.r.validados}</b></td><td class="n">${x.r.pendentes ? `<span class="pill wa">${x.r.pendentes}</span>` : '0'}</td><td class="n">${x.r.descontados ? `<span class="pill bad">${x.r.descontados}</span>` : '0'}</td>
+      <td class="n"><b>${brl(x.r.valorValidado)}</b>${x.r.valorPendente ? `<div class="un">+ ${brl(x.r.valorPendente)} se validar</div>` : ''}</td>
+      <td>${x.pres ? '<span class="pill ok">Presente</span>' : '<span class="pill mu">Sem entrada</span>'}</td></tr>`).join('') || '<tr><td colspan="7" class="vazio">Ninguém na equipe ainda. Cadastre em Contratados e acessos.</td></tr>'}</tbody></table></div></section>`;
+  $$('[data-go]', el).forEach(b => b.onclick = () => { D.view = b.dataset.go; pintar(); });
+  $$('[data-det]', el).forEach(b => b.onclick = () => detalheMetas(b.dataset.det));
+};
+function detalheMetas(email) {
+  const p = pessoa(email), r = B.resumo(D.lanc.filter(l => l.email === email), D.mes, fechado()), its = ((D.metas[email] || {}).itens || []).filter(x => x.tipo === 'produto');
+  janela(`Metas de ${p.nome || email}`, `<div class="tw"><table><thead><tr><th>Produto</th><th class="n">Meta</th><th class="n">Validados</th><th class="n">Falta</th><th class="n">Pendentes</th><th>Progresso</th></tr></thead><tbody>${its.map(x => { const q = r.porProduto[x.produtoId] || {}; return `<tr><td><b>${esc(x.nome)}</b>${x.bonus ? `<div class="un">bônus ${brl(x.bonus)} ao bater</div>` : ''}</td><td class="n">${num(x.alvo)}</td><td class="n"><b>${q.validados || 0}</b></td><td class="n">${num(Math.max(0, x.alvo - (q.validados || 0)))}</td><td class="n">${q.pendentes || 0}</td><td>${bar(q.validados || 0, x.alvo)}</td></tr>`; }).join('') || '<tr><td colspan="6" class="vazio">Sem metas de produto neste mês.</td></tr>'}</tbody></table></div>`, '<button class="btn" data-x>Fechar</button>', null, null, true);
+}
+
+/* ---------- Validar lançamentos (antifraude) ---------- */
+const soDig = s => String(s || '').replace(/\D/g, '');
+function pistas(l) {
+  const out = [], d = soDig(l.doc), nome = String(l.cliente || '').trim().toLowerCase();
+  const iguais = D.lanc.filter(x => x.id !== l.id && x.produtoId === l.produtoId && x.status !== 'recusado' && ((d && soDig(x.doc) === d) || (!d && nome && String(x.cliente || '').trim().toLowerCase() === nome)));
+  iguais.forEach(x => out.push(['bad', `O mesmo cliente já foi lançado neste produto por ${esc(pessoa(x.email).nome || x.email)} em ${esc(dataBR(String(x.criadoEm || '').slice(0, 10)))} (${esc((B.STATUS[B.situacao(x)] || [''])[0])}).`]));
+  if (['nexumrh', 'recrutamento', 'solution_rh'].includes(l.sistema) && D.tenants) {
+    const t = D.tenants.find(t => (d && soDig(t.cnpj) === d) || (nome && String(t.nome || '').trim().toLowerCase() === nome));
+    if (!t) out.push(['wa', 'Não achei esta empresa nas empresas do NEXUM RH (pelo CNPJ ou pelo nome).']);
+    else { const pg = (D.pag || []).filter(p => p.tid === t.id).sort((a, b) => String(b.data || '').localeCompare(String(a.data || '')))[0];
+      out.push([t.trial ? 'wa' : 'ok', `No NEXUM RH: ${esc(t.nome)}, ${t.trial ? 'ainda em teste grátis' : 'plano ' + esc(t.plano || '')}${t.bloqueado ? ', bloqueada' : ''}${t.expira ? ', válido até ' + esc(dataBR(t.expira)) : ''}.`]);
+      out.push([pg ? 'ok' : 'wa', pg ? `Último pagamento registrado: ${brl(pg.valor)} em ${esc(dataBR(pg.data))}.` : 'Nenhum pagamento registrado para esta empresa.']); }
+  } else if (['datacon', 'solution_datacon', 'nexumcell'].includes(l.sistema)) out.push(['in', `Confira no ${esc(B.SISTEMAS[l.sistema])}: este banco não enxerga os dados dele.`]);
+  if (l.prova && !B.linkOk(l.prova)) out.push(['wa', 'O link da prova não começa com https.']);
+  return out;
+}
+VIEWS.validar = el => {
+  cab('Validar lançamentos', 'Confira se a empresa assinou, pagou, fez o upgrade ou teve as candidaturas antes de validar. Só o validado conta na meta e entra no pagamento.');
+  const f = D.filtro, l = D.lanc.filter(x => (f.st === 'todos' || B.situacao(x, D.fech[x.mes] && D.fech[x.mes].fechado) === f.st) && (!f.p || x.email === f.p) && (!f.s || x.sistema === f.s) && (f.st === 'pendente' || x.mes === D.mes));
+  el.innerHTML = avisoRegras() + `<div class="barra"><div class="seg" role="tablist">${[['pendente', 'Para validar'], ['validado', 'Validados'], ['recusado', 'Recusados'], ['nao_validado', 'Descontados'], ['todos', 'Todos do mês']].map(([k, t]) => `<button role="tab" aria-selected="${f.st === k}" class="${f.st === k ? 'on' : ''}" data-st="${k}">${t}</button>`).join('')}</div><span class="sp"></span>
+    <select class="sel" id="fp" style="width:auto" aria-label="Pessoa"><option value="">Todas as pessoas</option>${D.pessoas.map(p => `<option value="${esc(p.email)}"${f.p === p.email ? ' selected' : ''}>${esc(p.nome || p.email)}</option>`).join('')}</select>
+    <select class="sel" id="fs" style="width:auto" aria-label="Sistema"><option value="">Todos os sistemas</option>${Object.entries(B.SISTEMAS).map(([k, t]) => `<option value="${k}"${f.s === k ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></div>
+    ${l.map(x => { const p = pessoa(x.email), s = B.situacao(x, D.fech[x.mes] && D.fech[x.mes].fechado), prod = D.produtos.find(y => y.id === x.produtoId) || {}, req = prod.pede || B.CHECKS_PADRAO[x.tipo] || [];
+      return `<div class="lc" data-l="${esc(x.id)}"><div class="lc-h"><span class="av" style="background:${corDe(p.nome || x.email)}">${esc(ini(p.nome || x.email))}</span><div class="t"><b>${esc(x.produtoNome)}</b> ${pill(s)}<div class="un">${esc(p.nome || x.email)} · ${esc(B.SISTEMAS[x.sistema] || '')} · ${esc(B.TIPOS[x.tipo] || '')} · lançado em ${esc(quando(x.criadoEm))}${x.mes !== D.mes ? ' · ' + esc(mesNome(x.mes)) : ''}</div></div><b style="font-size:16px">${brl(x.valor)}</b></div>
+        <div class="lc-d"><div><span>Cliente ou empresa</span>${esc(x.cliente)}</div>${x.doc ? `<div><span>CNPJ ou CPF</span>${esc(x.doc)}</div>` : ''}${x.contato ? `<div><span>Contato</span>${esc(x.contato)}</div>` : ''}${x.prova ? `<div><span>Prova</span>${B.linkOk(x.prova) ? `<a href="${esc(x.prova)}" target="_blank" rel="noopener noreferrer">Abrir o link</a>` : esc(x.prova)}</div>` : ''}${x.obs ? `<div style="grid-column:1/-1"><span>Observação de quem lançou</span>${esc(x.obs)}</div>` : ''}</div>
+        ${s === 'pendente' ? pistas(x).map(([t, m]) => `<div class="alerta ${t}">${ic(t === 'ok' ? 'ok' : t === 'in' ? 'link' : 'alerta')}<span>${m}</span></div>`).join('') + `<div style="display:grid;gap:6px;margin-top:10px">${req.map(k => `<label class="chk"><input type="checkbox" data-ck="${k}">${esc(B.CHECKS[k] || k)}</label>`).join('')}</div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px;flex-wrap:wrap"><button class="btn bad sm" data-rec="${esc(x.id)}">${ic('x', 15)}Recusar</button><button class="btn ok sm" data-val="${esc(x.id)}" ${req.length ? 'disabled' : ''}>${ic('ok', 15)}Validar</button></div>`
+        : x.status === 'validado' ? `<div class="un">Validado em ${esc(quando(x.validadoEm))}: ${(x.checks || []).map(k => esc(B.CHECKS[k] || k)).join(', ') || 'sem conferência marcada'}.</div>` : x.motivo ? `<div class="un">Motivo: ${esc(x.motivo)}</div>` : ''}</div>`; }).join('') || `<div class="card vazio">${f.st === 'pendente' ? 'Nada para validar agora.' : 'Nenhum lançamento aqui.'}</div>`}`;
+  $$('[data-st]', el).forEach(b => b.onclick = () => { f.st = b.dataset.st; VIEWS.validar(el); });
+  $('#fp', el).onchange = e => { f.p = e.target.value; VIEWS.validar(el); };
+  $('#fs', el).onchange = e => { f.s = e.target.value; VIEWS.validar(el); };
+  $$('.lc', el).forEach(c => { const v = $('[data-val]', c); if (!v) return; const cks = $$('[data-ck]', c); cks.forEach(k => k.onchange = () => v.disabled = !cks.every(z => z.checked)); });
+  $$('[data-val]', el).forEach(b => b.onclick = async () => { const id = b.dataset.val, c = b.closest('.lc'), checks = $$('[data-ck]', c).map(z => z.dataset.ck); b.disabled = true;
+    try { await FB.db.collection('nexLancamentos').doc(id).update({ status: 'validado', checks, validadoEm: agoraISO(), validadoPor: FB.auth.currentUser.email.toLowerCase(), motivo: '' }); const x = D.lanc.find(y => y.id === id); Object.assign(x, { status: 'validado', checks, validadoEm: agoraISO() }); toast('Validado. Já conta na meta da pessoa.'); pintar(); }
+    catch (e) { b.disabled = false; toast(erroTxt(e), true); } });
+  $$('[data-rec]', el).forEach(b => b.onclick = () => janela('Recusar lançamento', '<label class="f w">Motivo (a pessoa vê no NEX)<textarea class="inp" id="rMot" maxlength="300" placeholder="Ex.: a empresa não assinou o contrato"></textarea></label>', '<button class="btn sec" data-x>Voltar</button><button class="btn bad" data-ok>Recusar</button>', async (m, fe) => {
+    const mot = $('#rMot', m).value.trim(); if (mot.length < 3) throw new Error('Escreva o motivo.');
+    await FB.db.collection('nexLancamentos').doc(b.dataset.rec).update({ status: 'recusado', motivo: mot.slice(0, 300), validadoEm: agoraISO(), validadoPor: FB.auth.currentUser.email.toLowerCase() });
+    Object.assign(D.lanc.find(y => y.id === b.dataset.rec), { status: 'recusado', motivo: mot }); fe(); toast('Lançamento recusado.'); pintar(); }));
+};
+
+/* ---------- Fechamento do mês ---------- */
+VIEWS.fechar = el => {
+  const fc = D.fech[D.mes] || {}, pagos = D.pagos, aberto = !fc.fechado;
+  cab('Fechamento do mês', `Ao fechar ${esc(mesNome(D.mes))}, o que ainda estiver aguardando validação vira "não validado" e é descontado. A pessoa só recebe o que foi validado, com o contrato do cliente feito e o cliente tendo pago.`);
+  const linhas = D.pessoas.map(p => ({ p, r: B.resumo(D.lanc.filter(l => l.email === p.email), D.mes, !aberto) })).filter(x => x.r.validados + x.r.pendentes + x.r.descontados + x.r.recusados > 0);
+  const pend = lancMes().filter(l => (l.status || 'pendente') === 'pendente');
+  el.innerHTML = avisoRegras() + `<section class="card"><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:240px"><h2>${ic('cadeado')}${aberto ? 'Mês aberto' : 'Mês fechado em ' + esc(quando(fc.em))}</h2><p class="h" style="margin:0">${aberto ? (pend.length ? `${pend.length} lançamento(s) ainda aguardam validação. Valide ou recuse antes de fechar, ou eles serão descontados.` : 'Tudo validado. Pode fechar quando quiser.') : 'Nenhum lançamento novo entra neste mês.'}</p></div>
+    ${aberto ? `<button class="btn" id="fMes" ${D.mes > B.mesBR() ? 'disabled' : ''}>${ic('cadeado', 15)}Fechar ${esc(mesNome(D.mes).split(' ')[0])}</button>` : ''}</div></section>
+    <section class="card"><h2>${ic('moeda')}Quanto cada pessoa recebe</h2><p class="h">Marcar como pago só registra aqui que você pagou por fora (PIX ou transferência). O NEX não movimenta dinheiro.</p>
+    <div class="tw"><table><thead><tr><th>Pessoa</th><th class="n">Validados</th><th class="n">Descontados</th><th class="n">Recusados</th><th class="n">A receber</th><th></th></tr></thead><tbody>
+    ${linhas.map(x => { const k = B.ch(x.p.email), pg = pagos[k]; return `<tr><td><b>${esc(x.p.nome || x.p.email)}</b><div class="un">${esc(x.p.matricula || '')}${(cadDe(x.p.email) || {}).pix ? ' · PIX ' + esc(cadDe(x.p.email).pix) : ''}</div></td><td class="n">${x.r.validados}</td><td class="n">${x.r.descontados + (aberto ? 0 : 0)}${aberto && x.r.pendentes ? `<div class="un">${x.r.pendentes} pendente(s)</div>` : ''}${x.r.valorDescontado ? `<div class="un">${brl(x.r.valorDescontado)}</div>` : ''}</td><td class="n">${x.r.recusados}</td><td class="n"><b>${brl(x.r.valorValidado)}</b></td>
+      <td class="n">${pg ? `<span class="pill ok">Pago em ${esc(quando(pg.em))}</span>` : !aberto && x.r.valorValidado > 0 ? `<button class="btn sec sm" data-pg="${esc(x.p.email)}" data-v="${x.r.valorValidado}">Marcar como pago</button>` : '<span class="un">feche o mês antes</span>'}</td></tr>`; }).join('') || '<tr><td colspan="6" class="vazio">Nenhum lançamento neste mês.</td></tr>'}</tbody></table></div>
+    <p class="un" style="margin:10px 0 0">Os prêmios de campanha e o bônus das metas são pagos à parte, como já acontece no NEX.</p></section>`;
+  const fm = $('#fMes', el); if (fm) fm.onclick = async () => { if (!(await confirma(`Fechar ${esc(mesNome(D.mes))}? ${pend.length ? `${pend.length} lançamento(s) pendente(s) serão descontados.` : ''} Depois de fechado, ninguém lança mais neste mês.`))) return; fm.disabled = true;
+    try { const lote = FB.db.batch(), em = agoraISO(); pend.forEach(l => lote.update(FB.db.collection('nexLancamentos').doc(l.id), { status: 'nao_validado', motivo: 'Não validado até o fechamento do mês', validadoEm: em }));
+      lote.set(FB.db.collection('nexFechamentos').doc(D.mes), { mes: D.mes, fechado: true, em }, { merge: true }); await lote.commit(); toast('Mês fechado.'); recarregar(); }
+    catch (e) { fm.disabled = false; toast(erroTxt(e), true); } };
+  $$('[data-pg]', el).forEach(b => b.onclick = async () => { const p = pessoa(b.dataset.pg); if (!(await confirma(`Registrar que você pagou ${brl(b.dataset.v)} para ${esc(p.nome || p.email)}?`))) return;
+    try { await FB.db.collection('nexPagos').doc(D.mes + '_' + B.ch(p.email)).set({ mes: D.mes, email: p.email, valor: +b.dataset.v, em: agoraISO(), por: FB.auth.currentUser.email.toLowerCase() }); toast('Pagamento registrado.'); recarregar(); } catch (e) { toast(erroTxt(e), true); } });
+};
+
+/* ---------- Produtos ---------- */
+VIEWS.produtos = el => {
+  cab('Produtos', 'O que a equipe lança no NEX. Cada lançamento validado soma na meta do produto e vale o valor que você colocar aqui.');
+  el.innerHTML = avisoRegras() + `<div class="barra"><span class="sp"></span><button class="btn" id="pNovo">${ic('mais', 15)}Novo produto</button></div>
+    <div class="tw"><table><thead><tr><th>Produto</th><th>Sistema</th><th>Tipo</th><th class="n">Valor por validado</th><th>O que você confere</th><th>Situação</th><th></th></tr></thead><tbody>
+    ${D.produtos.map(p => `<tr><td><b>${esc(p.nome)}</b>${p.desc ? `<div class="un">${esc(p.desc)}</div>` : ''}</td><td>${esc(B.SISTEMAS[p.sistema] || '')}</td><td>${esc(B.TIPOS[p.tipo] || '')}</td><td class="n"><b>${brl(p.valor)}</b></td><td class="un">${(p.pede || []).map(k => esc(B.CHECKS[k] || k)).join(', ') || 'nada'}</td><td>${p.ativo === false ? '<span class="pill mu">Pausado</span>' : '<span class="pill ok">Ativo</span>'}</td><td class="n"><button class="btn sec sm" data-ed="${esc(p.id)}">Editar</button></td></tr>`).join('') || '<tr><td colspan="7" class="vazio">Nenhum produto ainda. Toque em Novo produto, por exemplo: Venda do plano NEXUM RH, Upgrade, Plano Fidelidade, Venda do Recrutamento, Candidatos para vagas.</td></tr>'}</tbody></table></div>`;
+  $('#pNovo', el).onclick = () => editarProduto(null);
+  $$('[data-ed]', el).forEach(b => b.onclick = () => editarProduto(D.produtos.find(p => p.id === b.dataset.ed)));
+};
+function editarProduto(p) {
+  const x = p || { nome: '', sistema: 'nexumrh', tipo: 'venda', valor: 0, pede: B.CHECKS_PADRAO.venda, ativo: true, desc: '' };
+  janela(p ? 'Editar produto' : 'Novo produto', `<div class="fg"><label class="f w">Nome do produto<input class="inp" id="pN" maxlength="60" value="${esc(x.nome)}" placeholder="Ex.: Venda do plano NEXUM RH"></label>
+    <label class="f">Sistema<select class="sel" id="pS">${Object.entries(B.SISTEMAS).map(([k, t]) => `<option value="${k}"${x.sistema === k ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+    <label class="f">Tipo<select class="sel" id="pT">${Object.entries(B.TIPOS).map(([k, t]) => `<option value="${k}"${x.tipo === k ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+    <label class="f">Valor por lançamento validado (R$)<input class="inp" id="pV" type="number" min="0" step="0.01" value="${+x.valor || 0}"></label>
+    <label class="f">Situação<select class="sel" id="pA"><option value="1"${x.ativo !== false ? ' selected' : ''}>Ativo (a equipe pode lançar)</option><option value="0"${x.ativo === false ? ' selected' : ''}>Pausado</option></select></label>
+    <label class="f w">Explicação para a equipe (opcional)<input class="inp" id="pD" maxlength="200" value="${esc(x.desc || '')}" placeholder="Ex.: conta quando a empresa assina e paga a 1ª mensalidade"></label>
+    <div class="f w">O que você confere antes de validar<div style="display:grid;gap:6px">${Object.entries(B.CHECKS).map(([k, t]) => `<label class="chk"><input type="checkbox" data-pc="${k}"${(x.pede || []).includes(k) ? ' checked' : ''}>${esc(t)}</label>`).join('')}</div></div></div>
+    <p class="un" style="margin:10px 0 0">O valor vale para os lançamentos novos. O que já foi lançado mantém o valor da época.</p>`,
+    '<button class="btn sec" data-x>Cancelar</button><button class="btn" data-ok>Salvar</button>', async (m, fe) => {
+      const o = { nome: $('#pN', m).value.trim().slice(0, 60), sistema: $('#pS', m).value, tipo: $('#pT', m).value, valor: Math.max(0, Math.round((+$('#pV', m).value || 0) * 100) / 100), ativo: $('#pA', m).value === '1', desc: $('#pD', m).value.trim().slice(0, 200), pede: $$('[data-pc]', m).filter(c => c.checked).map(c => c.dataset.pc), atualizadoEm: agoraISO() };
+      if (o.nome.length < 3) throw new Error('Dê um nome ao produto.');
+      if (p) await FB.db.collection('nexProdutos').doc(p.id).set(o, { merge: true }); else await FB.db.collection('nexProdutos').add({ ...o, criadoEm: agoraISO() });
+      fe(); toast('Produto salvo. A equipe já vê no NEX.'); recarregar(); }, m => { $('#pT', m).onchange = () => { const d = B.CHECKS_PADRAO[$('#pT', m).value] || []; $$('[data-pc]', m).forEach(c => c.checked = d.includes(c.dataset.pc)); }; });
+}
+
+/* ---------- Metas do mês (por produto) ---------- */
+VIEWS.metas = el => {
+  const ativos = D.produtos.filter(p => p.ativo !== false), ps = D.pessoas.filter(p => p.ativo !== false);
+  cab('Metas do mês', `Quantos lançamentos validados de cada produto cada pessoa precisa em ${esc(mesNome(D.mes))}. A pessoa vê só a meta dela no NEX, com quanto falta. As outras metas (vendas, vagas, atendimento, avaliações) continuam no Painel do Dono.`);
+  if (!ativos.length) { el.innerHTML = avisoRegras() + '<div class="card vazio">Cadastre os produtos primeiro, em Produtos.</div>'; return; }
+  const alvo = (email, pid) => { const it = ((D.metas[email] || {}).itens || []).find(x => x.tipo === 'produto' && x.produtoId === pid); return it ? +it.alvo || 0 : 0; };
+  const bonus = pid => { for (const e in D.metas) { const it = (D.metas[e].itens || []).find(x => x.tipo === 'produto' && x.produtoId === pid); if (it && it.bonus) return +it.bonus; } return 0; };
+  el.innerHTML = avisoRegras() + `<section class="card"><div class="barra"><b>${esc(mesNome(D.mes))}</b><span class="sp"></span><button class="btn sec sm" id="mCp">Copiar do mês passado</button><button class="btn" id="mSv">${ic('ok', 15)}Salvar metas</button></div>
+    <div class="tw"><table><thead><tr><th>Pessoa</th>${ativos.map(p => `<th class="n" title="${esc(B.SISTEMAS[p.sistema] || '')}">${esc(p.nome)}</th>`).join('')}</tr></thead><tbody>
+    ${ps.map(p => `<tr><td><b>${esc(p.nome || p.email)}</b><div class="un">${esc(B.SETORES[(cadDe(p.email) || {}).setor] || '')}</div></td>${ativos.map(pr => `<td class="n"><input class="inp" style="width:90px;text-align:right" type="number" min="0" step="1" data-m="${esc(p.email)}|${esc(pr.id)}" value="${alvo(p.email, pr.id)}" aria-label="Meta de ${esc(pr.nome)} para ${esc(p.nome || p.email)}"></td>`).join('')}</tr>`).join('') || `<tr><td colspan="${ativos.length + 1}" class="vazio">Ninguém na equipe ainda.</td></tr>`}
+    <tr><td><b>Bônus ao bater (R$)</b><div class="un">igual para todos, pago à parte</div></td>${ativos.map(pr => `<td class="n"><input class="inp" style="width:90px;text-align:right" type="number" min="0" step="0.01" data-b="${esc(pr.id)}" value="${bonus(pr.id)}" aria-label="Bônus de ${esc(pr.nome)}"></td>`).join('')}</tr></tbody></table></div>
+    <p class="un" style="margin:10px 0 0">Meta zero tira o produto da meta da pessoa. Salvar não mexe nas metas extras do Painel (avaliações, valor vendido e outras).</p></section>`;
+  const salvar = async lido => {
+    const por = FB.auth.currentUser.email.toLowerCase(); let n = 0;
+    for (const p of ps) { const atual = (D.metas[p.email] || {}).itens || [], outros = atual.filter(x => x.tipo !== 'produto');
+      const prod = ativos.map(pr => ({ id: 'p' + pr.id.slice(0, 12), tipo: 'produto', produtoId: pr.id, nome: pr.nome, alvo: lido(p.email, pr.id), bonus: +($(`[data-b="${pr.id}"]`, el) || {}).value || 0, valor: +pr.valor || 0 })).filter(x => x.alvo > 0);
+      const inativos = atual.filter(x => x.tipo === 'produto' && !ativos.some(a => a.id === x.produtoId));
+      if (!atual.length && !prod.length) continue;
+      await NXMETAS.salvar(FB.db, D.mes, p.email, p.nome || p.email, [...outros, ...inativos, ...prod], por); n++; }
+    return n;
+  };
+  $('#mSv', el).onclick = async () => { const b = $('#mSv', el); b.disabled = true; try { const n = await salvar((e, pid) => +($(`[data-m="${e}|${pid}"]`, el) || {}).value || 0); toast(`Metas salvas para ${n} pessoa(s). Já aparecem no NEX de cada uma.`); recarregar(); } catch (e) { b.disabled = false; toast(erroTxt(e), true); } };
+  $('#mCp', el).onclick = async () => { const x = new Date(D.mes + '-15T12:00:00'); x.setMonth(x.getMonth() - 1); const ant = x.toISOString().slice(0, 7); let n = 0;
+    for (const p of ps) { let d = null; try { d = await NXMETAS.ler(FB.db, ant, p.email); } catch (e) { } ((d && d.itens) || []).filter(i => i.tipo === 'produto').forEach(i => { const inp = $(`[data-m="${p.email}|${i.produtoId}"]`, el); if (inp) { inp.value = +i.alvo || 0; n++; } const bi = $(`[data-b="${i.produtoId}"]`, el); if (bi && i.bonus) bi.value = i.bonus; }); }
+    toast(n ? `Metas de ${mesNome(ant)} copiadas. Confira e toque em Salvar metas.` : `Não achei metas de produto em ${mesNome(ant)}.`, !n); };
+};
+
+/* ---------- Campanhas de produto ---------- */
+VIEWS.camp = el => {
+  cab('Campanhas', 'Prêmios por período para a equipe NEX, à parte das metas. Aqui você cria campanhas por produto (conta o que foi validado). As campanhas de vendas de planos, vagas e valor vendido você cria no próprio NEX.');
+  const camp = D.camp.slice().sort((a, b) => String(a.inicio).localeCompare(String(b.inicio)));
+  const feito = (c, email) => D.lanc.filter(l => l.email === email && l.produtoId === c.produtoId && l.status === 'validado' && String(l.criadoEm || '').slice(0, 10) >= c.inicio && String(l.criadoEm || '').slice(0, 10) <= c.fim).length;
+  const ganho = (c, v) => c.tipoPremio === 'CADA' ? Math.min(Math.floor(v / (+c.cada || 1)) * (+c.valorCada || 0), +c.teto > 0 ? +c.teto : Infinity) : v >= +c.alvo && +c.alvo > 0 ? +c.premio || 0 : 0;
+  el.innerHTML = avisoRegras() + `<div class="barra"><span class="sp"></span><a class="btn sec" href="nex.html" target="_blank" rel="noopener">Abrir o NEX</a><button class="btn" id="cNova" ${D.mes < B.mesBR() ? 'disabled' : ''}>${ic('mais', 15)}Campanha de produto</button></div>
+    ${camp.map(c => `<section class="card"><h2>${ic('bandeira')}${esc(c.nome)} ${c.cancelada ? '<span class="pill mu">Cancelada</span>' : ''}</h2><p class="h">${c.fonte === 'produto' ? 'Produto: ' + esc(c.produtoNome || '') : 'Criada no NEX'} · de ${esc(dataBR(c.inicio))} a ${esc(dataBR(c.fim))} · ${c.tipoPremio === 'CADA' ? `a cada ${num(c.cada)} paga ${brl(c.valorCada)}` : `alvo ${num(c.alvo)}, prêmio ${brl(c.premio)}`}</p>
+      ${c.fonte === 'produto' && !c.cancelada ? `<div class="tw"><table><thead><tr><th>Pessoa</th><th class="n">Validados no período</th><th class="n">Ganhou</th></tr></thead><tbody>${D.pessoas.map(p => { const v = feito(c, p.email), g = ganho(c, v); return `<tr><td>${esc(p.nome || p.email)}</td><td class="n">${v}</td><td class="n">${g ? `<b style="color:var(--ok)">${brl(g)}</b>` : '<span class="un">R$ 0,00</span>'}</td></tr>`; }).join('')}</tbody></table></div>
+      <div style="margin-top:10px;text-align:right"><button class="btn bad sm" data-cc="${esc(c.id)}">Cancelar campanha</button></div>` : c.fonte !== 'produto' ? '<p class="un" style="margin:0">O resultado desta campanha aparece no NEX, na aba Campanhas.</p>' : ''}</section>`).join('') || `<div class="card vazio">Nenhuma campanha em ${esc(mesNome(D.mes))}.</div>`}`;
+  const nv = $('#cNova', el); if (nv) nv.onclick = () => {
+    const h = B.hojeBR(), m = D.mes > h.slice(0, 7) ? D.mes : h.slice(0, 7), ult = m + '-' + String(new Date(+m.slice(0, 4), +m.slice(5, 7), 0).getDate()).padStart(2, '0');
+    janela('Campanha de produto', `<div class="fg"><label class="f w">Nome<input class="inp" id="cN" maxlength="60" placeholder="Ex.: Semana do upgrade"></label>
+      <label class="f w">Produto<select class="sel" id="cP">${D.produtos.filter(p => p.ativo !== false).map(p => `<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join('')}</select></label>
+      <label class="f">Começa em<input class="inp" id="cI" type="date" value="${m === h.slice(0, 7) ? h : m + '-01'}" min="${m}-01" max="${ult}"></label><label class="f">Termina em<input class="inp" id="cF" type="date" value="${ult}" min="${m}-01" max="${ult}"></label>
+      <label class="f">Como paga<select class="sel" id="cT"><option value="ALVO">Prêmio ao bater o alvo</option><option value="CADA">A cada quantidade</option></select></label><span></span>
+      <label class="f">Alvo ou "a cada"<input class="inp" id="cA" type="number" min="1" step="1"></label><label class="f">Prêmio ou valor (R$)<input class="inp" id="cV" type="number" min="0" step="0.01"></label>
+      <label class="f w">Limite por pessoa (R$, só no "a cada", opcional)<input class="inp" id="cL" type="number" min="0" step="0.01"></label></div><p class="un" style="margin:10px 0 0">Conta só o que você validar, lançado dentro do período. O prêmio é pago à parte.</p>`,
+      '<button class="btn sec" data-x>Cancelar</button><button class="btn" data-ok>Criar campanha</button>', async (mm, fe) => {
+        const nome = $('#cN', mm).value.trim(), pr = D.produtos.find(p => p.id === $('#cP', mm).value), i0 = $('#cI', mm).value, f0 = $('#cF', mm).value, cada = $('#cT', mm).value === 'CADA', a = +$('#cA', mm).value || 0, v = +$('#cV', mm).value || 0;
+        if (nome.length < 3) throw new Error('Dê um nome para a campanha.'); if (!pr) throw new Error('Escolha o produto.'); if (!i0 || !f0 || f0 < i0 || i0.slice(0, 7) !== f0.slice(0, 7)) throw new Error('Confira as datas: a campanha começa e termina no mesmo mês.'); if (!(a > 0 && v > 0)) throw new Error('Preencha o alvo e o prêmio.');
+        await FB.db.collection('nexCampanhas').add({ nome: nome.slice(0, 60), fonte: 'produto', produtoId: pr.id, produtoNome: pr.nome, inicio: i0, fim: f0, mes: i0.slice(0, 7), tipoPremio: cada ? 'CADA' : 'ALVO', ...(cada ? { cada: a, valorCada: v, teto: +$('#cL', mm).value || 0 } : { alvo: a, premio: v }), temImagem: false, cancelada: false, criadaEm: agoraISO(), por: FB.auth.currentUser.email.toLowerCase() });
+        fe(); toast('Campanha criada. A equipe já vê no NEX.'); recarregar(); });
+  };
+  $$('[data-cc]', el).forEach(b => b.onclick = async () => { if (!(await confirma('Cancelar esta campanha? A equipe vê que foi cancelada.'))) return; try { await FB.db.collection('nexCampanhas').doc(b.dataset.cc).set({ cancelada: true, motivo: 'Cancelada pela proprietária', canceladaEm: agoraISO() }, { merge: true }); toast('Campanha cancelada.'); recarregar(); } catch (e) { toast(erroTxt(e), true); } });
+};
+
+/* ---------- Ponto, presença, rostos e justificativas ---------- */
+VIEWS.ponto = el => {
+  const dia = D.diaPonto, tol = +(D.cfg.tolerancia != null ? D.cfg.tolerancia : 10), wd = new Date(dia + 'T12:00:00').getDay();
+  cab('Ponto e presença', 'Batidas do ponto interno do NEX, com a foto de cada batida. O rosto de cada pessoa só vale depois que você aprovar. Este ponto é só do NEX: não usa nem muda a biometria do Portal do NEXUM RH.');
+  const rp = D.rostos.filter(r => r.status === 'pendente'), jp = D.just.filter(j => j.status === 'pendente');
+  const lin = D.pessoas.filter(p => p.ativo !== false).map(p => { const c = cadDe(p.email) || {}, bs = D.ponto.filter(b => b.email === p.email && b.dia === dia).sort((a, b) => (a.em && a.em.seconds || 0) - (b.em && b.em.seconds || 0)), ent = bs.find(b => b.tipo === 'entrada');
+    const trab = (c.dias || [1, 2, 3, 4, 5]).includes(wd), ja = D.just.find(j => j.email === p.email && j.dia === dia && j.status !== 'recusada');
+    let st; if (ent) { const at = c.horaEntrada ? B.minutos(B.horaDe(ent.em)) - B.minutos(c.horaEntrada) : 0; st = at > tol ? `<span class="pill wa">Atraso de ${at} min</span>` : '<span class="pill ok">Presente</span>'; }
+    else st = !trab ? '<span class="pill mu">Folga</span>' : dia > B.hojeBR() ? '<span class="pill mu">—</span>' : '<span class="pill bad">Sem entrada</span>';
+    return { p, c, bs, st, ja }; });
+  el.innerHTML = avisoRegras() + (rp.length ? `<section class="card"><h2>${ic('rosto')}Rostos para aprovar</h2><p class="h">Confira se a foto é mesmo da pessoa. Só depois da aprovação o ponto dela passa a conferir o rosto.</p>
+    ${rp.map(r => `<div class="lc"><div class="lc-h"><img class="foto" style="width:72px;height:72px" alt="Rosto de ${esc(pessoa(r.email).nome)}" src="${esc(r.foto || '')}" data-f="${esc(r.foto || '')}"><div class="t"><b>${esc(pessoa(r.email).nome || r.email)}</b><div class="un">Cadastrado em ${esc(quando(r.criadoEm))}. A pessoa deu o consentimento para usar o rosto no ponto do NEX.</div></div><button class="btn bad sm" data-rr="${esc(r.id)}">Recusar</button><button class="btn ok sm" data-ra="${esc(r.id)}">Aprovar</button></div></div>`).join('')}</section>` : '')
+    + (jp.length ? `<section class="card"><h2>${ic('doc')}Justificativas para responder</h2>${jp.map(j => `<div class="lc"><div class="lc-h"><div class="t"><b>${esc(pessoa(j.email).nome || j.email)}</b> <span class="pill wa">${esc(B.JUST[j.tipo] || j.tipo)}</span><div class="un">Dia ${esc(dataBR(j.dia))} · enviada em ${esc(quando(j.criadoEm))}</div></div></div><p style="margin:8px 0;font-size:14px">${esc(j.motivo)}</p>${j.anexo && B.linkOk(j.anexo) ? `<a href="${esc(j.anexo)}" target="_blank" rel="noopener noreferrer" class="un">Abrir o anexo</a>` : ''}<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px"><button class="btn bad sm" data-jr="${esc(j.id)}">Não aceitar</button><button class="btn ok sm" data-ja="${esc(j.id)}">Aceitar</button></div></div>`).join('')}</section>` : '')
+    + `<section class="card"><div class="barra"><h2 style="margin:0">${ic('relogio')}Presença do dia</h2><span class="sp"></span><input class="inp" type="date" id="pDia" value="${dia}" style="width:auto" aria-label="Dia"></div>
+    <div class="tw"><table><thead><tr><th>Pessoa</th><th>Horário combinado</th><th>Batidas</th><th>Situação</th></tr></thead><tbody>
+    ${lin.map(x => `<tr><td><b>${esc(x.p.nome || x.p.email)}</b></td><td class="un">${x.c.horaEntrada ? esc(x.c.horaEntrada) + ' às ' + esc(x.c.horaSaida || '') : 'não definido'}</td>
+      <td>${x.bs.map(b => `<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">${b.foto ? `<img class="foto" alt="Foto da batida" src="${esc(b.foto)}" data-f="${esc(b.foto)}">` : ''}<div><b>${esc(B.horaDe(b.em))}</b> ${esc(B.PONTO[b.tipo] || b.tipo)}<div class="un">${b.rostoOk === true ? 'rosto conferido' : b.rostoOk === false ? '<b style="color:var(--bad)">rosto não confere</b>' : 'rosto ainda não aprovado'}${b.dist != null ? ' · ' + esc(String(b.dist).replace('.', ',')) : ''}</div></div></div>`).join('') || '<span class="un">nenhuma</span>'}</td>
+      <td>${x.st}${x.ja ? `<div class="un" style="margin-top:4px">Justificativa: ${esc(B.JUST[x.ja.tipo] || '')} (${x.ja.status === 'aceita' ? 'aceita' : 'pendente'})</div>` : ''}</td></tr>`).join('') || '<tr><td colspan="4" class="vazio">Ninguém na equipe ainda.</td></tr>'}</tbody></table></div>
+    <p class="un" style="margin:10px 0 0">Tolerância de atraso: ${tol} minutos (muda em Configurações). O horário combinado e os dias de trabalho ficam na ficha de cada contratado.</p></section>`;
+  $('#pDia', el).onchange = async e => { D.diaPonto = e.target.value; if (D.diaPonto.slice(0, 7) !== D.mes) { D.mes = D.diaPonto.slice(0, 7); await recarregar(); } else VIEWS.ponto(el); };
+  $$('[data-f]', el).forEach(i => i.onclick = () => verFoto(i.dataset.f));
+  const upd = async (colecao, id, o, msg) => { try { await FB.db.collection(colecao).doc(id).update(o); toast(msg); recarregar(); } catch (e) { toast(erroTxt(e), true); } };
+  $$('[data-ra]', el).forEach(b => b.onclick = () => upd('nexRostos', b.dataset.ra, { status: 'aprovado', aprovadoEm: agoraISO() }, 'Rosto aprovado. O ponto dessa pessoa já confere o rosto.'));
+  $$('[data-rr]', el).forEach(b => b.onclick = () => upd('nexRostos', b.dataset.rr, { status: 'recusado', aprovadoEm: agoraISO() }, 'Rosto recusado. A pessoa cadastra de novo no NEX.'));
+  $$('[data-ja]', el).forEach(b => b.onclick = () => upd('nexJustificativas', b.dataset.ja, { status: 'aceita', respondidaEm: agoraISO() }, 'Justificativa aceita.'));
+  $$('[data-jr]', el).forEach(b => b.onclick = () => upd('nexJustificativas', b.dataset.jr, { status: 'recusada', respondidaEm: agoraISO() }, 'Justificativa não aceita.'));
+};
+
+/* ---------- Rotinas ---------- */
+const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const paraTxt = a => !a || a.includes('todos') ? 'Toda a equipe' : a.map(k => esc((D.pessoas.find(p => B.ch(p.email) === k) || {}).nome || k)).join(', ');
+const escolherPara = (sel) => `<div class="f w">Para quem<div style="display:grid;gap:6px;max-height:180px;overflow:auto"><label class="chk"><input type="checkbox" data-pt="todos"${!sel || sel.includes('todos') ? ' checked' : ''}>Toda a equipe</label>${D.pessoas.map(p => `<label class="chk"><input type="checkbox" data-pt="${esc(B.ch(p.email))}"${sel && sel.includes(B.ch(p.email)) ? ' checked' : ''}>${esc(p.nome || p.email)}</label>`).join('')}</div></div>`;
+const lerPara = m => { const v = $$('[data-pt]', m).filter(c => c.checked).map(c => c.dataset.pt); return v.includes('todos') || !v.length ? ['todos'] : v.slice(0, 50); };
+VIEWS.rotinas = el => {
+  const hoje = B.hojeBR(), wd = new Date(hoje + 'T12:00:00').getDay();
+  cab('Rotinas', 'Tarefas que se repetem (por exemplo: responder os chamados abertos às 9h, chamar 10 empresas por dia). A pessoa vê as de hoje no NEX e marca quando fizer.');
+  el.innerHTML = avisoRegras() + `<div class="barra"><span class="sp"></span><button class="btn" id="rNova">${ic('mais', 15)}Nova rotina</button></div>
+    ${D.rotinas.map(r => { const deHoje = r.ativa !== false && (r.dias || []).includes(wd), alvos = D.pessoas.filter(p => r.alvos.includes('todos') || r.alvos.includes(B.ch(p.email)));
+      return `<section class="card"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start"><div style="flex:1;min-width:220px"><h2>${ic('lista')}${esc(r.titulo)} ${r.ativa === false ? '<span class="pill mu">Pausada</span>' : ''}</h2><p class="h" style="margin:0">${esc(r.desc || '')}</p><div class="un" style="margin-top:6px">${(r.dias || []).map(d => DIAS[d]).join(', ')}${r.hora ? ' às ' + esc(r.hora) : ''} · ${paraTxt(r.alvos)}</div></div><button class="btn sec sm" data-re="${esc(r.id)}">Editar</button></div>
+      ${deHoje ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${alvos.map(p => { const f = D.feitos.find(x => x.rotinaId === r.id && x.email === p.email); return `<span class="pill ${f ? 'ok' : 'mu'}">${esc((p.nome || p.email).split(' ')[0])}${f ? ' · feito ' + esc(B.horaDe(f.em || f.criadoEm)) : ''}</span>`; }).join('')}</div>` : ''}</section>`; }).join('') || '<div class="card vazio">Nenhuma rotina ainda.</div>'}`;
+  const editar = r => { const x = r || { titulo: '', desc: '', dias: [1, 2, 3, 4, 5], hora: '09:00', alvos: ['todos'], ativa: true };
+    janela(r ? 'Editar rotina' : 'Nova rotina', `<div class="fg"><label class="f w">Título<input class="inp" id="rT" maxlength="80" value="${esc(x.titulo)}"></label><label class="f w">O que fazer<textarea class="inp" id="rD" maxlength="500">${esc(x.desc)}</textarea></label>
+      <div class="f w">Dias<div style="display:flex;gap:6px;flex-wrap:wrap">${DIAS.map((d, i) => `<label class="chk" style="padding:6px 10px"><input type="checkbox" data-rd="${i}"${x.dias.includes(i) ? ' checked' : ''}>${d}</label>`).join('')}</div></div>
+      <label class="f">Horário<input class="inp" id="rH" type="time" value="${esc(x.hora || '')}"></label><label class="f">Situação<select class="sel" id="rA"><option value="1">Ativa</option><option value="0"${x.ativa === false ? ' selected' : ''}>Pausada</option></select></label>${escolherPara(x.alvos)}</div>`,
+      '<button class="btn sec" data-x>Cancelar</button><button class="btn" data-ok>Salvar</button>', async (m, fe) => {
+        const o = { titulo: $('#rT', m).value.trim().slice(0, 80), desc: $('#rD', m).value.trim().slice(0, 500), dias: $$('[data-rd]', m).filter(c => c.checked).map(c => +c.dataset.rd), hora: $('#rH', m).value, ativa: $('#rA', m).value === '1', alvos: lerPara(m), atualizadoEm: agoraISO() };
+        if (o.titulo.length < 3) throw new Error('Dê um título.'); if (!o.dias.length) throw new Error('Escolha os dias.');
+        if (r) await FB.db.collection('nexRotinas').doc(r.id).set(o, { merge: true }); else await FB.db.collection('nexRotinas').add({ ...o, criadoEm: agoraISO() }); fe(); toast('Rotina salva.'); recarregar(); }); };
+  $('#rNova', el).onclick = () => editar(null);
+  $$('[data-re]', el).forEach(b => b.onclick = () => editar(D.rotinas.find(r => r.id === b.dataset.re)));
+};
+
+/* ---------- Comunicados e lembretes ---------- */
+VIEWS.avisos = el => {
+  cab('Comunicados e lembretes', 'Comunicados internos e lembretes para a equipe NEX. A pessoa vê ao entrar no NEX até tocar em Entendido, e você vê quem já leu.');
+  el.innerHTML = avisoRegras() + `<div class="barra"><span class="sp"></span><button class="btn sec" id="aL">${ic('relogio', 15)}Novo lembrete</button><button class="btn" id="aC">${ic('sino', 15)}Novo comunicado</button></div>
+    ${D.avisos.map(a => { const alvos = D.pessoas.filter(p => a.alvos.includes('todos') || a.alvos.includes(B.ch(p.email))), lidos = D.cienc.filter(c => c.avisoId === a.id);
+      return `<section class="card"><h2>${ic(a.tipo === 'lembrete' ? 'relogio' : 'sino')}${esc(a.titulo)} <span class="pill ${a.tipo === 'lembrete' ? 'wa' : ''}">${a.tipo === 'lembrete' ? 'Lembrete' : 'Comunicado'}</span>${a.arquivado ? ' <span class="pill mu">Arquivado</span>' : ''}</h2><p style="margin:6px 0;white-space:pre-wrap;font-size:14px">${esc(a.texto)}</p>
+      <div class="un">${a.tipo === 'lembrete' && a.quando ? 'Aparece a partir de ' + esc(quando(a.quando)) + ' · ' : ''}${paraTxt(a.alvos)} · enviado em ${esc(quando(a.criadoEm))}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${alvos.map(p => { const l = lidos.find(c => c.email === p.email); return `<span class="pill ${l ? 'ok' : 'mu'}">${esc((p.nome || p.email).split(' ')[0])}${l ? ' · leu' : ''}</span>`; }).join('')}</div>
+      ${a.arquivado ? '' : `<div style="text-align:right;margin-top:8px"><button class="btn sec sm" data-arq="${esc(a.id)}">Arquivar</button></div>`}</section>`; }).join('') || '<div class="card vazio">Nenhum comunicado ainda.</div>'}`;
+  const novo = tipo => janela(tipo === 'lembrete' ? 'Novo lembrete' : 'Novo comunicado', `<div class="fg"><label class="f w">Título<input class="inp" id="aT" maxlength="80"></label><label class="f w">Mensagem<textarea class="inp" id="aX" maxlength="2000"></textarea></label>
+    ${tipo === 'lembrete' ? '<label class="f w">Aparece a partir de<input class="inp" id="aQ" type="datetime-local"></label>' : ''}${escolherPara(['todos'])}</div>`,
+    '<button class="btn sec" data-x>Cancelar</button><button class="btn" data-ok>Enviar</button>', async (m, fe) => {
+      const o = { tipo, titulo: $('#aT', m).value.trim().slice(0, 80), texto: $('#aX', m).value.trim().slice(0, 2000), alvos: lerPara(m), criadoEm: agoraISO(), arquivado: false, por: FB.auth.currentUser.email.toLowerCase() };
+      if (tipo === 'lembrete') { const q = $('#aQ', m).value; o.quando = q ? new Date(q).toISOString() : agoraISO(); }
+      if (o.titulo.length < 3 || o.texto.length < 3) throw new Error('Preencha o título e a mensagem.');
+      await FB.db.collection('nexAvisos').add(o); fe(); toast('Enviado. A equipe vê ao entrar no NEX.'); recarregar(); });
+  $('#aC', el).onclick = () => novo('comunicado'); $('#aL', el).onclick = () => novo('lembrete');
+  $$('[data-arq]', el).forEach(b => b.onclick = async () => { try { await FB.db.collection('nexAvisos').doc(b.dataset.arq).update({ arquivado: true }); toast('Arquivado. Some do NEX da equipe.'); recarregar(); } catch (e) { toast(erroTxt(e), true); } });
+};
+
+/* ---------- Contratados e acessos ---------- */
+const PAPEIS = { suporte: 'Suporte (Solution do NEXUM RH)', selecao: 'Seleção terceirizada', comercial: 'Comercial', financeiro: 'Financeiro' };
+const linksCfg = () => { const l = D.cfg.links && D.cfg.links.length ? D.cfg.links : B.LINKS_PADRAO; return l; };
+VIEWS.equipe = el => {
+  const dono = D.eq.dono || {};
+  cab('Contratados e acessos', 'Ficha de cada contratado (não CLT), período de teste, horário combinado e os sistemas e links liberados para cada um. Matrícula NEX + 7 números para todos.');
+  el.innerHTML = avisoRegras() + `<section class="card" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><span class="av" style="background:#0A1733">${esc(ini(dono.nome || 'P'))}</span><div style="flex:1;min-width:220px"><b>${esc(dono.nome || 'Proprietária')}</b><div class="un">Proprietária · matrícula <b>${esc(dono.matricula || '')}</b> · entra no NEX com a matrícula ou com o e-mail</div></div><button class="btn" id="eNova">${ic('mais', 15)}Novo contratado</button></section>
+    <div class="tw"><table><thead><tr><th>Contratado</th><th>Matrícula</th><th>Setor</th><th>Situação</th><th>Acessos</th><th>Contrato</th><th></th></tr></thead><tbody>
+    ${D.pessoas.map(p => { const c = cadDe(p.email) || {}, ct = D.contratos.find(x => x.email === p.email && x.status !== 'cancelado'), ro = D.rostos.find(r => r.email === p.email);
+      const teste = c.situacao === 'teste' ? (() => { const ds = B.diasTeste(D.ponto.filter(b => b.email === p.email), c.inicioTeste, +(D.cfg.diasTeste || 3)); return `<div class="un">${ds.length} de ${D.cfg.diasTeste || 3} dias · ${brl(ds.length * (+D.cfg.diaria || 100))}</div>`; })() : '';
+      return `<tr><td><b>${esc(p.nome || p.email)}</b><div class="un">${esc(p.email)}${ro ? ` · rosto ${ro.status === 'aprovado' ? 'aprovado' : ro.status === 'pendente' ? 'para aprovar' : 'recusado'}` : ''}</div></td><td><b>${esc(p.matricula || '')}</b>${p.idAntigo ? `<div class="un">antiga ${esc(p.idAntigo)}</div>` : ''}</td><td>${esc(B.SETORES[c.setor] || '—')}<div class="un">${esc(PAPEIS[p.papel] || p.papel || '')}</div></td>
+        <td>${p.ativo === false ? '<span class="pill bad">Bloqueado</span>' : c.situacao === 'teste' ? '<span class="pill wa">Em teste</span>' : c.situacao === 'encerrado' ? '<span class="pill mu">Encerrado</span>' : c.situacao === 'ativo' ? '<span class="pill ok">Ativo</span>' : '<span class="pill mu">Sem ficha</span>'}${teste}</td>
+        <td class="un">${(c.acessos || []).length ? (c.acessos || []).map(a => esc(a.nome)).join(', ') : 'nenhum'}</td><td>${ct ? (ct.status === 'assinado' ? '<span class="pill ok">Assinado</span>' : '<span class="pill wa">Aguardando</span>') : '<span class="pill mu">Sem contrato</span>'}</td>
+        <td class="n"><button class="btn sec sm" data-ef="${esc(p.email)}">Ficha e acessos</button></td></tr>`; }).join('') || '<tr><td colspan="7" class="vazio">Ninguém na equipe ainda. Toque em Novo contratado.</td></tr>'}</tbody></table></div>
+    <p class="un">Os links dos sistemas (CRM e Solution da NexumCell e do DATACON) você confere em Configurações. O login em cada um desses sistemas é feito no próprio sistema. O CRM e o Solution do NEXUM RH usam a função escolhida na ficha.</p>`;
+  $('#eNova', el).onclick = () => novoContratado();
+  $$('[data-ef]', el).forEach(b => b.onclick = () => fichaContratado(b.dataset.ef));
+};
+function campoFicha(c) {
+  return `<label class="f">CPF<input class="inp" id="fC" maxlength="14" value="${esc(c.cpf || '')}"></label><label class="f">Telefone (WhatsApp)<input class="inp" id="fT" maxlength="20" value="${esc(c.telefone || '')}"></label>
+    <label class="f w">Endereço<input class="inp" id="fE" maxlength="200" value="${esc(c.endereco || '')}"></label><label class="f">Cidade e UF<input class="inp" id="fCi" maxlength="80" value="${esc(c.cidade || '')}"></label><label class="f">Chave PIX<input class="inp" id="fP" maxlength="120" value="${esc(c.pix || '')}"></label>
+    <label class="f">Setor<select class="sel" id="fS">${Object.entries(B.SETORES).map(([k, t]) => `<option value="${k}"${c.setor === k ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+    <label class="f">Situação<select class="sel" id="fSi">${[['teste', 'Em teste (3 dias)'], ['ativo', 'Ativo'], ['encerrado', 'Encerrado']].map(([k, t]) => `<option value="${k}"${(c.situacao || 'teste') === k ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+    <label class="f">Início do teste<input class="inp" id="fIt" type="date" value="${esc(c.inicioTeste || B.hojeBR())}"></label><label class="f">Início como contratado<input class="inp" id="fIn" type="date" value="${esc(c.inicio || '')}"></label>
+    <label class="f">Horário de entrada<input class="inp" id="fHe" type="time" value="${esc(c.horaEntrada || '09:00')}"></label><label class="f">Horário de saída<input class="inp" id="fHs" type="time" value="${esc(c.horaSaida || '18:00')}"></label>
+    <div class="f w">Dias combinados<div style="display:flex;gap:6px;flex-wrap:wrap">${DIAS.map((d, i) => `<label class="chk" style="padding:6px 10px"><input type="checkbox" data-fd="${i}"${(c.dias || [1, 2, 3, 4, 5]).includes(i) ? ' checked' : ''}>${d}</label>`).join('')}</div></div>
+    <div class="f w">Sistemas e links liberados<div style="display:grid;gap:6px">${linksCfg().map(l => `<label class="chk"><input type="checkbox" data-fa="${esc(l.id)}"${(c.acessos || []).some(a => a.id === l.id) ? ' checked' : ''}${l.url ? '' : ' disabled'}><span>${esc(l.nome)}<span class="un" style="display:block">${l.url ? esc(l.url) : 'falta o endereço (Configurações)'}</span></span></label>`).join('')}</div></div>
+    <label class="f w">Observações (só você vê)<textarea class="inp" id="fO" maxlength="1000">${esc(c.obs || '')}</textarea></label>`;
+}
+function lerFicha(m, email, nome) {
+  const lk = linksCfg();
+  return { email, nome: String(nome || '').slice(0, 120), cpf: $('#fC', m).value.trim().slice(0, 14), telefone: $('#fT', m).value.trim().slice(0, 20), endereco: $('#fE', m).value.trim().slice(0, 200), cidade: $('#fCi', m).value.trim().slice(0, 80), pix: $('#fP', m).value.trim().slice(0, 120),
+    setor: $('#fS', m).value, situacao: $('#fSi', m).value, inicioTeste: $('#fIt', m).value, inicio: $('#fIn', m).value, horaEntrada: $('#fHe', m).value, horaSaida: $('#fHs', m).value, dias: $$('[data-fd]', m).filter(c => c.checked).map(c => +c.dataset.fd),
+    acessos: $$('[data-fa]', m).filter(c => c.checked).map(c => { const l = lk.find(x => x.id === c.dataset.fa); return { id: l.id, nome: l.nome, url: l.url }; }).filter(a => B.linkOk(a.url) && a.url),
+    obs: $('#fO', m).value.trim().slice(0, 1000), atualizadoEm: agoraISO() };
+}
+function fichaContratado(email) {
+  const p = pessoa(email), c = cadDe(email) || {};
+  janela(`Ficha de ${p.nome || email}`, `<div class="fg"><label class="f">Nome completo<input class="inp" id="fN" maxlength="120" value="${esc(c.nome || p.nome || '')}"></label><label class="f">Função no CRM e no Solution do NEXUM RH<select class="sel" id="fPa">${Object.entries(PAPEIS).map(([k, t]) => `<option value="${k}"${p.papel === k ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+    <div class="f w"><span>Matrícula <b style="color:var(--navy)">${esc(p.matricula || '')}</b> · ${esc(email)}</span></div>${campoFicha(c)}</div>`,
+    `<button class="btn ${p.ativo === false ? 'ok' : 'bad'}" id="fBl" style="margin-right:auto">${p.ativo === false ? 'Reativar o acesso' : 'Bloquear o acesso'}</button><button class="btn sec" data-x>Cancelar</button><button class="btn" data-ok>Salvar</button>`, async (m, fe) => {
+      const nome = $('#fN', m).value.trim(); if (nome.length < 3) throw new Error('Informe o nome completo.');
+      await FB.db.collection('nexCadastros').doc(B.ch(email)).set(lerFicha(m, email, nome), { merge: true });
+      const pa = $('#fPa', m).value; if (pa !== p.papel || nome !== p.nome) await gravarEquipe({ membros: { ...D.eq.membros, [email]: { ...D.eq.membros[email], papel: pa, nome } } });
+      fe(); toast('Ficha salva.'); recarregar(); }, m => {
+      $('#fBl', m).onclick = async () => { const bl = p.ativo !== false; if (!(await confirma(bl ? `Bloquear o acesso de ${esc(p.nome || email)} ao NEX, ao CRM e ao Portal da Equipe?` : `Reativar o acesso de ${esc(p.nome || email)}?`))) return;
+        try { const mm = { ...D.eq.membros, [email]: { ...D.eq.membros[email], ativo: !bl } }; await gravarEquipe({ membros: mm }); toast(bl ? 'Acesso bloqueado.' : 'Acesso reativado.'); $$('.modal').forEach(x => x.remove()); recarregar(); } catch (e) { toast(erroTxt(e), true); } }; }, true);
+}
+function novoContratado() {
+  janela('Novo contratado', `<div class="fg"><label class="f">Nome completo<input class="inp" id="fN" maxlength="120"></label><label class="f">E-mail<input class="inp" id="fM" type="email" maxlength="120"></label>
+    <label class="f">Função no CRM e no Solution do NEXUM RH<select class="sel" id="fPa">${Object.entries(PAPEIS).map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join('')}</select></label><label class="f">Senha inicial<input class="inp" id="fSe" value="${Math.random().toString(36).slice(2, 6) + Math.floor(1000 + Math.random() * 9000)}"></label>
+    ${campoFicha({ situacao: 'teste' })}</div><p class="un" style="margin:10px 0 0">A pessoa ganha a matrícula NEX + 7 números. Os dados de acesso vão por e-mail pelo servidor do NEXUM RH (se o envio de e-mail estiver configurado). Depois, gere o contrato em Contratos.</p>`,
+    '<button class="btn sec" data-x>Cancelar</button><button class="btn" data-ok>Cadastrar</button>', async (m, fe) => {
+      const e = $('#fM', m).value.trim().toLowerCase(), nome = $('#fN', m).value.trim(), s = $('#fSe', m).value, pa = $('#fPa', m).value;
+      if (!/^\S+@\S+\.\S+$/.test(e) || nome.length < 3) throw new Error('Informe nome e e-mail válidos.'); if (B.DONO.includes(e)) throw new Error('Este e-mail é da proprietária.'); if (s.length < 6) throw new Error('A senha precisa de 6 caracteres ou mais.');
+      let criado = false; const aux = firebase.initializeApp(FIREBASE_CONFIG, 'nex-eq-' + Date.now()).auth(); await aux.setPersistence(firebase.auth.Auth.Persistence.NONE);
+      try { await aux.createUserWithEmailAndPassword(e, s); criado = true; } catch (er) { if (er.code !== 'auth/email-already-in-use') throw new Error('Não foi possível criar o login: ' + (er.code || er.message)); } await aux.signOut().catch(() => { });
+      const ant = D.eq.membros[e] || {}, usados = Object.values(D.eq.membros).map(x => x && x.matricula).filter(Boolean).concat(D.eq.dono ? [D.eq.dono.matricula] : []), mat = B.MAT.test(ant.matricula || '') ? ant.matricula : B.novaMat(usados);
+      const mm = { ...D.eq.membros, [e]: { ...ant, nome, papel: pa, ativo: true, desde: ant.desde || agoraISO(), id: mat, matricula: mat, ...(ant.matricula && ant.matricula !== mat ? { idAntigo: ant.matricula } : {}) } };
+      await gravarEquipe({ membros: mm });
+      await FB.db.collection('nexCadastros').doc(B.ch(e)).set({ ...lerFicha(m, e, nome), criadoEm: agoraISO() }, { merge: true });
+      let env = ''; try { const r = await fetch(IA_URL + '/api/equipe/acesso', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await FB.auth.currentUser.getIdToken() }, body: JSON.stringify(criado ? { email: e, senha: s } : { email: e }) }); const j = await r.json().catch(() => ({})); if (!r.ok) env = (j.error && j.error.message) || 'erro ' + r.status; } catch (er) { env = 'o servidor não respondeu'; }
+      fe(); await recarregar();
+      janela('Contratado cadastrado', `${env ? `<div class="alerta wa">${ic('alerta')}<span>O e-mail não foi enviado (${esc(env)}). Passe estes dados para a pessoa.</span></div>` : `<div class="alerta ok">${ic('ok')}<span>Mandei para ${esc(e)} a matrícula${criado ? ' e a senha' : ''}.</span></div>`}
+        <div class="lc-d"><div><span>Matrícula</span><b>${esc(mat)}</b></div><div><span>Senha</span><b>${criado ? esc(s) : 'a que a pessoa já usa'}</b></div><div><span>NEX</span>https://adm.nexumdp.com.br/nex.html</div></div>`, '<button class="btn" data-x>Pronto</button>');
+    }, null, true);
+}
+
+/* ---------- Contratos ---------- */
+function contratoTexto(p, c, cfg) {
+  const ct = cfg.contratante || {}, dias = +(cfg.diasTeste || 3), diaria = +(cfg.diaria || 100), aviso = +(cfg.avisoDias || 7), prazoPg = +(cfg.diaPagamento || 10);
+  const prods = D.produtos.filter(x => x.ativo !== false), lin = prods.length ? prods.map(x => `   - ${x.nome} (${B.SISTEMAS[x.sistema] || ''}): ${brl(x.valor)} por lançamento validado`).join('\n') : '   - conforme a tabela de produtos do NEX vigente no mês';
+  const v = (s, padrao) => String(s || '').trim() || padrao;
+  return `CONTRATO DE PRESTAÇÃO DE SERVIÇOS AUTÔNOMOS
+
+CONTRATANTE: ${v(ct.razao, 'NEXUM RH')}, inscrita no CNPJ sob o nº ${v(ct.cnpj, '67.160.084/0001-00')}, com sede em ${v(ct.endereco, '[endereço da sede]')}, neste ato representada por ${v(ct.representante, '[nome da representante]')}.
+
+CONTRATADO(A): ${v(c.nome || p.nome, '[nome completo]')}, inscrito(a) no CPF sob o nº ${v(c.cpf, '[CPF]')}, residente em ${v(c.endereco, '[endereço]')}${c.cidade ? ', ' + c.cidade : ''}, e-mail ${p.email}, matrícula ${p.matricula || ''}.
+
+As partes acima identificadas celebram este contrato de prestação de serviços, que se rege pelos artigos 593 a 609 do Código Civil e pelas cláusulas a seguir.
+
+CLÁUSULA 1 - OBJETO
+1.1. O(A) CONTRATADO(A) prestará serviços de forma autônoma na área de ${B.SETORES[c.setor] || '[setor]'}, para os sistemas da CONTRATANTE (NEXUM RH, NEXUM Recrutamento e Seleção, DATACON e NexumCell), que podem incluir: atendimento aos clientes, oferta e venda de planos, upgrades e do Plano Fidelidade, venda do serviço de Recrutamento e Seleção, captação de candidatos para as vagas dos clientes e suporte pelo Solution, conforme os acessos liberados.
+
+CLÁUSULA 2 - NATUREZA DA RELAÇÃO
+2.1. Este contrato não gera vínculo empregatício entre as partes, nos termos do artigo 442-B da Consolidação das Leis do Trabalho. O(A) CONTRATADO(A) presta os serviços com autonomia técnica, assume os riscos da sua atividade e pode prestar serviços a terceiros, desde que não use para isso as informações, os clientes ou as ferramentas da CONTRATANTE.
+2.2. A disponibilidade combinada entre as partes (dias e horários de atendimento) serve para organizar o atendimento aos clientes e pode ser revista de comum acordo.
+
+CLÁUSULA 3 - PERÍODO DE TESTE
+3.1. As partes combinam um período de teste de ${dias} (${dias === 3 ? 'três' : dias}) dias de prestação de serviços, começando em ${dataBR(c.inicioTeste) || '[data]'}.
+3.2. Cada dia de teste será remunerado com ${brl(diaria)} (${diaria === 100 ? 'cem reais' : 'valor por dia'}), considerando os dias com presença registrada no NEX, num total de até ${brl(dias * diaria)}.
+3.3. O valor do teste será pago em até ${prazoPg} dias após o fim do período, por PIX na chave informada pelo(a) CONTRATADO(A).
+3.4. Ao fim do teste, qualquer das partes pode decidir não seguir com o contrato, sem multa e sem outra obrigação além do pagamento dos dias de teste.
+
+CLÁUSULA 4 - REMUNERAÇÃO POR RESULTADO
+4.1. Depois do teste, a remuneração é por resultado, conforme os produtos cadastrados no NEX, por exemplo:
+${lin}
+4.2. Só é devido o valor do lançamento que a CONTRATANTE validar. A validação exige, conforme o produto: contrato do cliente assinado, pagamento do cliente recebido, plano ou upgrade ativo no sistema, ou candidaturas recebidas na vaga.
+4.3. O lançamento que não for validado até o fechamento do mês não é devido e é descontado da previsão do mês.
+4.4. Os valores validados no mês são pagos até o dia ${prazoPg} do mês seguinte, por PIX, com as retenções previstas em lei, quando houver, mediante recibo de pagamento a autônomo ou nota fiscal.
+4.5. Bônus de metas e prêmios de campanhas internas, quando houver, seguem as regras divulgadas no NEX e são pagos à parte.
+4.6. A CONTRATANTE pode alterar a tabela de produtos e valores para os meses seguintes, avisando no NEX com antecedência mínima de ${aviso} dias.
+
+CLÁUSULA 5 - LANÇAMENTOS E PREVENÇÃO DE FRAUDE
+5.1. O(A) CONTRATADO(A) lança no NEX somente vendas, upgrades, fidelidades, candidaturas e atendimentos que realmente aconteceram, com os dados do cliente e a prova quando houver.
+5.2. Lançamento falso, duplicado de propósito ou de venda feita por outra pessoa é falta grave: o lançamento é recusado, o valor eventualmente pago é devolvido e o contrato pode ser encerrado de imediato.
+
+CLÁUSULA 6 - FERRAMENTAS E ACESSOS
+6.1. A CONTRATANTE libera ao(à) CONTRATADO(A) o NEX e os sistemas e links necessários ao serviço, como os CRMs e o Solution. A matrícula e a senha são pessoais e intransferíveis.
+6.2. Os acessos são retirados ao fim do contrato ou a qualquer momento em caso de uso indevido.
+6.3. O registro de presença no NEX, com conferência do rosto, serve para apurar os dias de teste e organizar o atendimento. O uso do rosto depende do consentimento do(a) CONTRATADO(A), dado à parte no próprio NEX, e pode ser retirado a qualquer momento.
+
+CLÁUSULA 7 - CONFIDENCIALIDADE E PROTEÇÃO DE DADOS
+7.1. O(A) CONTRATADO(A) mantém em sigilo, durante o contrato e depois dele, os dados de clientes, candidatos, preços, estratégias e qualquer informação dos sistemas da CONTRATANTE.
+7.2. O tratamento de dados pessoais segue a Lei nº 13.709/2018 (LGPD): os dados são usados apenas para a finalidade do serviço, não podem ser copiados para fora dos sistemas da CONTRATANTE nem repassados a terceiros.
+
+CLÁUSULA 8 - PRAZO E ENCERRAMENTO
+8.1. Este contrato vale por prazo indeterminado a partir do fim do período de teste, se as partes seguirem com ele.
+8.2. Qualquer das partes pode encerrar o contrato avisando a outra com ${aviso} dias de antecedência, pelo NEX ou por e-mail. Em caso de falta grave, o encerramento pode ser imediato.
+8.3. No encerramento, são pagos os valores já validados até a data, e o(a) CONTRATADO(A) deixa de ter acesso aos sistemas.
+
+CLÁUSULA 9 - FORO
+9.1. Fica eleito o foro da comarca de ${v(ct.foro, '[cidade/UF]')} para resolver qualquer questão deste contrato.
+
+ASSINATURA ELETRÔNICA
+Este contrato é assinado eletronicamente no NEX, com o registro do nome, da data e da hora da assinatura, nos termos da Medida Provisória nº 2.200-2/2001 (art. 10, § 2º) e da Lei nº 14.063/2020.`;
+}
+async function sha256(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+function imprimirContrato(ct) {
+  const w = window.open('', '_blank'); if (!w) return toast('Libere as janelas do navegador para imprimir.', true);
+  const a = ct.assinatura || {}, em = a.em && a.em.toDate ? a.em.toDate().toLocaleString('pt-BR') : a.emTexto || '';
+  w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Contrato ${esc(ct.nome)}</title><style>body{font-family:Georgia,serif;max-width:760px;margin:30px auto;padding:0 20px;line-height:1.6;font-size:14px;color:#111}pre{white-space:pre-wrap;font-family:inherit}.ass{margin-top:28px;border-top:1px solid #999;padding-top:12px;font-family:Arial,sans-serif;font-size:12.5px}img{max-height:90px}</style></head><body><pre>${esc(ct.texto)}</pre>
+    <div class="ass">${ct.status === 'assinado' ? `${a.imagem && /^data:image\/png;base64,/.test(a.imagem) ? `<img src="${a.imagem}" alt="Assinatura">` : ''}<div>Assinado eletronicamente por <b>${esc(a.nome)}</b> em ${esc(em)}.</div>` : '<div>Aguardando a assinatura do(a) contratado(a) no NEX.</div>'}<div>Código do documento (SHA-256): ${esc(ct.hash)}</div></div><script>setTimeout(()=>print(),300)<\/script></body></html>`);
+  w.document.close();
+}
+VIEWS.contratos = el => {
+  cab('Contratos', 'Contrato de prestação de serviços (não CLT) com período de teste. Você gera a partir da ficha, revisa o texto e manda para a pessoa assinar no NEX. É um modelo: revise antes de usar.');
+  const ok = (D.cfg.contratante || {}).endereco && (D.cfg.contratante || {}).foro;
+  el.innerHTML = avisoRegras() + (ok ? '' : `<div class="alerta wa">${ic('alerta')}<span>Complete os dados da contratante (endereço da sede, representante e foro) em Configurações. Sem eles, o contrato sai com espaços para preencher.</span></div>`)
+    + `<div class="tw"><table><thead><tr><th>Contratado</th><th>Contrato</th><th>Enviado</th><th>Assinatura</th><th></th></tr></thead><tbody>
+    ${D.pessoas.map(p => { const ct = D.contratos.find(x => x.email === p.email && x.status !== 'cancelado'); return `<tr><td><b>${esc(p.nome || p.email)}</b><div class="un">${esc(p.matricula || '')}</div></td><td>${ct ? (ct.status === 'assinado' ? '<span class="pill ok">Assinado</span>' : '<span class="pill wa">Aguardando assinatura</span>') : '<span class="pill mu">Sem contrato</span>'}</td><td class="un">${ct ? esc(quando(ct.criadoEm)) : ''}</td><td class="un">${ct && ct.status === 'assinado' ? `${esc((ct.assinatura || {}).nome || '')} em ${esc(quando((ct.assinatura || {}).em))}` : ''}</td>
+      <td class="n" style="white-space:nowrap">${ct ? `<button class="btn sec sm" data-ci="${esc(ct.id)}">${ic('imprimir', 14)}Ver e imprimir</button>${ct.status !== 'assinado' ? ` <button class="btn bad sm" data-cx="${esc(ct.id)}">Cancelar</button>` : ''}` : `<button class="btn sm" data-cg="${esc(p.email)}">Gerar contrato</button>`}</td></tr>`; }).join('') || '<tr><td colspan="5" class="vazio">Ninguém na equipe ainda.</td></tr>'}</tbody></table></div>`;
+  $$('[data-ci]', el).forEach(b => b.onclick = () => imprimirContrato(D.contratos.find(x => x.id === b.dataset.ci)));
+  $$('[data-cx]', el).forEach(b => b.onclick = async () => { if (!(await confirma('Cancelar este contrato? Ele some do NEX da pessoa e você pode gerar outro.'))) return; try { await FB.db.collection('nexContratos').doc(b.dataset.cx).update({ status: 'cancelado', canceladoEm: agoraISO() }); toast('Contrato cancelado.'); recarregar(); } catch (e) { toast(erroTxt(e), true); } });
+  $$('[data-cg]', el).forEach(b => b.onclick = () => { const p = pessoa(b.dataset.cg), c = cadDe(p.email) || {};
+    if (!c.cpf) toast('A ficha ainda não tem o CPF. O contrato sai com o espaço para preencher.', true);
+    janela(`Contrato de ${p.nome || p.email}`, `<p class="un" style="margin-top:0">Revise e ajuste o texto se precisar. Depois de enviado, ele não muda: para trocar, cancele e gere outro.</p><textarea class="inp" id="ctT" style="min-height:52vh;font-family:Georgia,serif;font-size:13.5px">${esc(contratoTexto(p, c, D.cfg))}</textarea>`,
+      '<button class="btn sec" data-x>Cancelar</button><button class="btn" data-ok>Enviar para assinar no NEX</button>', async (m, fe) => {
+        const t = $('#ctT', m).value.trim(); if (t.length < 200) throw new Error('O texto do contrato está curto demais.'); if (t.length > 40000) throw new Error('O texto passou do limite de 40 mil caracteres.');
+        await FB.db.collection('nexContratos').add({ email: p.email, nome: c.nome || p.nome || p.email, texto: t, hash: await sha256(t), status: 'enviado', criadoEm: agoraISO(), por: FB.auth.currentUser.email.toLowerCase(), versao: '1.0' });
+        fe(); toast('Contrato enviado. A pessoa assina na aba Meu contrato do NEX.'); recarregar(); }, null, true); });
+};
+
+/* ---------- Configurações ---------- */
+VIEWS.config = el => {
+  const c = D.cfg, ct = c.contratante || {}, lk = linksCfg();
+  cab('Configurações', 'Endereços dos sistemas que você libera para a equipe, dados da contratante para o contrato, valores do período de teste e tolerância de atraso.');
+  el.innerHTML = avisoRegras() + `<section class="card"><h2>${ic('link')}Sistemas e links</h2><p class="h">Confira os endereços. Só aparecem para a pessoa os links que você liberar na ficha dela. Use endereços que começam com https.</p>
+    <div id="lks" style="display:grid;gap:8px">${lk.map(l => `<div class="fg" data-lk="${esc(l.id)}" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;align-items:end"><label class="f">Nome<input class="inp" data-ln maxlength="60" value="${esc(l.nome)}"></label><label class="f">Endereço<input class="inp" data-lu maxlength="300" value="${esc(l.url)}" placeholder="https://"></label><button class="btn sec sm" data-lx aria-label="Tirar este link">${ic('x', 14)}</button></div>`).join('')}</div>
+    <div style="display:flex;gap:8px;margin-top:10px"><button class="btn sec sm" id="lAdd">${ic('mais', 14)}Outro link</button></div></section>
+    <section class="card"><h2>${ic('doc')}Contratante (vai no contrato)</h2><div class="fg"><label class="f">Razão social<input class="inp" id="cR" maxlength="120" value="${esc(ct.razao || 'NEXUM RH')}"></label><label class="f">CNPJ<input class="inp" id="cC" maxlength="20" value="${esc(ct.cnpj || '67.160.084/0001-00')}"></label>
+      <label class="f w">Endereço da sede<input class="inp" id="cE" maxlength="200" value="${esc(ct.endereco || '')}"></label><label class="f">Representante<input class="inp" id="cRe" maxlength="120" value="${esc(ct.representante || '')}"></label><label class="f">Foro (cidade/UF)<input class="inp" id="cF" maxlength="80" value="${esc(ct.foro || '')}"></label></div></section>
+    <section class="card"><h2>${ic('relogio')}Teste, pagamento e ponto</h2><div class="fg"><label class="f">Dias de teste<input class="inp" id="tD" type="number" min="1" max="10" value="${+(c.diasTeste || 3)}"></label><label class="f">Valor por dia de teste (R$)<input class="inp" id="tV" type="number" min="0" step="0.01" value="${+(c.diaria || 100)}"></label>
+      <label class="f">Dia do pagamento (mês seguinte)<input class="inp" id="tP" type="number" min="1" max="28" value="${+(c.diaPagamento || 10)}"></label><label class="f">Aviso para encerrar ou mudar valores (dias)<input class="inp" id="tA" type="number" min="0" max="60" value="${+(c.avisoDias || 7)}"></label>
+      <label class="f">Tolerância de atraso (minutos)<input class="inp" id="tT" type="number" min="0" max="120" value="${c.tolerancia != null ? +c.tolerancia : 10}"></label></div></section>
+    <div style="display:flex;justify-content:flex-end"><button class="btn" id="cfgS">${ic('ok', 15)}Salvar configurações</button></div>`;
+  const linha = () => `<div class="fg" data-lk="l${Date.now().toString(36)}" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;align-items:end"><label class="f">Nome<input class="inp" data-ln maxlength="60"></label><label class="f">Endereço<input class="inp" data-lu maxlength="300" placeholder="https://"></label><button class="btn sec sm" data-lx aria-label="Tirar este link">${ic('x', 14)}</button></div>`;
+  const ligarX = () => $$('[data-lx]', el).forEach(b => b.onclick = () => b.closest('[data-lk]').remove());
+  $('#lAdd', el).onclick = () => { $('#lks', el).insertAdjacentHTML('beforeend', linha()); ligarX(); }; ligarX();
+  $('#cfgS', el).onclick = async () => { const b = $('#cfgS', el);
+    const links = $$('[data-lk]', el).map(r => ({ id: r.dataset.lk.slice(0, 30), nome: $('[data-ln]', r).value.trim().slice(0, 60), url: $('[data-lu]', r).value.trim().slice(0, 300) })).filter(l => l.nome);
+    const ruim = links.find(l => l.url && !B.linkOk(l.url)); if (ruim) return toast(`O endereço de ${ruim.nome} precisa começar com https://`, true);
+    b.disabled = true;
+    try { await FB.db.doc('nexConfig/geral').set({ links, contratante: { razao: $('#cR', el).value.trim(), cnpj: $('#cC', el).value.trim(), endereco: $('#cE', el).value.trim(), representante: $('#cRe', el).value.trim(), foro: $('#cF', el).value.trim() },
+      diasTeste: Math.max(1, Math.min(10, +$('#tD', el).value || 3)), diaria: Math.max(0, +$('#tV', el).value || 0), diaPagamento: Math.max(1, Math.min(28, +$('#tP', el).value || 10)), avisoDias: Math.max(0, +$('#tA', el).value || 0), tolerancia: Math.max(0, +$('#tT', el).value || 0), atualizadoEm: agoraISO() }, { merge: true });
+      // a ficha de cada pessoa guarda uma cópia dos links liberados: atualiza o endereço onde mudou
+      for (const id of Object.keys(D.cad)) { const c = D.cad[id], novos = (c.acessos || []).map(a => { const l = links.find(x => x.id === a.id); return l && l.url ? { id: l.id, nome: l.nome, url: l.url } : null; }).filter(Boolean);
+        if (JSON.stringify(novos) !== JSON.stringify(c.acessos || [])) await FB.db.collection('nexCadastros').doc(id).set({ acessos: novos }, { merge: true }); }
+      toast('Configurações salvas.'); recarregar(); } catch (e) { b.disabled = false; toast(erroTxt(e), true); } };
+};
+
+/* ---------- entrada ---------- */
+function telaLogin(msg) {
+  $('#root').innerHTML = `<div class="login"><form id="lg"><img src="nex-marca.webp" alt="NEX" style="height:34px;width:auto;align-self:flex-start"><h1>NEX dono</h1><p>Área da proprietária: metas, validação, ponto, contratos e acessos da equipe NEX.</p>
+    <label class="f">E-mail<input class="inp" id="lgE" type="email" autocomplete="username" required></label><label class="f">Senha<input class="inp" id="lgS" type="password" autocomplete="current-password" required></label>
+    <div class="err" id="lgX" role="alert">${esc(msg || '')}</div><button class="btn" id="lgB">Entrar</button><p style="font-size:12.5px">A equipe usa o <a href="nex.html">NEX</a>, com a matrícula.</p></form></div>`;
+  $('#lg').onsubmit = async e => { e.preventDefault(); const b = $('#lgB'); b.disabled = true; b.textContent = 'Entrando…';
+    try { await FB.auth.signInWithEmailAndPassword($('#lgE').value.trim(), $('#lgS').value); } catch (er) { $('#lgX').textContent = /password|credential|not-found|invalid/.test(er.code || '') ? 'E-mail ou senha incorretos.' : 'Não foi possível entrar agora.'; b.disabled = false; b.textContent = 'Entrar'; } };
+}
+try {
+  firebase.initializeApp(FIREBASE_CONFIG); FB = { auth: firebase.auth(), db: firebase.firestore() };
+  FB.auth.onAuthStateChanged(async u => {
+    if (!u) return telaLogin();
+    if (!B.DONO.includes(String(u.email || '').toLowerCase())) { await FB.auth.signOut(); return telaLogin('O NEX dono é só da proprietária. A equipe usa o NEX, com a matrícula.'); }
+    $('#root').innerHTML = '<div class="login"><form><p>Carregando o NEX dono…</p></form></div>';
+    try { await carregar(); } catch (e) { console.error(e); } pintar();
+  });
+} catch (e) { $('#root').innerHTML = '<div class="login"><form><p>Não foi possível abrir o NEX dono. Recarregue a página.</p></form></div>'; }
+</script>
+</body>
+</html>

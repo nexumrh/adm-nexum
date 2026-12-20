@@ -1290,10 +1290,12 @@ async function vEquipeNx(el) {
   if (A.papel !== 'dono') { el.innerHTML = '<div class="panel empty"><b>Acesso só do proprietário</b></div>'; return; }
   let d = {}; try { const s = await FB.db.doc('plataforma/equipe').get(); d = s.exists ? s.data() : {}; } catch (e) { el.innerHTML = `<section class="panel"><p style="margin:0">Não foi possível ler a equipe (${esc(e.code || e.message)}). Publique as regras novas do Firestore.</p></section>`; return; }
   const m = d.membros || {}; let l = Object.entries(m).sort((a, b) => (a[1].nome || a[0]).localeCompare(b[1].nome || b[0]));
-  { const sem = l.filter(([, x]) => !nxMat68(x)); if (sem.length) { const us = l.map(([, x]) => nxMat68(x)).filter(Boolean); sem.forEach(([e]) => { const id = nxId68(us), ant = m[e].id; us.push(id); m[e] = { ...m[e], id, matricula: id, ...(ant && !m[e].idAntigo ? { idAntigo: ant } : {}) }; }); try { await FB.db.doc('plataforma/equipe').set({ membros: m, atualizadoEm: new Date().toISOString() }); } catch(e){self.__eng&&__eng(e)} l = Object.entries(m).sort((a, b) => (a[1].nome || a[0]).localeCompare(b[1].nome || b[0])); } }
+  { const sem = l.filter(([, x]) => !MATNEX68.test(nxMat68(x))); if (sem.length) { const us = l.map(([, x]) => nxMat68(x)).filter(Boolean); sem.forEach(([e]) => { const id = nxId68(us), x = m[e], ant = x.matricula || x.id || ''; us.push(id);
+      m[e] = { ...x, id, matricula: id, ...(ant && ant !== id ? (x.idAntigo && x.idAntigo !== ant ? { idAntigo: ant, idAntigo2: x.idAntigo } : { idAntigo: ant }) : {}) }; });
+    try { await nxEqGrava68(m); } catch(e){self.__eng&&__eng(e)} l = Object.entries(m).sort((a, b) => (a[1].nome || a[0]).localeCompare(b[1].nome || b[0])); } }
   el.innerHTML = `<section class="panel"><div class="row" style="gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:260px"><h2 style="margin:0 0 4px">Equipe da NEXUM</h2><p class="hint" style="margin:0">Dê acesso para quem trabalha com você, cada um vendo só a sua parte. O e-mail e a senha de proprietário continuam só com você.</p></div><button class="btn" id="eq-n">Adicionar pessoa</button></div>
     <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--pri-s,#EEF3FF)"><span style="flex:1;min-width:220px"><b>Link do Portal da Equipe</b><br><span class="hint">${esc(URL_EQUIPE)}</span></span><a class="btn sec sm" href="${esc(URL_EQUIPE)}" target="_blank" rel="noopener">Abrir</a><button class="btn sm" id="eq-cp">Copiar link</button></div>
-    <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-radius:10px"><span style="flex:1;min-width:220px"><b>NEX: metas e comissões da equipe</b><br><span class="hint">Cada pessoa instala no celular como app e entra com a matrícula e a senha, que vão por e-mail em "Mandar acesso" ou "Nova senha". Em "Metas do mês" (aqui no Painel) você coloca a meta de cada um. ${esc(URL_NEX68)}</span></span><button class="btn sec sm" id="eq-mt">Metas do mês</button><button class="btn sm" id="eq-nx">Copiar link</button></div></section>
+    <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-radius:10px"><span style="flex:1;min-width:220px"><b>NEX: metas e comissões da equipe</b><br><span class="hint">Cada pessoa instala no celular como app e entra com a matrícula e a senha, que vão por e-mail em "Mandar acesso" ou "Nova senha". Em "Metas do mês" (aqui no Painel) você coloca a meta de cada um. ${esc(URL_NEX68)}</span></span><a class="btn sm" href="nex-dono.html" target="_blank" rel="noopener">Abrir o NEX dono</a><button class="btn sec sm" id="eq-mt">Metas do mês</button><button class="btn sm" id="eq-nx">Copiar link</button></div></section>
     <section class="panel"><div class="tbl-wrap"><table><thead><tr><th>Pessoa</th><th>Matrícula</th><th>Função</th><th>O que vê</th><th>Situação</th><th></th></tr></thead><tbody>${l.map(([e, x]) => `<tr><td><b>${esc(x.nome || e)}</b><div class="hint">${esc(e)}</div></td><td style="white-space:nowrap"><b>${esc(nxMat68(x))}</b></td><td>${esc((PAPEL_NX[x.papel] || [x.papel])[0])}</td><td class="hint">${((PAPEL_NX[x.papel] || [])[1] || []).map(v => (NAV.find(n => n[0] === v) || [])[1] || v).join(', ')}</td><td><span class="pill ${x.ativo === false ? 'bad' : 'ok'}">${x.ativo === false ? 'Bloqueado' : 'Ativo'}</span></td><td class="n" style="white-space:nowrap"><button class="btn ghost sm" data-eqm="${esc(e)}">Mandar acesso</button><button class="btn ghost sm" data-eqs="${esc(e)}">Nova senha</button><button class="btn ghost sm" data-eqa="${esc(e)}">${x.ativo === false ? 'Reativar' : 'Bloquear'}</button><button class="btn ghost sm" data-eqx="${esc(e)}" style="color:var(--bad)">Remover</button></td></tr>`).join('') || '<tr><td colspan="6" class="hint">Só você tem acesso por enquanto.</td></tr>'}</tbody></table></div>
     <p class="note">Funções: <b>Suporte</b> (chat de suporte e lista de empresas), <b>Seleção terceirizada</b> (pedidos e candidatos apresentados), <b>Comercial</b> (leads do site e pedidos), <b>Financeiro</b> (números do negócio, pagamentos, notas fiscais e pedidos). A pessoa entra no <b>Portal da Equipe</b> (${esc(URL_EQUIPE)}) com o e-mail e a senha que você criar, e vê só a área dela, com mensagens prontas, links e guias para ajudar o cliente.</p></section>`;
   $('#eq-cp', el).onclick = () => navigator.clipboard.writeText(URL_EQUIPE).then(() => toast('Link copiado.'), () => toast('Copie o link manualmente.', true));
@@ -1301,7 +1303,7 @@ async function vEquipeNx(el) {
   $('#eq-nx', el).onclick = () => navigator.clipboard.writeText(URL_NEX68).then(() => toast('Link do NEX copiado.'), () => toast('Copie o link manualmente.', true));
   $$('[data-eqs]', el).forEach(b => b.onclick = () => senhaNex68(b.dataset.eqs, m[b.dataset.eqs]));
   $$('[data-eqm]', el).forEach(b => b.onclick = () => acessoNex68(b.dataset.eqm, m[b.dataset.eqm]));
-  const grava = async nm => { await FB.db.doc('plataforma/equipe').set({ membros: nm, atualizadoEm: new Date().toISOString() }); vEquipeNx(el); };
+  const grava = async nm => { await nxEqGrava68(nm); vEquipeNx(el); };
   $('#eq-n', el).onclick = () => modal('Adicionar pessoa à equipe', `<div class="grid"><div class="fld"><label for="en-n">Nome</label><input class="inp" id="en-n"></div><div class="fld"><label for="en-e">E-mail</label><input class="inp" type="email" id="en-e"></div><div class="fld"><label for="en-p">Função</label><select class="inp" id="en-p">${opts(Object.entries(PAPEL_NX).map(([k, v]) => [k, v[0]]), 'suporte')}</select></div><div class="fld"><label for="en-s">Senha inicial</label><input class="inp" id="en-s" value="${Math.random().toString(36).slice(2, 10)}"></div></div><p class="hint">Se a pessoa já tiver conta com este e-mail, a senha é ignorada: ela entra com a senha que já usa.</p>`,
     { foot: '<button class="btn sec" data-close>Cancelar</button><button class="btn" id="en-ok">Adicionar</button>', onMount: md => $('#en-ok', md).onclick = async () => { const e = $('#en-e', md).value.trim().toLowerCase(), nm = $('#en-n', md).value.trim(), s = $('#en-s', md).value; if (!/^\S+@\S+\.\S+$/.test(e) || nm.length < 2) return toast('Informe nome e e-mail válidos.', true); if (DONO_EMAILS.map(x => x.toLowerCase()).includes(e)) return toast('Este e-mail já é de proprietário.', true);
       const b = $('#en-ok', md); b.disabled = true; let criado = false;
@@ -4853,9 +4855,12 @@ if (typeof vNum === 'function') { const _vn65 = vNum; vNum = async function (el)
    LOTE 68 (Painel): NEX — matrícula de cada pessoa da equipe, nova senha por e-mail e link do NEX
    ===================================================================== */
 const URL_NEX68 = 'https://adm.nexumdp.com.br/nex.html';
-// matrícula: M + 7 dígitos (fica em "id", que o NEX já usa para entrar, e em "matricula"; o ID antigo NX-... fica em "idAntigo")
-const MAT68 = /^M\d{7}$/;
-const nxId68 = usados => { let id; do { id = 'M' + (1000000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000000); } while (usados.includes(id)); return id; };
+// matrícula: NEX + 7 dígitos (20/12; antes era M + 7). Fica em "id", que o NEX já usa para entrar, e em "matricula";
+// a matrícula anterior fica em "idAntigo" (e a NX-... mais velha em "idAntigo2"), e continua servindo para entrar.
+const MAT68 = /^(NEX|M)\d{7}$/, MATNEX68 = /^NEX\d{7}$/;
+const nxId68 = usados => { let id; do { id = 'NEX' + (1000000 + crypto.getRandomValues(new Uint32Array(1))[0] % 9000000); } while (usados.includes(id)); return id; };
+// grava a equipe sem apagar os outros campos do documento (a matrícula da proprietária fica em "dono")
+const nxEqGrava68 = async m => { const r = FB.db.doc('plataforma/equipe'), o = { membros: m, atualizadoEm: new Date().toISOString() }; try { await r.update(o); } catch (e) { if (e && e.code === 'not-found') await r.set(o); else throw e; } };
 const nxMat68 = x => (x && (x.matricula || (MAT68.test(x.id || '') ? x.id : ''))) || '';
 const IA68 = () => String(window.NEXUM_IA_URL || 'https://nexumrh.wevellenerrera21.workers.dev').replace(/\/+$/, '');
 // manda o e-mail com a matrícula (e a senha, quando houver) pelo servidor do NEXUM RH; a senha não fica gravada em lugar nenhum
@@ -4933,8 +4938,8 @@ async function vNexM68(el) {
 </script>
 <script src="escala5x2-adm.js?v=20261214n"></script>
 <script src="nexum-pay-adm.js?v=20261215a"></script>
-<script src="nex-metas.js?v=20261215b"></script>
-<script src="nex-metas-adm.js?v=20261215c"></script>
+<script src="nex-metas.js?v=20261220a"></script>
+<script src="nex-metas-adm.js?v=20261220a"></script>
 <script src="status-monitor-adm.js?v=20261215a"></script>
 </body>
 </html>

@@ -14,6 +14,8 @@
       desc: 'Vendas novas do NEXUM Recrutamento no mês.' },
     retornos: { nome: 'Retornos feitos', un: 'retornos', ic: 'relogio', cor: '#0BA5EC',
       desc: 'Retornos da agenda de retorno marcados como feitos no mês.' },
+    produto: { nome: 'Produto do NEX', un: 'validados', ic: 'sobe', cor: '#1A5CFF', oculto: true,
+      desc: 'Lançamentos de um produto que a proprietária validou no NEX dono, no mês. Pendente não conta.' },
     manual: { nome: 'Outra meta', un: '', ic: 'alvo', cor: '#1A5CFF', manual: true,
       desc: 'Meta com o nome que você quiser. Você mesma lança no Painel quanto a pessoa já fez.' }
   };
@@ -26,6 +28,7 @@
     var t = TIPOS[it.tipo] ? it.tipo : 'manual', o = { id: String(it.id || Math.random().toString(36).slice(2, 9)).slice(0, 20), tipo: t, alvo: Math.max(0, +it.alvo || 0), bonus: Math.max(0, +it.bonus || 0) };
     o.nome = String(it.nome || TIPOS[t].nome).trim().slice(0, 50) || TIPOS[t].nome;
     if (t === 'avaliacoes' && +it.notaMin) o.notaMin = Math.min(5, Math.max(0, +it.notaMin));
+    if (t === 'produto') { o.produtoId = String(it.produtoId || '').slice(0, 40); o.valor = Math.max(0, +it.valor || 0); }
     if (t === 'manual') { o.feito = Math.max(0, +it.feito || 0); o.un = String(it.un || '').trim().slice(0, 20); }
     return o;
   }
@@ -50,6 +53,11 @@
     var l = await consulta(quem.uid ? db.collection('retornos').where('uid', '==', quem.uid) : db.collection('retornos').where('email', '==', quem.email));
     if (!l) return null; return l.filter(function (r) { return r.feito && mesDe(r.feitoEm) === mes; }).length;
   }
+  // lançamentos de um produto no NEX (só os validados contam; os pendentes aparecem como "aguardando")
+  async function lancamentos(db, mes, quem) {
+    var l = await consulta(db.collection('nexLancamentos').where('email', '==', String(quem.email || '').toLowerCase()));
+    return l ? l.filter(function (x) { return x.mes === mes; }) : null;
+  }
   // mede cada meta: d é o que o conector manda para a pessoa (/api/nex/painel), quem = { email, uid }
   async function medir(db, mes, quem, d, itens) {
     var g = (d && d.regras) || {}, its = ((d && d.itens) || []).filter(function (x) { return x.status !== 'estornada'; }), cache = {};
@@ -60,6 +68,7 @@
       else if (it.tipo === 'recrut') r.real = its.filter(function (x) { return x.tipo === 'rs' && vendaNova(x, g); }).length;
       else if (it.tipo === 'avaliacoes') { if (!('av' in cache)) cache.av = await avaliacoes(db, mes, quem.email); if (cache.av) { r.real = cache.av.n; r.media = cache.av.media; } else r.ok = false; }
       else if (it.tipo === 'retornos') { if (!('rt' in cache)) cache.rt = await retornos(db, mes, quem); if (cache.rt != null) r.real = cache.rt; else r.ok = false; }
+      else if (it.tipo === 'produto') { if (!('lc' in cache)) cache.lc = await lancamentos(db, mes, quem); if (cache.lc) { var dp = cache.lc.filter(function (x) { return x.produtoId === it.produtoId; }); r.real = dp.filter(function (x) { return x.status === 'validado'; }).length; r.pend = dp.filter(function (x) { return (x.status || 'pendente') === 'pendente'; }).length; } else r.ok = false; }
       else r.real = +it.feito || 0;
       out.push(Object.assign({}, it, r));
     }
