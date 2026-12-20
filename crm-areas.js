@@ -95,6 +95,9 @@
   /* filtros novos: atendente, fora do prazo e próxima ação atrasada */
   { const _f = filtrar; filtrar = function (l, semEtapa) { const npc = C.f.canal === 'npay'; if (npc) C.f.canal = 'todos'; let r; try { r = _f.apply(this, arguments); } finally { if (npc) C.f.canal = 'npay'; } try { const f = C.f; if (f.at) r = r.filter(i => f.at === '-' ? !i.atendenteEmail : i.atendenteEmail === f.at); if (f.sla) r = r.filter(foraPrazo); if (f.pa) r = r.filter(paAtrasada); } catch (e) { self.__eng && __eng(e); } return r; }; }
 
+  /* pontos de extensão para crm-mais.js */
+  const EXT = { PAG: {}, vivas: [], hoje: [], ficha: [] };
+
   /* ---------------- telas antigas guardadas ---------------- */
   const LEG = {};
   ['abrirRetornos', 'abrirFunil', 'abrirPrevisao65', 'abrirComissoes', 'abrirPlacar62', 'abrirEsfriando', 'abrirVencidas', 'configuracoes', 'abrirBase', 'abrirEquipe', 'abrirRq65', 'conectarWhats', 'abrirFicha'].forEach(n => { if (typeof W[n] === 'function') LEG[n] = W[n]; });
@@ -233,7 +236,7 @@
     const r = _mu.apply(this, arguments); return r;
   };
   let tPag = 0;
-  function pedirPagina() { clearTimeout(tPag); tPag = setTimeout(() => { const v = C.view, c = $('#ar-c'); if (!c || !minha(v)) return; if (['a:hoje', 'a:cl-emp', 'a:cl-risco', 'a:cl-ren', 'a:vd-reat'].includes(v)) fx(pagina, v, c, true); }, 500); }
+  function pedirPagina() { clearTimeout(tPag); tPag = setTimeout(() => { const v = C.view, c = $('#ar-c'); if (!c || !minha(v)) return; if (['a:hoje', 'a:cl-emp', 'a:cl-risco', 'a:cl-ren', 'a:vd-reat', ...EXT.vivas].includes(v)) fx(pagina, v, c, true); }, 500); }
 
   /* ---------------- páginas ---------------- */
   function pagina(v, c, refresco) {
@@ -259,7 +262,7 @@
       case 'a:au-fila': return paginaFila(c);
       case 'a:au-wa': return dono() ? legado(c, LEG.conectarWhats) : (c.innerHTML = `<div class="ar-pg"><div class="ar-card ar-pad">${typeof webOn === 'function' && webOn() ? `WhatsApp conectado: ${esc(fmtTel(C.web.numero))}` : 'O WhatsApp está desconectado. Só a proprietária conecta o número.'}</div></div>`);
       case 'a:au-hist': return paginaHistorico(c);
-      default: C.view = 'a:hoje'; return paginaHoje(c);
+      default: if (EXT.PAG[v]) return fx(EXT.PAG[v], c, refresco); C.view = 'a:hoje'; return paginaHoje(c);
     }
   }
   function legado(c, f) { if (!f) { c.innerHTML = '<div class="ar-pg"><div class="ar-vazio">Esta tela não está disponível para o seu acesso.</div></div>'; return; } c.innerHTML = '<div class="ar-pg"><div class="ar-leg" id="ar-leg"></div></div>'; telaAntiga($('#ar-leg'), f); }
@@ -292,6 +295,7 @@
           ${placar.length ? `<div class="ar-plc">${placar.slice(0, 5).map((p, x) => `<div><span>${x + 1}</span><b>${esc(p.nome)}</b><em>${p.n} venda${p.n === 1 ? '' : 's'}</em></div>`).join('')}</div>` : '<div class="ar-vazio" style="padding:10px 0">Nenhuma venda fechada no mês ainda.</div>'}
           <div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap">${LEG.abrirPlacar62 ? '<button class="btn sec sm" data-kpi="a:vd-plc">Placar completo</button>' : ''}${LEG.abrirComissoes ? '<button class="btn sec sm" data-kpi="a:vd-com">Comissões</button>' : ''}<a class="btn sec sm" href="https://adm.nexumdp.com.br/nex.html" target="_blank" rel="noopener">${I('estrela')}NEX: minhas metas</a></div></section>
       </div></div>`;
+    EXT.hoje.forEach(f => fx(f, c));
     ligarListas(c);
     $$('[data-rt]', c).forEach(x => $$('[data-rta]', x).forEach(b => b.onclick = () => fx(mexerRetorno, x.dataset.rt, b.dataset.rta)));
     $$('[data-at]', c).forEach(r => { const go = () => { C.f = { ...C.f, at: r.dataset.at, etapa: 'abertos', fila: 'todas', canal: 'todos', meus: false, risco: false, sla: false, pa: false }; salvarF(); ir('inbox'); }; r.onclick = go; r.onkeydown = e => { if (e.key === 'Enter') go(); }; });
@@ -562,6 +566,7 @@
     const b2 = $('#ar-fxcts', box); if (b2) b2.onclick = () => ir('ct');
     const b3 = $('#ar-fxcv', box); if (b3) b3.onclick = () => { fecharGaveta(); abrir(conv.key); };
     ligarSistema(box, t);
+    EXT.ficha.forEach(f => fx(f, box, t));
     $$('[data-pl]', box).forEach(b => b.onclick = () => { if (b.dataset.pl === 'cobrar') return podeFin() ? ir('a:cl-vc') : toast('Peça ao financeiro para cobrar.', true); fx(agendarRetorno, conv || { key: 'cl:' + t.id, empresa: t.nome, nome: t.responsavel || t.nome, tid: t.id, tel: t.telefone || '' }); setTimeout(() => { const n = $('#rt-n'); if (n && !n.value) n.value = b.previousElementSibling.textContent; }, 50); });
   }
   /* ---------- sistema do cliente: análise, resetar e bloqueio ---------- */
@@ -812,7 +817,7 @@ html.ar-navc .nav.ar-nav button{justify-content:center;padding:10px 0!important}
 .pill.ar-sla svg.i{width:11px;height:11px}.pill.ar-sla.ok{background:var(--ok-s);color:var(--ok)}.pill.ar-sla.warn{background:var(--warn-s);color:var(--warn)}.pill.ar-sla.bad{background:var(--bad-s);color:var(--bad)}
 .pill.ar-ok{background:var(--ok-s);color:var(--ok)}.pill.ar-warn{background:var(--warn-s);color:var(--warn)}.pill.ar-bad{background:var(--bad-s);color:var(--bad)}
 .ar-tb{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px}.ar-tb th{text-align:left;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:700;padding:9px 10px;border-bottom:1px solid var(--line);background:var(--surf);position:sticky;top:0;z-index:1;white-space:nowrap}
-.ar-tb td{padding:10px 10px;border-bottom:1px solid var(--line2);vertical-align:middle}.ar-tb td small{display:block;font-size:11.5px;color:var(--mut)}.ar-tb .n{text-align:right}.ar-tb td.bad,.ar-tb .bad{color:var(--bad)}.ar-tb td.warn,.ar-tb small.warn{color:var(--warn)}.ar-tb td.ok{color:var(--ok)}
+.ar-tb td{padding:10px 10px;border-bottom:1px solid var(--line2);vertical-align:middle}.ar-tb td small{display:block;font-size:11.5px;color:var(--mut)}.ar-tb .n{text-align:right}.ar-tb td.bad,.ar-tb .bad:not(.btn){color:var(--bad)}.ar-tb td.warn,.ar-tb small.warn{color:var(--warn)}.ar-tb td.ok{color:var(--ok)}
 .ar-tb tbody tr[role=button]{cursor:pointer}.ar-tb tbody tr[role=button]:hover td{background:var(--hover)}.ar-tb tbody tr.on td{background:var(--pri-s)}
 .ar-tb-s td,.ar-tb-s th{padding:7px 8px}.ar-tb-s th{font-size:10.5px;letter-spacing:.04em}.ar-tb-s td:first-child{min-width:130px}.ar-tb-s td:first-child b{white-space:nowrap}.ar-g3 .rt-c{flex-wrap:wrap}.ar-g3 .rt-t{min-width:150px}.ar-g3 .rt-a{margin-left:auto}.ar-tb td b{font-weight:600}
 .ar-so{cursor:pointer;user-select:none}.ar-so:hover,.ar-so.on{color:var(--pri)!important}
@@ -845,7 +850,7 @@ html.ar-navc .nav.ar-nav button{justify-content:center;padding:10px 0!important}
 .kc .ar-kx{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line2);display:grid;gap:5px}
 .ar-kn{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mut)}.ar-kn b{color:var(--txt);font-size:13.5px}.ar-kn b small{font-weight:500;color:var(--mut);font-size:11px}.ar-kn b.mut{color:var(--mut);font-weight:600;font-size:12px}
 .ar-sc{margin-left:auto;font-weight:700;border-radius:99px;padding:1px 8px;font-size:11.5px}.ar-sc.quente{background:#FBE7E7;color:#B42318}.ar-sc.morno{background:#FBF1DF;color:#A86A12}.ar-sc.frio{background:#E8F0FF;color:#0B47D6}
-.ar-mot{margin:0!important;font-size:11.5px!important;color:var(--mut)}.ar-pa span{display:flex;gap:5px;align-items:center;font-size:12px;color:var(--txt)}.ar-pa svg.i{width:13px;height:13px;color:var(--mut)}.ar-pa .bad{color:var(--bad)}.ar-pa .warn{color:var(--warn)}
+.ar-mot{margin:0!important;font-size:11.5px!important;color:var(--mut)}.ar-pa span{display:flex;gap:5px;align-items:center;font-size:12px;color:var(--txt)}.ar-pa svg.i{width:13px;height:13px;color:var(--mut)}.ar-pa .bad:not(.btn){color:var(--bad)}.ar-pa .warn{color:var(--warn)}
 .ar-soma{font-style:normal;font-size:11.5px;color:var(--mut);font-weight:600;margin-left:6px}
 /* painel lateral */
 .ar-gv{position:fixed;top:0;right:0;bottom:0;width:min(560px,94vw);z-index:45;background:var(--bg);border-left:1px solid var(--line);box-shadow:-18px 0 50px rgba(10,23,51,.16);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .22s ease}.ar-gv.on{transform:none}
@@ -886,6 +891,8 @@ html.ar-esc [style*="background:#fff"],html.ar-esc [style*="background: #fff"],h
 html.ar-esc table th{background:var(--surf)}html.ar-esc .ar-tb tbody tr[role=button]:hover td{background:var(--hover)}
 `;
   const st = D.createElement('style'); st.id = 'crm-areas-css'; st.textContent = css; D.head.appendChild(st);
+
+  window.__ar = { EXT, AREAS, ABAS, ir, telaAntiga, abrirGaveta, fecharGaveta, tendencia, bloquear: (t, box) => bloquear(t, box || D.createElement('div')), confirmar, popover, csv, registrarLog, kpi, ligarListas, slaPill, prox, aberto, precisa, valorDe, mensal, planoN, SIT, riscoT, LS, fx, fdh2, pedirPagina: () => pedirPagina() };
 
   /* se o sistema já está aberto quando este arquivo chega, redesenha */
   try { if (C.user && $('#root .app')) desenhar(); } catch (e) { self.__eng && __eng(e); }
