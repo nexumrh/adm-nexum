@@ -35,7 +35,8 @@
     salvar: '<path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/>',
     ok: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
     alerta: '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.01"/>',
-    seta: '<path d="m9 6 6 6-6 6"/>'
+    seta: '<path d="m9 6 6 6-6 6"/>',
+    alvo: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>'
   };
 
   /* ---------------------------------------------------------------
@@ -209,6 +210,16 @@ details>summary:hover{color:var(--pri-d)}
 @media (max-width:860px){.pd-kpis{grid-template-columns:1fr 1fr}.pd-grid{grid-template-columns:1fr}}
 @media (max-width:640px){.pd-av{width:40px;height:40px;border-radius:12px;font-size:14px}.pd-ht h3{white-space:normal}.pd-kpis{gap:8px}.pd-k{padding:11px 12px}.pd-k b{font-size:18px}.pd-tabs{margin:0 -18px 16px;padding:0 18px}.pd-acoes{grid-template-columns:1fr}.pd-emp .modal-h{border-radius:20px 20px 0 0}}
 
+.pd-mod{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px}
+.pd-mod .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;background:var(--pri-s);color:var(--pri)}
+.pd-mod .tx{flex:1;min-width:0;font-size:12.5px;color:var(--mut);line-height:1.4}
+.pd-mod .tx b{display:block;font-size:14px;color:var(--txt);margin-bottom:1px}
+.pd-sw{position:relative;width:46px;height:26px;border-radius:99px;border:0;background:var(--line);cursor:pointer;flex:none;transition:background .2s;padding:0}
+.pd-sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(16,24,40,.3);transition:transform .2s}
+.pd-sw[aria-checked="true"]{background:var(--ok)}
+.pd-sw[aria-checked="true"]::after{transform:translateX(20px)}
+.pd-sw:disabled{opacity:.5;cursor:wait}
+
 /* ---------- Lista de empresas ---------- */
 .pd-nome{display:flex;align-items:center;gap:11px;min-width:0}
 .pd-nome>div{min-width:0}
@@ -224,7 +235,7 @@ tr.pd-clic{cursor:pointer}
   /* ---------------------------------------------------------------
      2. Ficha da empresa (Detalhes)
      --------------------------------------------------------------- */
-  const g = (n) => { try { return ({ A: typeof A !== 'undefined' ? A : undefined, PLANOS: typeof PLANOS !== 'undefined' ? PLANOS : undefined, situacao: typeof situacao === 'function' ? situacao : undefined, papelAtual: typeof papelAtual === 'function' ? papelAtual : undefined, toast: typeof toast === 'function' ? toast : undefined, detalhes: window.detalhes })[n]; } catch (e) { return undefined; } };
+  const g = (n) => { try { return ({ A: typeof A !== 'undefined' ? A : undefined, PLANOS: typeof PLANOS !== 'undefined' ? PLANOS : undefined, situacao: typeof situacao === 'function' ? situacao : undefined, papelAtual: typeof papelAtual === 'function' ? papelAtual : undefined, toast: typeof toast === 'function' ? toast : undefined, confirmar: typeof confirmar === 'function' ? confirmar : undefined, FB: typeof FB !== 'undefined' ? FB : undefined, detalhes: window.detalhes })[n]; } catch (e) { return undefined; } };
   const iniciais = (n) => { const p = String(n || '').trim().split(/\s+/).filter((x) => x.length > 1 || /\d/.test(x)); return ((p[0] || '?')[0] + ((p.length > 1 ? p[p.length - 1] : (p[0] || '').slice(1))[0] || '')).toUpperCase(); };
   const brl = (v) => (+v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   const dt = (s) => { if (!s) return '—'; const d = /^\d{4}-\d{2}-\d{2}$/.test(String(s)) ? new Date(s + 'T12:00') : new Date(s); return isNaN(d) ? '—' : d.toLocaleDateString('pt-BR'); };
@@ -311,6 +322,20 @@ tr.pd-clic{cursor:pointer}
     acoesDef.forEach(([sel, ico, tom, tit, sub]) => { const x = m.querySelector(sel); if (!x) return; x.removeAttribute('style'); x.className = 'btn' + (tom === 'bad' ? ' perigo' : ''); x.innerHTML = `<span class="ic ${tom}">${svg(ico, 17)}</span><span class="tx"><b>${esc(tit)}</b><small>${esc(sub)}</small></span>`; ac.appendChild(x); });
     if (btRow) { [...btRow.querySelectorAll('button')].forEach((x) => { if (!ac.contains(x) && x !== salvar) { x.classList.remove('sm'); x.removeAttribute('style'); x.className = 'btn'; x.innerHTML = `<span class="ic">${svg(IC.seta, 17)}</span><span class="tx"><b>${esc(x.textContent.trim())}</b></span>`; ac.appendChild(x); } }); btRow.remove(); }
     if (ac.children.length) { if (ac.children.length % 2) { ac.lastElementChild.classList.add('full'); ac.lastElementChild.style.gridColumn = '1 / -1'; } const ca = D.createElement('div'); ca.className = 'pd-card'; ca.innerHTML = `<div class="pd-card-t">${svg(IC.cadeado, 17)}Acesso e prazo</div>`; ca.appendChild(ac); colD.appendChild(ca); }
+    /* módulos contratados: Metas e Bônus (campo metasBonus da empresa, lido pelo NEXUM RH) */
+    if (ehDono && typeof atualizarTenant === 'function') {
+      const cm = D.createElement('div'); cm.className = 'pd-card';
+      const desenhaMod = (on) => { cm.innerHTML = `<div class="pd-card-t">${svg(IC.alvo, 17)}Módulos contratados</div><div class="pd-mod"><span class="ic">${svg(IC.alvo, 18)}</span><div class="tx"><b>Metas e Bônus</b>${on === null ? 'Consultando…' : on ? 'Ligado: a empresa vê Comissões e Metas da equipe no NEXUM RH.' : 'Desligado: o menu Metas e Bônus não aparece no NEXUM RH desta empresa.'}</div><button type="button" class="pd-sw" role="switch" aria-label="Metas e Bônus" aria-checked="${on ? 'true' : 'false'}" ${on === null ? 'disabled' : ''}></button></div>`;
+        const sw = cm.querySelector('.pd-sw'); if (on === null) return;
+        sw.onclick = () => { const novo = !on, conf = g('confirmar');
+          const exec = async () => { sw.disabled = true; try { await atualizarTenant(t, { metasBonus: novo }, novo ? 'Metas e Bônus ligado para a empresa.' : 'Metas e Bônus desligado para a empresa.'); t.metasBonus = novo; desenhaMod(novo); } catch (e) { sw.disabled = false; } };
+          const msg = novo ? `Ligar <b>Metas e Bônus</b> para <b>${esc(t.nome)}</b>? O menu aparece no NEXUM RH da empresa na hora.` : `Desligar <b>Metas e Bônus</b> para <b>${esc(t.nome)}</b>? O menu some do NEXUM RH da empresa. As comissões e metas já lançadas ficam guardadas.`;
+          if (typeof conf === 'function') { const ant = lembrar[t.id]; conf(msg, async () => { await exec(); if (ant) lembrar[t.id] = ant; if (!m.isConnected && typeof window.detalhes === 'function') window.detalhes(t); }, novo ? 'Ligar' : 'Desligar', !novo); } else exec(); };
+      };
+      if (typeof t.metasBonus === 'boolean') desenhaMod(t.metasBonus);
+      else { desenhaMod(null); try { const FBx = g('FB'); FBx.db.doc(`tenants/${t.id}`).get().then((x) => { t.metasBonus = !!(x.exists && x.data().metasBonus); if (cm.isConnected) desenhaMod(t.metasBonus); }).catch(() => { cm.querySelector('.tx').lastChild.textContent = 'Não foi possível consultar agora.'; }); } catch (e) { /* segue */ } }
+      colD.insertBefore(cm, colD.firstChild);
+    }
     /* área de exclusão */
     if (parte.perigo && parte.perigo.querySelector('#dt-x')) { const dz = D.createElement('div'); dz.className = 'pd-perigo'; dz.innerHTML = `<div class="tx"><b>Excluir a empresa</b>Apaga todos os dados da empresa (funcionários, ponto, folhas e acessos). Não tem como desfazer.</div>`; const x = parte.perigo.querySelector('#dt-x'); x.className = 'btn sec sm'; x.style.color = 'var(--bad)'; x.innerHTML = `${svg(IC.lixo, 15)}Excluir empresa`; dz.appendChild(x); parte.perigo.remove(); colD.appendChild(dz); }
     else if (parte.perigo) parte.perigo.remove();
@@ -371,6 +396,8 @@ tr.pd-clic{cursor:pointer}
   }
   /* depois de todos os outros complementos da ficha (alguns entram quando a página termina de montar) */
   D.addEventListener('DOMContentLoaded', () => setTimeout(ligarDetalhes, 0));
+  /* a lista de empresas passa a trazer o campo metasBonus (só leitura, para o botão da ficha) */
+  D.addEventListener('DOMContentLoaded', () => { try { if (typeof tenantDe !== 'function' || tenantDe.__pd) return; const _td = tenantDe; const nv = function (d) { const t = _td.apply(this, arguments); try { t.metasBonus = !!(d.data() || {}).metasBonus; } catch (e) { /* segue */ } return t; }; nv.__pd = true; tenantDe = nv; } catch (e) { console.warn('[NEXUM] metasBonus', e); } });
 
   /* ---------------------------------------------------------------
      3. Lista de empresas: iniciais e linha que abre a ficha
