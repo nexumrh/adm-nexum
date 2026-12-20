@@ -280,7 +280,7 @@ tr.pd-clic{cursor:pointer}
     /* --- números do topo --- */
     const pags = (A.pag || []).filter((p) => p.tid === t.id).sort((x, y) => String(y.data || '').localeCompare(String(x.data || '')));
     const total = pags.reduce((s, p) => s + (+p.valor || 0), 0), ult = pags[0];
-    const per = ult && +ult.meses ? +ult.meses * 30 : t.trial ? 14 : 30, dias = st.d;
+    const per = ult && +ult.meses ? +ult.meses * 30 : t.trial ? 7 : 30, dias = st.d;
     const cor = dias < 0 ? 'bad' : dias <= 7 ? 'warn' : 'ok';
     const colab = A.colab ? A.colab[t.id] : null, lim = +pl.limite || 0, colN = typeof colab === 'number' ? colab : null;
     const kp = D.createElement('div'); kp.className = 'pd-kpis';
