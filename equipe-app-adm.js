@@ -93,6 +93,7 @@
     });
     if (['comercial', 'financeiro'].includes(ok(papelAtual))) (A.ped || []).filter((x) => x.status === 'aguardando_pagamento').forEach((x) => l.push({ k: 'ped:' + x.id, canal: 'ped', ic: IC.pedido, tit: `Pedido aguardando pagamento · ${x.empresa || x.nome || ''}`, sub: `${x.planoNome || x.plano || ''}${x.valor ? ' · ' + brl(+x.valor) : ''}`, desde: x.criadoEm || x.em, abrir: () => go('ped') }));
     if (ok(papelAtual) === 'comercial') (A.leads || []).filter((x) => (x.status || 'novo') === 'novo').forEach((x) => l.push({ k: 'ld:' + (x.id || x.em), canal: 'lead', ic: IC.pessoa, tit: `Lead do site · ${x.nome || x.empresa || ''}`, sub: String(x.mensagem || x.empresa || '').slice(0, 80), desde: x.em || x.criadoEm, abrir: () => go('leads') }));
+    l.forEach((x) => { if (x.canal === 'sup' || x.canal === 'wa') x.fora = foraH(x.desde); });
     const peso = (x) => x.canal === 'ret' ? (x.atrasado ? 1e6 - new Date(x.quando).getTime() / 1e8 : -new Date(x.quando).getTime() / 1e9) : (minDe(x.desde) || 0);
     return l.sort((a, b) => peso(b) - peso(a));
   }
@@ -101,8 +102,8 @@
     if (x.canal === 'ped' || x.canal === 'lead') return x.desde ? `<span class="eqx-sla">há ${tempo(minDe(x.desde))}</span>` : '';
     return `<span class="eqx-sla ${slaCls(x.desde)}" data-eqx-d="${esc(x.desde || '')}">${slaTxt(x.desde)}</span>`;
   }
-  function slaTxt(desde) { const m = minDe(desde); if (m == null) return ''; const r = SLA - m; return r > 0 ? `Responder em ${Math.ceil(r)} min` : `Atrasado ${tempo(-r)}`; }
-  function slaCls(desde) { const m = minDe(desde); if (m == null) return ''; const r = SLA - m; return r <= 0 ? 'bad' : r <= 10 ? 'warn' : 'ok'; }
+  function slaTxt(desde) { if (!desde) return ''; const s = inicioSla(desde); if (s > new Date()) return `Responder na abertura (${aberturaTxt(s)})`; const r = SLA - minDe(s); return r > 0 ? `Responder em ${Math.ceil(r)} min` : `Atrasado ${tempo(-r)}`; }
+  function slaCls(desde) { if (!desde) return ''; const s = inicioSla(desde); if (s > new Date()) return 'mut'; const r = SLA - minDe(s); return r <= 0 ? 'bad' : r <= 10 ? 'warn' : 'ok'; }
   function slaVivo() {
     D.querySelectorAll('[data-eqx-d]').forEach((e) => { const d = e.dataset.eqxD; if (!d) return; e.textContent = slaTxt(d); e.className = 'eqx-sla ' + slaCls(d); });
     D.querySelectorAll('[data-eqx-esp]').forEach((e) => { e.textContent = tempo(minDe(e.dataset.eqxEsp)); });
@@ -110,7 +111,8 @@
 
   /* ---------------- notificações ---------------- */
   function notifs() {
-    const l = [], visto = LS.get('nx:recVisto:' + A.uid, '');
+    const l = [], visto = LS.get('nx:recVisto:' + A.uid, ''), sy = situacaoSistema();
+    if (sy.n === 'bad') l.push({ k: 'sys', ic: IC.alerta, tit: sy.tit, sub: 'Use a mensagem pronta na Minha central para responder os clientes.', urg: true, abrir: () => go('central') });
     fila().forEach((x) => { if (x.canal === 'sup' || x.canal === 'wa' || (x.canal === 'ret' && x.atrasado)) l.push({ ...x, urg: x.canal !== 'ret' || x.atrasado }); });
     (A.rec || []).filter((x) => ok(() => recParaMim(x)) && x.em > visto && x.autorUid !== A.uid).forEach((x) => l.push({ k: 'rec:' + x.id, ic: IC.recado, tit: `Recado de ${x.autor}`, sub: String(x.texto || '').slice(0, 120), desde: x.em, urg: true, abrir: () => { ok(recadosVisto); go('central'); } }));
     if (ok(() => A.papel !== 'dono')) (A.pe || []).filter((x) => x.status !== 'pendente' && minDe(x.respondidoEm || x.em) < 4320).forEach((x) => l.push({ k: 'pe:' + x.id, ic: IC.pedido, tit: `Pedido ${ok(() => PE_ST[x.status][0]) || x.status}: ${ok(() => PE_ACOES[x.acao]) || x.acao}`, sub: `${x.empresa}${x.resposta ? ' · ' + x.resposta : ''}`, desde: x.respondidoEm || x.em, abrir: () => go('central') }));
@@ -234,6 +236,7 @@
       aplicaTema();
     }
     const chip = D.getElementById('eq-chip'); if (chip) chip.classList.add('eqx-chip');
+    const who = D.querySelector('.side-foot .who'), nm = meuNome(); if (who && nm && who.textContent !== nm) who.textContent = nm;
     bottomNav(); atualizaTopo(); offline();
   }
   function offline() {
@@ -282,7 +285,7 @@
     const l = fila(), max = 8, ret = l.filter((x) => x.canal === 'ret').length, resp = l.length - ret;
     const it = (x) => `<li><button type="button" class="eqx-fi" data-fk="${esc(x.k)}"><span class="eqx-fc ${x.canal}">${svg(x.ic, 17)}</span><span class="eqx-ft"><b>${esc(x.tit)}${x.nl ? ` <i class="eqx-nlb">${x.nl}</i>` : ''}</b><span>${esc(x.sub || '')}</span>${x.resp ? `<small>${svg(IC.pessoa, 12)} ${esc(x.resp)}</small>` : ''}</span>${prazoHTML(x)}${svg(IC.seta, 16)}</button></li>`;
     return `<section class="panel eqx-fila"><div class="eqx-ph"><div><h2>Fila do dia</h2><p class="hint">${l.length ? `${resp ? `${resp} aguardando resposta` : 'Ninguém aguardando resposta'}${ret ? ` · ${ret} retorno${ret > 1 ? 's' : ''} para hoje` : ''} · quem espera há mais tempo aparece primeiro` : 'Clientes aguardando você, em ordem de espera'}</p></div><span class="eqx-pz" title="Prazo para a primeira resposta">${svg(IC.relogio, 14)} Prazo de resposta: ${SLA} min</span></div>
-      ${l.length ? `<ul class="eqx-fl">${l.slice(0, max).map(it).join('')}</ul>${l.length > max ? `<p class="hint" style="margin:10px 0 0">Mais ${l.length - max} na fila. Abra o ${pode('sup') ? '<button type="button" class="eqx-lk" data-eqgo2="sup">Suporte</button>' : ''}${pode('sup') && pode('crm') ? ' ou o ' : ''}${pode('crm') ? '<button type="button" class="eqx-lk" data-eqgo2="crm">WhatsApp</button>' : ''} para ver tudo.</p>` : ''}`
+      ${l.length ? `${(() => { const dent = l.filter((x) => !x.fora), fo = l.filter((x) => x.fora); return `${dent.length ? `<ul class="eqx-fl">${dent.slice(0, max).map(it).join('')}</ul>` : ''}${fo.length ? `<div class="eqx-h4 eqx-foh">${svg(IC.relogio, 13)} Chegaram fora do horário (${fo.length}) · o prazo conta a partir da abertura</div><ul class="eqx-fl">${fo.slice(0, max).map(it).join('')}</ul>` : ''}`; })()}${l.length > max ? `<p class="hint" style="margin:10px 0 0">Mais ${l.length - max} na fila. Abra o ${pode('sup') ? '<button type="button" class="eqx-lk" data-eqgo2="sup">Suporte</button>' : ''}${pode('sup') && pode('crm') ? ' ou o ' : ''}${pode('crm') ? '<button type="button" class="eqx-lk" data-eqgo2="crm">WhatsApp</button>' : ''} para ver tudo.</p>` : ''}`
         : `<div class="eqx-vz">${svg(IC.ok, 28)}<b>Ninguém esperando agora</b><span>Quando um cliente escrever no suporte ou no WhatsApp, ele entra aqui com o tempo de espera. Aproveite para conferir os retornos e as renovações.</span>${pode('empresas') ? '<button type="button" class="btn sec sm" data-eqgo2="empresas">Ver renovações</button>' : ''}</div>`}</section>`;
   }
   function agendaHTML() {
@@ -301,7 +304,7 @@
     const hoje = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Sao_Paulo' });
     const c = D.createElement('div'); c.className = 'eqx-c';
     c.innerHTML = `<section class="eqx-hello"><div><p class="eqx-dt">${esc(hoje.charAt(0).toUpperCase() + hoje.slice(1))}</p><h2>${saudacao()}${nome ? ', ' + esc(nome) : ''}</h2><p>${esc(E.desc || '')}</p></div><div class="eqx-hs"><span class="eqx-role">${esc(ok(() => PAPEL_NX[pa][0]) || '')}</span><span class="eqx-plt ${eu ? 'eu' : ''}"><i></i>${eu ? 'Você está de plantão hoje' : pl.length ? 'Plantão hoje: ' + esc(pl.map((x) => ok(() => nomeDe(x)) || x).join(', ')) : 'Ninguém de plantão hoje'}</span><span class="eqx-hr">Atendimento humano: ${esc(ok(() => CRM_HORARIO) || '')}</span></div></section>
-      <div class="eqx-kpw"></div><div class="eqx-cg"><div class="eqx-cl"></div><aside class="eqx-cr"></aside></div>`;
+      ${statusHTML()}<div class="eqx-kpw"></div><div class="eqx-cg"><div class="eqx-cl"></div><aside class="eqx-cr"></aside></div>`;
     const kw = c.querySelector('.eqx-kpw'), cl = c.querySelector('.eqx-cl'), cr = c.querySelector('.eqx-cr');
     if (kp) { kp.querySelectorAll('.eq-k').forEach((k, i) => { k.classList.toggle('alerta', i === 0 && parseInt(k.querySelector('b').textContent) > 0); if (!k.querySelector('.eqx-ks')) k.insertAdjacentHTML('beforeend', `<span class="eqx-ks">${svg(IC.seta, 15)}</span>`); }); kw.appendChild(kp); }
     cl.insertAdjacentHTML('beforeend', filaHTML());
@@ -309,12 +312,16 @@
     if (retornos) { retornos.innerHTML = agendaHTML(); retornos.classList.add('eqx-agp'); cr.appendChild(retornos); }
     if (recados) { recados.classList.add('eqx-recp'); cr.appendChild(recados); }
     outros.forEach((x) => cr.appendChild(x));
+    const dsp = D.createElement('section'); dsp.className = 'panel eqx-dspp'; dsp.innerHTML = desempenhoHTML(); cr.appendChild(dsp);
     if (conta) cr.appendChild(conta);
     hero.remove(); if (plx) plx.remove();
     el.prepend(c);
     c.querySelectorAll('[data-fk]').forEach((b) => b.onclick = () => { const x = fila().find((y) => y.k === b.dataset.fk); if (x) x.abrir(); });
     c.querySelectorAll('[data-eqgo2]').forEach((b) => b.onclick = () => go(b.dataset.eqgo2));
     if (retornos) { const r2 = retornos.querySelector('#eq-rt'); if (r2) r2.onclick = () => novoRetorno(); ok(() => ligarRetornos(retornos)); }
+    ligaStatus(c);
+    if (tools && pode('crm')) { const tb = tools.querySelector('.ca-tabs'); if (tb && !tb.querySelector('[data-eqxbase]')) { (tb.firstElementChild || tb).insertAdjacentHTML(tb.firstElementChild ? 'afterend' : 'beforeend', `<button role="tab" aria-selected="${A.eqAba === 'base'}" class="${A.eqAba === 'base' ? 'on' : ''}" data-eqxbase>Base de respostas</button>`); tb.querySelector('[data-eqxbase]').onclick = () => { A.eqAba = 'base'; go('central', true); }; }
+      if (A.eqAba === 'base') { tb.querySelectorAll('button').forEach((x) => { const on2 = x.hasAttribute('data-eqxbase'); x.classList.toggle('on', on2); x.setAttribute('aria-selected', String(on2)); }); baseCentral(tb.nextElementSibling); } }
     if (tools && (A.eqAba || 'msgs') === 'msgs') mensagensProntas(tools);
     semEmoji(el);
   }
@@ -349,7 +356,7 @@
   }
 
   /* ---------------- Atendimento WhatsApp: caixa de entrada ---------------- */
-  const WF = [['todas', 'Todas'], ['naolidas', 'Não lidas'], ['espera', 'Aguardando resposta'], ['minhas', 'Minhas'], ['fim', 'Finalizadas']];
+  const WF = [['todas', 'Todas'], ['naolidas', 'Não lidas'], ['espera', 'Aguardando resposta'], ['fora', 'Fora do horário'], ['minhas', 'Minhas'], ['fim', 'Finalizadas']];
   const espera = (c) => (c.coluna || 'ia') !== 'fim' && c.ultimaDe === 'cliente';
   const minha = (c) => (c.resp && c.resp.email === ok(emailEu)) || false;
   function convsFiltradas() {
@@ -360,6 +367,7 @@
       if (f === 'naolidas' && !((+c.naoLidas || 0) > 0)) return false;
       if (f === 'espera' && !espera(c)) return false;
       if (f === 'minhas' && !minha(c)) return false;
+      if (f === 'fora' && !(espera(c) && foraH(c.atualizadoEm))) return false;
       if (col && k !== col) return false;
       if (q && !(norm(`${c.nome} ${c.empresa} ${c.ultimaMsg}`).includes(q) || (dq.length >= 3 && String(c.numero || '').includes(dq)))) return false;
       return true;
@@ -372,18 +380,18 @@
       <span class="eqx-wt"><span class="eqx-wl1"><b>${esc(sem ? tel(c.numero) || 'Contato sem número' : c.nome)}</b><span class="eqx-wq">${esc(ok(() => waAgo(c.atualizadoEm)) || '')}</span></span>
       <span class="eqx-wl2">${esc(sem ? 'Sem nome · confira o contato' : tel(c.numero) || 'Número oculto')}${c.empresa ? ' · ' + esc(c.empresa) : ''}</span>
       <span class="eqx-wl3">${esc(quem + String(c.ultimaMsg || ''))}</span>
-      <span class="eqx-wl4"><span class="eqx-tag" style="--c:${esc(cor)}">${esc(ok(() => WA_NOME_COL[k]) || k)}</span>${esp ? `<span class="eqx-sla ${slaCls(c.atualizadoEm)}" data-eqx-d="${esc(c.atualizadoEm || '')}">${slaTxt(c.atualizadoEm)}</span>` : ''}<span class="eqx-wr">${c.resp && c.resp.nome ? svg(IC.pessoa, 12) + ' ' + esc(primeiro(c.resp.nome)) : 'Sem responsável'}</span>${nl ? `<i class="eqx-nlb">${nl}</i>` : ''}</span></span></button></li>`;
+      <span class="eqx-wl4"><span class="eqx-tag" style="--c:${esc(cor)}">${esc(ok(() => WA_NOME_COL[k]) || k)}</span>${esp ? `<span class="eqx-sla ${slaCls(c.atualizadoEm)}" data-eqx-d="${esc(c.atualizadoEm || '')}">${slaTxt(c.atualizadoEm)}</span>` : ''}${esp && foraH(c.atualizadoEm) ? '<span class="eqx-tag" style="--c:#7C3AED">Fora do horário</span>' : ''}${c.pesquisa && c.pesquisa.nota ? `<span class="eqx-wr">Nota ${estrelas(c.pesquisa.nota)}</span>` : ''}<span class="eqx-wr">${c.resp && c.resp.nome ? svg(IC.pessoa, 12) + ' ' + esc(primeiro(c.resp.nome)) : 'Sem responsável'}</span>${nl ? `<i class="eqx-nlb">${nl}</i>` : ''}</span></span></button></li>`;
   }
   function desenhaLista() {
     const ul = D.getElementById('eqx-wl'); if (!ul) return; const l = convsFiltradas(), todas = (WA.convs || []).filter((c) => ok(() => waVisivel(c)));
-    const cont = { todas: todas.filter((c) => (c.coluna || 'ia') !== 'fim').length, naolidas: todas.filter((c) => (+c.naoLidas || 0) > 0 && (c.coluna || 'ia') !== 'fim').length, espera: todas.filter(espera).length, minhas: todas.filter((c) => minha(c) && (c.coluna || 'ia') !== 'fim').length, fim: todas.filter((c) => (c.coluna || 'ia') === 'fim').length };
+    const cont = { todas: todas.filter((c) => (c.coluna || 'ia') !== 'fim').length, naolidas: todas.filter((c) => (+c.naoLidas || 0) > 0 && (c.coluna || 'ia') !== 'fim').length, espera: todas.filter(espera).length, minhas: todas.filter((c) => minha(c) && (c.coluna || 'ia') !== 'fim').length, fora: todas.filter((c) => espera(c) && foraH(c.atualizadoEm)).length, fim: todas.filter((c) => (c.coluna || 'ia') === 'fim').length };
     D.querySelectorAll('[data-wf]').forEach((b) => { const k = b.dataset.wf; b.querySelector('i').textContent = cont[k] || ''; b.classList.toggle('on', (A.eqxWf || 'todas') === k); b.setAttribute('aria-selected', String((A.eqxWf || 'todas') === k)); });
     ul.innerHTML = l.length ? l.map(itemConv).join('') : `<li class="eqx-vz sm">${svg(IC.wa, 26)}<b>${(WA.convs || []).length ? 'Nenhuma conversa neste filtro' : 'Nenhuma conversa ainda'}</b><span>${(WA.convs || []).length ? 'Mude o filtro ou a busca.' : 'Quando um cliente chamar no WhatsApp da empresa, a conversa aparece aqui. Você também pode começar uma.'}</span>${(WA.convs || []).length ? '' : '<button type="button" class="btn sm" data-wnova>Nova conversa</button>'}</li>`;
     ul.querySelectorAll('[data-wc]').forEach((b) => b.onclick = () => abrirConv(b.dataset.wc));
     const nb = ul.querySelector('[data-wnova]'); if (nb) nb.onclick = () => waNova();
     ul.dataset.sig = assinatura();
   }
-  const assinatura = () => JSON.stringify([A.eqxWf, A.eqxWq, A.eqxWcol, WA.aberto, (WA.convs || []).map((c) => [c.id, c.atualizadoEm, c.naoLidas, c.coluna, c.nome, c.resp && c.resp.email, c.oculto])]);
+  const assinatura = () => JSON.stringify([A.eqxWf, A.eqxWq, A.eqxWcol, WA.aberto, BASE.foraAuto, (WA.convs || []).map((c) => [c.id, c.atualizadoEm, c.naoLidas, c.coluna, c.nome, c.resp && c.resp.email, c.oculto, c.pesquisa && c.pesquisa.nota])]);
   function abrirConv(id) {
     if (WA.aberto && D.getElementById('modal-root').innerHTML) closeModal();
     WA.aberto = id; waChat(id); dock(); const ul = D.getElementById('eqx-wl'); if (ul) ul.querySelectorAll('[data-wc]').forEach((b) => b.classList.toggle('on', b.dataset.wc === id));
@@ -391,13 +399,13 @@
   async function caixaEntrada(el) {
     ok(waOuvir); await ok(carregarPlat); await ok(crmCfg); if (A.view !== 'crm') return;
     const cols = ok(waColsVis) || [];
-    el.innerHTML = `<div class="eqx-wa"><div class="eqx-wh"><div class="eqx-wht"><h2>Atendimento WhatsApp</h2>${ok(waStatusHTML) || ''}</div><div class="eqx-wha"><div class="eqx-seg" role="group" aria-label="Forma de ver"><button type="button" class="on" aria-pressed="true">${svg(IC.lista, 16)}Caixa de entrada</button><button type="button" data-wmodo="quadro" aria-pressed="false">${svg(IC.quadro, 16)}Quadro</button></div><button class="btn sec" id="wa-cfg">Robô e mensagens</button><button class="btn" id="wa-nova">Nova conversa</button></div></div>
+    el.innerHTML = `<div class="eqx-wa"><div class="eqx-wh"><div class="eqx-wht"><h2>Atendimento WhatsApp</h2>${ok(waStatusHTML) || ''}</div><div class="eqx-wha"><div class="eqx-seg" role="group" aria-label="Forma de ver"><button type="button" class="on" aria-pressed="true">${svg(IC.lista, 16)}Caixa de entrada</button><button type="button" data-wmodo="quadro" aria-pressed="false">${svg(IC.quadro, 16)}Quadro</button></div>${foraBtn()}<button class="btn sec" id="wa-cfg">Robô e mensagens</button><button class="btn" id="wa-nova">Nova conversa</button></div></div>
       <div class="eqx-wb"><div class="eqx-wlist"><div class="eqx-wf"><div class="eqx-mps">${svg(IC.busca, 16)}<input class="inp" id="eqx-wq" placeholder="Buscar nome, número ou mensagem" value="${esc(A.eqxWq || '')}" aria-label="Buscar conversa"></div>
         <div class="eqx-chips" role="tablist">${WF.map(([k, t]) => `<button type="button" role="tab" class="eqx-chip2" data-wf="${k}">${t} <i></i></button>`).join('')}</div>
         <select class="inp" id="eqx-wcol" aria-label="Fila">${[['', 'Todas as filas'], ...cols.map(([k, n]) => [k, n])].map(([k, n]) => `<option value="${esc(k)}" ${k === (A.eqxWcol || '') ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
         <ul class="eqx-wls" id="eqx-wl" aria-label="Conversas"></ul><p class="hint eqx-wpz">${svg(IC.relogio, 13)} Prazo para responder: ${SLA} min. Atendimento humano: ${esc(ok(() => CRM_HORARIO) || '')}.</p></div>
         <div class="eqx-wv" id="eqx-wv"><div class="eqx-vz">${svg(IC.wa, 34)}<b>Escolha uma conversa</b><span>A conversa abre aqui, com a ficha do cliente ao lado. As mensagens saem pelo WhatsApp da empresa.</span></div></div></div></div>`;
-    ok(waLigarStatus);
+    ok(waLigarStatus); ligaForaBtn();
     el.querySelector('#wa-cfg').onclick = () => waConfig(); el.querySelector('#wa-nova').onclick = () => waNova();
     el.querySelector('[data-wmodo]').onclick = () => { A.eqxWa = 'quadro'; LS.set('nx:eqWa', 'quadro'); go('crm'); };
     el.querySelectorAll('[data-wf]').forEach((b) => b.onclick = () => { A.eqxWf = b.dataset.wf; desenhaLista(); });
@@ -448,7 +456,7 @@
         const head = conv.querySelector('.row'); if (head) head.classList.add('eqx-chh');
         const dest = D.createElement('div'); dest.className = 'eqx-dest';
         const resp = c.resp && c.resp.nome ? `Responsável: <b>${esc(c.resp.nome)}</b>` : 'Ninguém assumiu ainda';
-        dest.innerHTML = `<div class="eqx-dl1"><div><span>Enviando para</span><b>${esc(tel(c.numero) || 'número oculto')}${c.empresa ? ` <small>· ${esc(c.empresa)}</small>` : ''}</b></div><span class="eqx-rsp">${resp}</span>${minha(c) ? '' : '<button type="button" class="btn sec sm" data-assumir>Assumir conversa</button>'}</div>`;
+        dest.innerHTML = `<div class="eqx-dl1"><div><span>Enviando para</span><b>${esc(tel(c.numero) || 'número oculto')}${c.empresa ? ` <small>· ${esc(c.empresa)}</small>` : ''}</b></div><span class="eqx-rsp">${resp}</span>${minha(c) ? '' : '<button type="button" class="btn sec sm" data-assumir>Assumir conversa</button>'}</div><div class="eqx-pqw">${pesquisaHTML(c)}</div>`;
         conv.prepend(dest);
         if (head) { const hs = head.querySelector(':scope > span.hint'); if (hs) hs.remove(); const lb = head.querySelector('label[for="wc-col"]'); if (lb) lb.textContent = 'Fila'; dest.appendChild(head); }
         const ficha = D.createElement('aside'); ficha.className = 'eqx-ficha'; ficha.innerHTML = fichaHTML(c);
@@ -462,6 +470,7 @@
         ficha.querySelectorAll('[data-fsup]').forEach((x) => x.onclick = () => { closeModal(); supChat(x.dataset.fsup); });
         ficha.querySelectorAll('[data-fdt]').forEach((x) => x.onclick = () => { const t = (A.tenants || []).find((y) => y.id === x.dataset.fdt); closeModal(); if (t) detalhes(t); });
         const ta = conv.querySelector('#wc-t'); if (ta) ta.rows = 2;
+        ligaPesquisa(dest.querySelector('.eqx-pqw'), c); baseNoChat(conv, ta, c.nome);
         setTimeout(() => { conv.scrollTop = 0; b.scrollTop = 0; }, 350);
         conferirDestinatario(m, c);
       } catch (e) { console.warn(e); }
@@ -479,6 +488,7 @@
         const t = (A.tenants || []).find((y) => y.id === x.tid) || (A.tenants || []).find((y) => norm(y.nome) === norm(x.empresa));
         const ficha = D.createElement('aside'); ficha.className = 'eqx-ficha'; ficha.innerHTML = fichaEmpresa(t, { empresa: x.empresa });
         b.append(conv, ficha); b.classList.add('eqx-cb');
+        baseNoChat(conv, conv.querySelector('#sc-t'), x.nome);
         conv.querySelectorAll('button').forEach((y) => { const tx = y.textContent.trim(); if (tx && !tx.replace(EMOJI, '').trim()) { y.innerHTML = svg(/\u{1F4B3}/u.test(tx) ? '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6 15h4"/>' : IC.mais, 18); if (!y.getAttribute('aria-label')) y.setAttribute('aria-label', y.title || 'Opção'); } EMOJI.lastIndex = 0; });
         ficha.querySelectorAll('[data-fsup]').forEach((y) => { if (y.dataset.fsup === prot) y.closest('li').remove(); else y.onclick = () => { closeModal(); supChat(y.dataset.fsup); }; });
         ficha.querySelectorAll('[data-fdt]').forEach((y) => y.onclick = () => { const tt = (A.tenants || []).find((z) => z.id === y.dataset.fdt); closeModal(); if (tt) detalhes(tt); });
@@ -530,6 +540,289 @@
     el.querySelectorAll('tr[data-row]').forEach((r) => { r.__pd = true; r.setAttribute('aria-label', 'Abrir a ficha de ' + (tb(r.dataset.row) || {}).nome); r.onclick = () => detalhes(tb(r.dataset.row)); r.onkeydown = (e) => { if (e.key === 'Enter') detalhes(tb(r.dataset.row)); }; });
   }
 
+  /* =================== PARTE 2 (20/12): status, nota, desempenho, base, fora do horário e outras telas =================== */
+  const STATUS_PUB = 'https://rh.nexumdp.com.br/status.html';
+  const NOME_PARTE = { rh: 'NEXUM RH', portal: 'Portal do Colaborador', ponto: 'Ponto pelo rosto', rs: 'Recrutamento e Seleção', whats: 'Avisos pelo WhatsApp', pag: 'Pagamentos (Pix e boleto)', site: 'Site da NEXUM', pay: 'NEXUM PAY', vagas: 'NEXUM Vagas', nex: 'NEX' };
+  /* ---------- horário de atendimento ---------- */
+  const noHorario = (d) => ok(() => emHorarioBR(new Date(d))) !== false;
+  function proximaAbertura(d) { let t = new Date(d).getTime(); t = Math.ceil(t / 9e5) * 9e5; for (let i = 0; i < 4 * 24 * 4; i++, t += 9e5) if (ok(() => emHorarioBR(new Date(t)))) return new Date(t); return new Date(d); }
+  const foraH = (desde) => !!desde && !noHorario(desde);
+  const inicioSla = (desde) => foraH(desde) ? proximaAbertura(desde) : new Date(desde);
+  const aberturaTxt = (d) => d.toLocaleString('pt-BR', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }).replace(',', ' às');
+
+  /* ---------- status do sistema ---------- */
+  const STS = { mon: null, st: null, on: false };
+  function ouvirStatus() {
+    if (STS.on || !ok(() => FB.db)) return; STS.on = true;
+    const u1 = FB.db.doc('plataforma/monitor').onSnapshot((s) => { STS.mon = s.exists ? s.data() : {}; }, () => { STS.mon = STS.mon || {}; });
+    const u2 = FB.db.doc('plataforma/status').onSnapshot((s) => { STS.st = s.exists ? s.data() : {}; }, () => { STS.st = STS.st || {}; });
+    A.unsub.push(() => { u1(); u2(); STS.on = false; });
+  }
+  function situacaoSistema() {
+    const mon = STS.mon || {}, st = STS.st || {}, ch = mon.checks || [], caidos = ch.filter((c) => !c.ok);
+    const velho = !!mon.em && Date.now() - Date.parse(mon.em) > 30 * 60e3;
+    const man = Object.entries(st.partes || {}).filter(([, v]) => ['fora', 'lento', 'manut'].includes(v));
+    const abertas = (st.incidentes || []).filter((i) => !i.resolvidoEm);
+    const nomes = [...new Set([...caidos.map((c) => c.nome), ...man.map(([k]) => NOME_PARTE[k] || k), ...abertas.flatMap((i) => (i.partes || []).map((k) => NOME_PARTE[k] || k))].filter(Boolean))];
+    if (STS.mon == null && STS.st == null) return { n: 'nd', tit: 'Verificando o sistema…', sub: '' };
+    if (caidos.length || man.some(([, v]) => v === 'fora') || abertas.some((i) => i.nivel === 'fora')) return { n: 'bad', tit: `Falha no sistema: ${nomes.join(', ') || 'uma parte fora do ar'}`, sub: 'Vários clientes podem chamar pelo mesmo motivo. Use a mensagem pronta e avise que já estamos resolvendo.', nomes, aviso: st.aviso };
+    if (man.length || abertas.length) return { n: 'warn', tit: `Atenção: ${nomes.join(', ')}`, sub: man.some(([, v]) => v === 'manut') ? 'Manutenção avisada na página de status.' : 'Pode haver lentidão. Confira antes de investigar caso a caso.', nomes, aviso: st.aviso };
+    if (velho) return { n: 'warn', tit: 'Sem verificação recente do sistema', sub: `O monitor não verifica há ${tempo(minDe(mon.em))}. O status pode estar desatualizado: se vários clientes reclamarem da mesma coisa, avise a proprietária.`, nomes: [], aviso: st.aviso };
+    if (st.aviso) return { n: 'warn', tit: 'Recado na página de status', sub: st.aviso, nomes: [] };
+    return { n: 'ok', tit: 'Sistemas funcionando', sub: mon.em ? `Última verificação ${tempo(minDe(mon.em)) === 'agora' ? 'agora' : 'há ' + tempo(minDe(mon.em))}.` : 'Nenhuma falha registrada.', nomes: [] };
+  }
+  function statusHTML() {
+    const s = situacaoSistema(), ico = s.n === 'ok' ? IC.ok : s.n === 'nd' ? IC.relogio : IC.alerta;
+    return `<section class="eqx-sys ${s.n}" id="eqx-sys"><span class="eqx-syi">${svg(ico, 20)}</span><div><b>${esc(s.tit)}</b><span>${esc(s.sub || '')}${s.aviso && s.n !== 'warn' ? ' · ' + esc(s.aviso) : ''}</span></div>
+      <div class="eqx-sya">${s.n === 'bad' || (s.n === 'warn' && (s.nomes || []).length) ? '<button type="button" class="btn sm" id="eqx-sym">Mensagem pronta para clientes</button>' : ''}<a class="btn ghost sm" href="${STATUS_PUB}" target="_blank" rel="noopener">Página de status</a></div></section>`;
+  }
+  function msgFalha() { const s = situacaoSistema(); return `Olá! Estamos com instabilidade em ${(s.nomes || []).join(', ') || 'parte do sistema'}. Nossa equipe já está resolvendo e avisamos assim que normalizar. Você pode acompanhar aqui: ${STATUS_PUB}`; }
+  function ligaStatus(raiz) { const b = raiz.querySelector('#eqx-sym'); if (b) b.onclick = () => navigator.clipboard.writeText(msgFalha()).then(() => toast('Mensagem copiada. Cole no chat do cliente.'), () => toast('Não foi possível copiar.', true)); }
+  function statusVivo() { const box = D.getElementById('eqx-sys'); if (!box) return; const sig = JSON.stringify(situacaoSistema()); if (box.dataset.sig === sig) return; const t = D.createElement('div'); t.innerHTML = statusHTML(); const n = t.firstElementChild; n.dataset.sig = sig; box.replaceWith(n); ligaStatus(n.parentNode || D); }
+
+  /* ---------- nota de 1 a 5 no WhatsApp ---------- */
+  const PESQ = 'Antes de encerrar, {nome}: de 1 a 5, que nota você dá para este atendimento? Responda só com o número (1 = ruim, 5 = ótimo).';
+  const estrelas = (n) => '<span class="eqx-est" aria-label="Nota ' + n + ' de 5">' + [1, 2, 3, 4, 5].map((i) => svg(IC.estrela, 13).replace('fill="none"', i <= n ? 'fill="currentColor"' : 'fill="none"')).join('') + '</span>';
+  async function gravaNota(c, n, como) {
+    const agora = new Date().toISOString(), p = { ...(c.pesquisa || {}), nota: n, respondidaEm: agora, como };
+    await waRef(c.id).set({ pesquisa: p }, { merge: true }); c.pesquisa = p;
+    await waRef(c.id).collection('msgs').add({ de: 'sistema', t: `Nota do cliente: ${n} de 5${como === 'manual' ? ` (registrada por ${meuNome() || ok(emailEu)})` : ''}`, em: agora });
+  }
+  const feitasNota = new Set();
+  function capturaNotas() {
+    if (!pode('crm')) return;
+    (WA.convs || []).forEach((c) => { const p = c.pesquisa; if (!p || p.nota || !p.pedidaEm || feitasNota.has(c.id)) return;
+      if (c.ultimaDe !== 'cliente' || String(c.atualizadoEm || '') <= p.pedidaEm) return; const m = String(c.ultimaMsg || '').trim().match(/^([1-5])(?:\s*(?:estrelas?|de 5|\/5))?[\s.!]*$/i); if (!m) return;
+      feitasNota.add(c.id); gravaNota(c, +m[1], 'cliente').catch(() => feitasNota.delete(c.id)); });
+  }
+  function pesquisaHTML(c) {
+    const p = c.pesquisa || {};
+    if (p.nota) return `<span class="eqx-pq">Nota do cliente ${estrelas(p.nota)}</span>`;
+    if (p.pedidaEm) return `<span class="eqx-pq">Aguardando a nota do cliente · registrar: ${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="eqx-nb" data-nota="${n}" aria-label="Registrar nota ${n}">${n}</button>`).join('')}</span>`;
+    return (c.coluna || 'ia') === 'fim' ? '' : '<button type="button" class="btn ghost sm" data-pnota>Pedir nota de 1 a 5</button>';
+  }
+  function ligaPesquisa(box, c) {
+    const pn = box.querySelector('[data-pnota]'); if (pn) pn.onclick = async () => { pn.disabled = true; try { if (await waEnviar(c, ok(() => crmTexto(PESQ, c)) || PESQ)) { const p = { pedidaEm: new Date().toISOString(), por: ok(emailEu), porNome: meuNome() }; await waRef(c.id).set({ pesquisa: p }, { merge: true }); c.pesquisa = p; refazPesquisa(box, c); toast('Pedido de nota enviado. Quando o cliente responder com um número, a nota entra sozinha.'); } else pn.disabled = false; } catch (e) { pn.disabled = false; toast(ok(() => crmErro(e)) || 'Não foi possível.', true); } };
+    box.querySelectorAll('[data-nota]').forEach((b) => b.onclick = async () => { try { await gravaNota(c, +b.dataset.nota, 'manual'); refazPesquisa(box, c); toast('Nota registrada.'); } catch (e) { toast(ok(() => crmErro(e)) || 'Não foi possível.', true); } });
+  }
+  function refazPesquisa(box, c) { const w = box.querySelector('.eqx-pqw'); if (!w) return; w.innerHTML = pesquisaHTML(c); ligaPesquisa(w, c); }
+
+  /* ---------- desempenho por atendente ---------- */
+  function desempenho() {
+    const d = new Date(), ini = new Date(d.getFullYear(), d.getMonth(), 1).toISOString(), fim = new Date(d.getFullYear(), d.getMonth() + 1, 1).toISOString();
+    const noMes = (s) => !!s && s >= ini && s < fim, tr = ok(() => temposResposta(A.sup || [], ini, fim)) || {}, donoE = ok(() => DONO_EMAILS.map((x) => x.toLowerCase())) || [];
+    const pessoas = [...Object.entries(A.membros || {}).filter(([, m]) => m && m.ativo !== false).map(([e, m]) => [e.toLowerCase(), m.nome || e]), ...donoE.map((e) => [e, (A.eqxDono && A.eqxDono.nome) || 'Proprietária'])];
+    const de = (e) => {
+      const t = tr[e] || [], conc = (A.sup || []).filter((x) => String(x.concluidoPor || '').toLowerCase() === e && noMes(x.concluidoEm)).length;
+      const waF = (WA.convs || []).filter((c) => (c.coluna || 'ia') === 'fim' && c.resp && String(c.resp.email || '').toLowerCase() === e && noMes(c.finalizadoEm || c.atualizadoEm)).length;
+      const ns = [...(A.sup || []).filter((x) => x.avaliacao && noMes(x.avaliacao.em) && [x.concluidoPor, x.atendenteEmail].map((y) => String(y || '').toLowerCase()).includes(e)).map((x) => +x.avaliacao.nota),
+        ...(WA.convs || []).filter((c) => c.pesquisa && c.pesquisa.nota && noMes(c.pesquisa.respondidaEm) && [c.pesquisa.por, c.resp && c.resp.email].map((y) => String(y || '').toLowerCase()).includes(e)).map((c) => +c.pesquisa.nota)].filter((n) => n > 0);
+      return { tm: t.length ? t.reduce((s, v) => s + v, 0) / t.length : null, nt: t.length, fech: conc + waF, conc, waF, nota: ns.length ? ns.reduce((s, v) => s + v, 0) / ns.length : null, nn: ns.length };
+    };
+    return { pessoas: pessoas.map(([e, n]) => ({ e, n, ...de(e) })), mes: d.toLocaleDateString('pt-BR', { month: 'long' }) };
+  }
+  function desempenhoHTML() {
+    const { pessoas, mes } = desempenho(), eu = String(ok(emailEu) || '').toLowerCase(), dono = ok(() => A.papel === 'dono');
+    const mf = (n) => n == null ? '—' : n < 60 ? Math.round(n) + ' min' : `${Math.floor(n / 60)} h ${String(Math.round(n % 60)).padStart(2, '0')}`;
+    const ativos = pessoas.filter((p) => p.nt || p.fech || p.nn), med = (k) => { const l = ativos.map((p) => p[k]).filter((v) => v != null); return l.length ? l.reduce((s, v) => s + v, 0) / l.length : null; };
+    const linha = (p, rot) => `<tr${p.e === eu ? ' class="eu"' : ''}><td><b>${esc(rot || p.n)}</b></td><td class="n${p.tm != null && p.tm > SLA ? ' bad' : ''}">${mf(p.tm)}</td><td class="n">${p.fech == null ? '—' : p.fech}</td><td class="n">${p.nota == null ? '—' : p.nota.toFixed(1).replace('.', ',') + ` <small>(${p.nn})</small>`}</td></tr>`;
+    const minhas = pessoas.find((p) => p.e === eu) || { e: eu, n: meuNome() || 'Você', tm: null, fech: 0, nota: null, nn: 0 };
+    const linhas = dono ? pessoas.slice().sort((a, b) => (b.fech || 0) - (a.fech || 0)).map((p) => linha(p)).join('') : linha(minhas, 'Você') + linha({ tm: med('tm'), fech: ativos.length ? Math.round(ativos.reduce((s, p) => s + p.fech, 0) / ativos.length) : null, nota: med('nota'), nn: ativos.reduce((s, p) => s + p.nn, 0) }, 'Média da equipe');
+    return `<div class="eqx-ph"><div><h2>Desempenho em ${esc(mes)}</h2><p class="hint">${dono ? 'Cada atendente no mês.' : 'Seus números e a média da equipe no mês.'} Tempo de resposta do suporte; atendimentos fechados no suporte e no WhatsApp; nota dada pelos clientes.</p></div></div>
+      <div class="tbl-wrap eqx-dsp"><table><thead><tr><th>${dono ? 'Atendente' : ''}</th><th class="n">Tempo de resposta</th><th class="n">Fechados</th><th class="n">Nota média</th></tr></thead><tbody>${linhas}</tbody></table></div>`;
+  }
+
+  /* ---------- base de respostas ---------- */
+  const BASE_PADRAO = [
+    ['Ponto não reconhece o rosto', 'ponto biometria rosto facial', 'Peça foto do erro. Confira se a licença está ativa. Oriente lugar claro, sem boné ou óculos escuros. Se continuar, refazer o cadastro do rosto em Equipe > Biometria facial.', 'Olá, {nome}! Para o ponto reconhecer melhor: fique num lugar bem iluminado, sem boné ou óculos escuros, com o rosto inteiro na tela. Se continuar, refaça o cadastro do rosto em Equipe > Biometria facial e me avise o resultado.'],
+    ['Liberar o Portal do Colaborador', 'portal acesso funcionário senha', 'No RH: Equipe > Portal do colaborador > Liberar acesso no funcionário. A senha vai pelo WhatsApp dele.', 'Para liberar o Portal: no NEXUM RH, vá em Equipe > Portal do colaborador e clique em "Liberar acesso" no funcionário. Ele recebe a senha no WhatsApp e entra em https://rh.nexumdp.com.br/nexum_portal.html'],
+    ['Esqueceu a senha', 'senha login entrar acesso', 'Na tela de entrada, "Esqueci a senha" manda o link para o e-mail. Se o e-mail não chega, pedir para olhar o spam.', 'Na tela de entrada, toque em "Esqueci minha senha" e informe o seu e-mail: o link para criar uma senha nova chega em alguns minutos. Se não aparecer, olhe a caixa de spam.'],
+    ['Tela desatualizada ou travada', 'atualizar erro travou versão', 'Pedir Ctrl+Shift+R no computador ou fechar e abrir o app no celular.', 'Faça um teste: aperte Ctrl+Shift+R no computador (ou feche e abra o aplicativo no celular) para carregar a versão mais nova e tente de novo.'],
+    ['Onde fica a nota fiscal', 'nota fiscal nfse boleto', 'Configurações > Plano > Notas fiscais, no sistema do RH. Se não estiver lá, transferir para o Financeiro.', 'A nota fiscal de cada pagamento fica no NEXUM RH, em Configurações > Plano > Notas fiscais. Se não encontrar, me avise que eu verifico com o financeiro.'],
+    ['Sistema só para consulta (vencido)', 'vencido bloqueado somente leitura pagamento', 'Até o 5º dia após o vencimento funciona com aviso; do 6º ao 15º só consulta; depois bloqueia. Transferir para o Financeiro para o PIX.', 'O sistema está em modo de consulta porque a assinatura venceu. Assim que o pagamento for confirmado, tudo volta ao normal na hora. Vou te passar para o financeiro enviar o PIX.'],
+    ['Cadastrar funcionários', 'funcionário cadastrar admissão planilha', 'Equipe > Novo funcionário, ou importar pela planilha modelo.', 'Para cadastrar: no NEXUM RH, vá em Equipe > Novo funcionário. Se forem muitos, use a importação pela planilha modelo, na mesma tela.'],
+    ['Fechar a folha e mandar ao contador', 'folha contador holerite fechamento', 'Folha > Fechar o mês. O contador recebe os arquivos pelo acesso dele.', 'Para fechar a folha: vá em Folha, confira os valores e clique em "Fechar o mês". O contador recebe os arquivos pelo acesso dele, e os holerites aparecem no Portal de cada funcionário.'],
+    ['Abrir vaga no Recrutamento', 'vaga recrutamento candidatos divulgar', 'Recrutamento > Vagas > Nova vaga. O link aparece em Divulgar.', 'Para abrir uma vaga: no Recrutamento, vá em Vagas > Nova vaga, preencha cargo, loja e requisitos e clique em "Publicar". O link de candidatura aparece no botão "Divulgar".'],
+    ['Cliente quer cancelar', 'cancelar cancelamento desistir', 'Entender o motivo, oferecer ajuda ou treinamento. Se mantiver, avisar a proprietária pelo recado.', 'Entendo, {nome}. Antes de cancelar, posso entender o que não está funcionando para você? Muitas vezes resolvemos em uma conversa rápida ou com um treinamento.']
+  ].map(([titulo, tags, passos, resposta], i) => ({ id: 'p' + i, titulo, tags, passos, resposta }));
+  const BASE = { lista: null, foraAuto: false, on: false };
+  function ouvirCrm() {
+    if (BASE.on || !ok(() => FB.db) || !pode('crm')) return; BASE.on = true;
+    const u = FB.db.doc('plataforma/crm').onSnapshot((s) => { const d = s.exists ? s.data() : {}; BASE.lista = Array.isArray(d.base) && d.base.length ? d.base : null; BASE.foraAuto = d.foraAuto === true; }, () => { });
+    A.unsub.push(() => { u(); BASE.on = false; });
+  }
+  const artigos = () => BASE.lista || BASE_PADRAO;
+  const buscaArt = (q) => { const n = norm(q).split(/\s+/).filter(Boolean); return artigos().filter((a) => n.every((w) => norm(`${a.titulo} ${a.tags} ${a.passos} ${a.resposta}`).includes(w))); };
+  async function salvaBase(lista) { await FB.db.doc('plataforma/crm').set({ base: lista.slice(0, 200), baseEm: new Date().toISOString(), basePor: ok(emailEu) }, { merge: true }); BASE.lista = lista; }
+  function editarArtigo(a, depois) {
+    const novo = !a; a = a || { id: 'a' + Date.now().toString(36), titulo: '', tags: '', passos: '', resposta: '' };
+    const m = modal(novo ? 'Novo artigo da base' : 'Editar artigo', `<div class="fld"><label for="ba-t">Problema</label><input class="inp" id="ba-t" maxlength="100" value="${esc(a.titulo)}" placeholder="Ex.: Ponto não reconhece o rosto"></div>
+      <div class="fld"><label for="ba-g">Palavras para a busca</label><input class="inp" id="ba-g" maxlength="160" value="${esc(a.tags)}" placeholder="Ex.: ponto rosto biometria"></div>
+      <div class="fld"><label for="ba-p">Como resolver (para a equipe)</label><textarea class="inp" id="ba-p" rows="4" maxlength="1200">${esc(a.passos)}</textarea></div>
+      <div class="fld"><label for="ba-r">Resposta para o cliente</label><textarea class="inp" id="ba-r" rows="5" maxlength="1500" placeholder="Use {nome} para o nome do cliente">${esc(a.resposta)}</textarea></div>`,
+      { foot: `${novo ? '' : '<button class="btn ghost" id="ba-x" style="color:var(--bad);margin-right:auto">Excluir</button>'}<button class="btn sec" data-close>Cancelar</button><button class="btn" id="ba-ok">Salvar</button>` });
+    if (!m) return;
+    m.querySelector('#ba-ok').onclick = async () => { const x = { id: a.id, titulo: m.querySelector('#ba-t').value.trim(), tags: m.querySelector('#ba-g').value.trim(), passos: m.querySelector('#ba-p').value.trim(), resposta: m.querySelector('#ba-r').value.trim() };
+      if (x.titulo.length < 4 || x.resposta.length < 10) return toast('Escreva o problema e a resposta para o cliente.', true);
+      const l = artigos().slice(), i = l.findIndex((y) => y.id === x.id); if (i > -1) l[i] = x; else l.unshift(x);
+      try { await salvaBase(l); closeModal(); toast('Artigo salvo na base.'); if (depois) depois(); } catch (e) { toast(ok(() => crmErro(e)) || 'Não foi possível salvar.', true); } };
+    const bx = m.querySelector('#ba-x'); if (bx) bx.onclick = async () => { if (!(await ok(() => nxConfirm('Excluir este artigo da base?')))) return; try { await salvaBase(artigos().filter((y) => y.id !== a.id)); closeModal(); toast('Artigo excluído.'); if (depois) depois(); } catch (e) { toast('Não foi possível excluir.', true); } };
+  }
+  function baseCentral(corpo) {
+    const desenha = () => {
+      const q = A.eqxBq || '', l = q ? buscaArt(q) : artigos(), ab = A.eqxBa || '';
+      corpo.innerHTML = `<div class="eqx-kbh"><div class="eqx-mps">${svg(IC.busca, 16)}<input class="inp" id="eqx-bq2" placeholder="Buscar problema (ex.: rosto, senha, nota fiscal)" value="${esc(q)}" aria-label="Buscar na base de respostas"></div><button class="btn sec" id="eqx-bn2">Novo artigo</button></div>
+        <p class="hint" style="margin:8px 0 10px">Artigos curtos de como resolver os problemas mais comuns. A mesma base aparece dentro do chat, no botão "Base de respostas".${BASE.lista ? '' : ' Estes são os artigos iniciais: edite ou acrescente os seus.'}</p>
+        <ul class="eqx-kbl">${l.length ? l.map((a) => `<li class="${a.id === ab ? 'ab' : ''}"><button type="button" class="eqx-kbt" data-ba="${esc(a.id)}" aria-expanded="${a.id === ab}"><b>${esc(a.titulo)}</b><span>${esc(a.tags || '')}</span>${svg(IC.seta, 16)}</button>${a.id === ab ? `<div class="eqx-kbc"><div class="eqx-h4">Como resolver</div><p>${esc(a.passos || '—')}</p><div class="eqx-h4">Resposta para o cliente</div><div class="eqx-mpt">${esc(a.resposta)}</div><div class="eqx-mpa"><button type="button" class="btn sec sm" data-bc="${esc(a.id)}">${svg(IC.copiar, 15)}Copiar resposta</button><button type="button" class="btn ghost sm" data-be="${esc(a.id)}">Editar</button></div></div>` : ''}</li>`).join('') : `<li class="eqx-vz sm"><b>Nada na base sobre "${esc(q)}"</b><span>Escreva o artigo agora: a próxima pessoa já encontra.</span></li>`}</ul>`;
+      const qi = corpo.querySelector('#eqx-bq2'); let tq; qi.oninput = () => { clearTimeout(tq); tq = setTimeout(() => { A.eqxBq = qi.value; const p = qi.selectionStart; desenha(); const n = corpo.querySelector('#eqx-bq2'); n.focus(); n.setSelectionRange(p, p); }, 200); };
+      corpo.querySelector('#eqx-bn2').onclick = () => editarArtigo(null, desenha);
+      corpo.querySelectorAll('[data-ba]').forEach((b) => b.onclick = () => { A.eqxBa = A.eqxBa === b.dataset.ba ? '' : b.dataset.ba; desenha(); });
+      corpo.querySelectorAll('[data-bc]').forEach((b) => b.onclick = () => { const a = artigos().find((y) => y.id === b.dataset.bc); navigator.clipboard.writeText(eqTxt(a.resposta, primeiro(A.eqCli || ''))).then(() => toast('Resposta copiada.')); });
+      corpo.querySelectorAll('[data-be]').forEach((b) => b.onclick = () => editarArtigo(artigos().find((y) => y.id === b.dataset.be), desenha));
+    };
+    desenha();
+  }
+  /* dentro do chat: botão e painel de busca */
+  function baseNoChat(conv, ta, nomeCli) {
+    if (!ta || conv.querySelector('.eqx-kbb')) return;
+    const bt = D.createElement('button'); bt.type = 'button'; bt.className = 'btn sec sm eqx-kbb'; bt.innerHTML = svg('<path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6M8 11h6"/>', 15) + 'Base de respostas';
+    const pn = D.createElement('div'); pn.className = 'eqx-kbp'; pn.hidden = true;
+    const linha = ta.closest('.row') || ta; linha.before(pn);
+    const lugar = conv.querySelector('#wc-hor') || conv.querySelector('#sc-rp'); if (lugar && lugar.id === 'sc-rp') lugar.after(bt); else if (lugar) lugar.after(bt); else pn.before(bt);
+    const desenha = (q) => { const l = (q ? buscaArt(q) : artigos()).slice(0, 6);
+      pn.querySelector('ul').innerHTML = l.length ? l.map((a) => `<li><div><b>${esc(a.titulo)}</b><span>${esc(String(a.passos || '').slice(0, 110))}</span></div><button type="button" class="btn sm" data-bu="${esc(a.id)}">Usar resposta</button></li>`).join('') : `<li class="eqx-vz sm"><b>Nada encontrado</b><span>Tente outra palavra. Artigos novos entram pela Minha central.</span></li>`;
+      pn.querySelectorAll('[data-bu]').forEach((b) => b.onclick = () => { const a = artigos().find((y) => y.id === b.dataset.bu); const t = String(a.resposta).replace(/\{nome\}/g, primeiro(nomeCli) || 'tudo bem').replace(/,?\s*tudo bem!/, '!'); ta.value = (ta.value.trim() ? ta.value.trim() + '\n\n' : '') + t; ta.focus(); pn.hidden = true; toast('Resposta colocada no campo: revise antes de enviar.'); }); };
+    pn.innerHTML = `<div class="eqx-mps">${svg(IC.busca, 15)}<input class="inp" placeholder="Buscar na base (ex.: rosto, senha)" aria-label="Buscar na base de respostas"></div><ul></ul>`;
+    const inp = pn.querySelector('input'); inp.oninput = () => desenha(inp.value);
+    bt.onclick = () => { pn.hidden = !pn.hidden; if (!pn.hidden) { desenha(inp.value); inp.focus(); } };
+  }
+
+  /* ---------- fora do horário: resposta automática (WhatsApp oficial) ---------- */
+  const respondendoFora = new Set();
+  function foraAutomatico() {
+    if (!BASE.foraAuto || !ok(waApiOn) || noHorario(new Date())) return;
+    (WA.convs || []).forEach(async (c) => {
+      if (respondendoFora.has(c.id) || c.ultimaDe !== 'cliente' || (c.coluna || 'ia') === 'fim' || !ok(() => waVisivel(c)) || noHorario(c.atualizadoEm)) return;
+      if (c.foraRespEm && c.foraRespEm >= c.atualizadoEm.slice(0, 10)) return; respondendoFora.add(c.id);
+      try {
+        const ganhou = await FB.db.runTransaction(async (tx) => { const s = await tx.get(waRef(c.id)), d = s.data() || {}; if (d.foraRespEm && d.foraRespEm >= String(d.atualizadoEm || '').slice(0, 10)) return false; tx.update(waRef(c.id), { foraRespEm: new Date().toISOString() }); return true; });
+        if (ganhou) { const cfg = await ok(crmCfg); await waEnviar(c, ok(() => waTxt(cfg.robo.foraHorario, c)) || 'Nosso atendimento humano está fechado agora. Sua mensagem já está na fila e respondemos assim que abrirmos.'); }
+      } catch (e) { /* outra pessoa respondeu */ }
+    });
+  }
+  function abrirForaHorario() {
+    const api = ok(waApiOn), txt = ok(() => waTxt(CRM.cfg.robo.foraHorario, {})) || '';
+    const m = modal('Fora do horário', `<p style="margin-top:0">Atendimento humano: <b>${esc(ok(() => CRM_HORARIO) || '')}</b>. Quem escreve fora desse horário entra na fila "Fora do horário" e o prazo de resposta só começa a contar na abertura.</p>
+      <label class="eqx-sw"><input type="checkbox" id="fh-on" ${BASE.foraAuto ? 'checked' : ''}><span></span><b>Responder sozinho quem escrever fora do horário</b></label>
+      <p class="hint">${api ? 'Com o WhatsApp oficial conectado, o painel manda a mensagem abaixo uma vez por conversa, enquanto alguém da equipe estiver com o painel aberto.' : 'O WhatsApp oficial não está conectado, então o painel não consegue mandar sozinho. Use a mensagem de ausência do WhatsApp Business: o passo a passo está em "Configurar o WhatsApp Business".'} Para responder mesmo com o painel fechado, deixe também a mensagem de ausência ligada no WhatsApp Business.</p>
+      <div class="eqx-h4">Mensagem que vai para o cliente</div><div class="eqx-mpt">${esc(txt)}</div><p class="hint">Para mudar o texto, use "Robô e mensagens".</p>`,
+      { foot: '<button class="btn sec" data-close>Fechar</button><button class="btn" id="fh-ok">Salvar</button>' });
+    if (!m) return;
+    m.querySelector('#fh-ok').onclick = async () => { const v = m.querySelector('#fh-on').checked; try { await FB.db.doc('plataforma/crm').set({ foraAuto: v }, { merge: true }); BASE.foraAuto = v; closeModal(); toast(v ? 'Resposta fora do horário ligada.' : 'Resposta fora do horário desligada.'); desenhaLista(); const b = D.getElementById('eqx-fhb'); if (b) b.outerHTML = foraBtn(); ligaForaBtn(); } catch (e) { toast(ok(() => crmErro(e)) || 'Não foi possível salvar.', true); } };
+  }
+  const foraBtn = () => `<button type="button" class="btn ghost sm" id="eqx-fhb">${svg(IC.relogio, 15)}Fora do horário: ${BASE.foraAuto ? 'resposta ligada' : 'resposta desligada'}</button>`;
+  function ligaForaBtn() { const b = D.getElementById('eqx-fhb'); if (b) b.onclick = abrirForaHorario; }
+
+  /* ---------- Sugestões dos clientes em quadro ---------- */
+  const SUGC = [['nova', 'Nova'], ['analise', 'Em análise'], ['planejada', 'Planejada'], ['feita', 'Feita']];
+  async function sugestoesNova(el) {
+    el.innerHTML = `<div class="eqx-sk">${'<div class="eqx-skl"></div>'.repeat(3)}</div>`;
+    let l = []; try { l = (await FB.db.collection('sugestoes').get()).docs.map((d) => ({ id: d.id, ...d.data() })); } catch (e) { el.innerHTML = `<div class="panel eqx-vz">${svg(IC.alerta, 26)}<b>Não foi possível ler as sugestões</b><span>${esc(e.code || e.message)}. Confira a internet e tente de novo.</span><button class="btn sec sm" id="sg-re">Tentar de novo</button></div>`; el.querySelector('#sg-re').onclick = () => sugestoesNova(el); return; }
+    if (A.view !== 'sug') return;
+    const nomeT = (id) => ((A.tenants || []).find((t) => t.id === id) || {}).nome || id, conv = 'Tem alguma ideia para deixar o NEXUM RH melhor? No sistema, abra o menu Sugestões e conte para a gente. As outras empresas também votam, e quando a ideia entrar no sistema você recebe um aviso.';
+    const card = (x) => `<button type="button" class="eqx-sgc" data-sg="${esc(x.id)}"><span class="eqx-sgv">${svg('<path d="m6 15 6-6 6 6"/>', 14)}${(x.votos || []).length}</span><b>${esc(x.titulo)}</b><span>${esc(x.empresa || nomeT(x.tid))} · ${x.criadoEm ? new Date(x.criadoEm).toLocaleDateString('pt-BR') : ''}</span>${x.resposta ? `<small>Resposta: ${esc(String(x.resposta).slice(0, 80))}</small>` : ''}${x.oculta ? '<small>Oculta para os clientes</small>' : ''}</button>`;
+    const porV = (a, b) => (b.votos || []).length - (a.votos || []).length || String(b.criadoEm || '').localeCompare(String(a.criadoEm || ''));
+    const rec = l.filter((x) => x.status === 'recusada');
+    el.innerHTML = `<section class="panel"><div class="eqx-ph"><div><h2>Sugestões dos clientes</h2><p class="hint">Os clientes sugerem melhorias e votam (um voto por empresa). Quando você marca como Feita, as empresas que votaram recebem um aviso ao entrar.</p></div><button class="btn sec sm" id="sg-cv">${svg(IC.copiar, 15)}Copiar convite para os clientes</button></div>
+      ${l.length ? `<div class="eqx-sgb">${SUGC.map(([k, n]) => { const c = l.filter((x) => (x.status || 'nova') === k).sort(porV); return `<div class="eqx-sgk"><div class="eqx-sgh"><b>${n}</b><i>${c.length}</i></div>${c.map(card).join('') || `<p class="eqx-sge">${k === 'nova' ? 'Nenhuma sugestão nova para responder.' : k === 'feita' ? 'As sugestões que entram no sistema aparecem aqui.' : 'Nada aqui por enquanto.'}</p>`}</div>`; }).join('')}</div>
+        ${rec.length ? `<details class="eqx-sgr"><summary>Não serão feitas (${rec.length})</summary><div>${rec.sort(porV).map(card).join('')}</div></details>` : ''}`
+        : `<div class="eqx-vz">${svg('<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>', 30)}<b>Nenhuma sugestão ainda</b><span>Quando um cliente sugerir uma melhoria no sistema do RH, ela aparece aqui para você responder. Mande o convite para os clientes começarem a participar.</span><button class="btn sm" id="sg-cv2">Copiar convite para os clientes</button></div>`}</section>`;
+    const cp = () => navigator.clipboard.writeText(conv).then(() => toast('Convite copiado. Cole no WhatsApp dos clientes.'));
+    el.querySelectorAll('#sg-cv,#sg-cv2').forEach((b) => b.onclick = cp);
+    el.querySelectorAll('[data-sg]').forEach((b) => b.onclick = () => { const x = l.find((y) => y.id === b.dataset.sg); if (x) responderSug(x, () => sugestoesNova(el)); });
+  }
+  function responderSug(x, depois) {
+    const ST = ok(() => SUG_ST) || {}, dono = ok(() => A.papel === 'dono');
+    const m = modal('Responder sugestão', `<p style="margin-top:0"><b>${esc(x.titulo)}</b></p>${x.texto ? `<p class="eqx-mpt" style="margin-top:0">${esc(x.texto)}</p>` : ''}<p class="hint">${(x.votos || []).length} empresa(s) votaram${x.autor ? ` · sugerida por ${esc(x.autor)}` : ''}.</p>
+      <div class="grid"><div class="fld"><label for="se-s">Situação</label><select class="inp" id="se-s">${Object.entries(ST).map(([k, v]) => `<option value="${k}" ${k === x.status ? 'selected' : ''}>${esc(v[1])}</option>`).join('')}</select></div><div class="fld"><label for="se-t">Título (pode corrigir)</label><input class="inp" id="se-t" maxlength="120" value="${esc(x.titulo)}"></div></div>
+      <div class="fld"><label for="se-r">Resposta para os clientes</label><textarea class="inp" id="se-r" maxlength="600" placeholder="Ex.: Boa ideia! Entra na próxima atualização.">${esc(x.resposta || '')}</textarea></div>
+      <label class="row" style="gap:8px"><input type="checkbox" id="se-o" ${x.oculta ? 'checked' : ''}> Ocultar dos clientes (duplicada ou fora do assunto)</label>
+      ${dono ? '<label class="row" style="gap:8px;margin-top:6px" id="se-nw"><input type="checkbox" id="se-n"> Publicar também em Novidades do sistema do RH</label>' : ''}`,
+      { foot: '<button class="btn sec" data-close>Cancelar</button><button class="btn" id="se-ok">Salvar</button>' });
+    if (!m) return; const nw = m.querySelector('#se-nw'), sel = m.querySelector('#se-s'); const vnw = () => { if (nw) nw.hidden = sel.value !== 'feita' || x.status === 'feita'; }; sel.onchange = vnw; vnw();
+    m.querySelector('#se-ok').onclick = async () => { const st = sel.value, d = { status: st, titulo: m.querySelector('#se-t').value.trim().slice(0, 120) || x.titulo, resposta: m.querySelector('#se-r').value.trim().slice(0, 600), oculta: m.querySelector('#se-o').checked, respondidaEm: new Date().toISOString(), ...(st === 'feita' && x.status !== 'feita' ? { feitaEm: new Date().toISOString() } : {}) };
+      try { await FB.db.doc(`sugestoes/${x.id}`).update(d);
+        if (nw && !nw.hidden && m.querySelector('#se-n').checked) await FB.db.collection('novidades').add({ titulo: d.titulo, texto: d.resposta || 'Sugestão dos clientes que já está no sistema.', tag: 'melhoria', sistemas: ['rh'], publicado: true, em: new Date().toISOString(), atualizadoEm: new Date().toISOString() });
+        closeModal(); toast(st === 'feita' && x.status !== 'feita' ? `Marcada como feita. ${(x.votos || []).length} empresa(s) serão avisadas.` : 'Sugestão atualizada.'); if (depois) depois(); } catch (e) { toast('Não foi possível salvar: ' + (e.code || e.message), true); } };
+  }
+
+  /* ---------- Treinamento: links compactos, barra coerente, lembrete em lote ---------- */
+  function linksCompactos() {
+    const L = ok(() => TREIN_LINKS) || [], q = norm(A.eqxTlq || '');
+    const vis = L.map((l, k) => ({ l, k })).filter(({ l }) => !q || norm(`${l[1]} ${l[2]}`).includes(q));
+    return `<details class="tl-box eqx-tl"${A.treinLinksAberto === false ? '' : ' open'}><summary><b>Links prontos de treinamento</b><span class="hint">Abre direto nas aulas, sem cadastro. Escolha o público e toque em Compartilhar.</span></summary>
+      <div class="eqx-mps" style="margin:10px 0 6px">${svg(IC.busca, 15)}<input class="inp" id="eqx-tlq" placeholder="Buscar por público (ex.: RH, colaborador, candidato)" value="${esc(A.eqxTlq || '')}" aria-label="Buscar link de treinamento"></div>
+      <ul class="eqx-tll">${vis.map(({ l, k }) => `<li><span class="tl-ic">${ok(() => ic(l[3])) || ''}</span><div><b>${esc(l[1])}</b><span>${esc(l[2])}</span></div><button type="button" class="btn sec sm" data-tls="${k}">Compartilhar</button></li>`).join('') || '<li class="hint">Nenhum link para essa busca.</li>'}</ul></details>`;
+  }
+  function compartilharLink(k) {
+    const l = (ok(() => TREIN_LINKS) || [])[k]; if (!l) return; const u = ok(() => treinUrl(l[0])) || '', txt = `${l[1]} da NEXUM, em vídeo com narração: ${u}`;
+    const m = modal(`Compartilhar: ${l[1]}`, `<p class="hint" style="margin-top:0">${esc(l[2])}</p><div class="eqx-mpt">${esc(u)}</div><div class="eqx-mg"><button type="button" class="eqx-mi" id="tls-c">${svg(IC.copiar)}<span>Copiar link</span></button><a class="eqx-mi" id="tls-w" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">${svg(IC.wa)}<span>Mandar no WhatsApp</span></a><a class="eqx-mi" href="${esc(u)}" target="_blank" rel="noopener">${svg(IC.seta)}<span>Abrir as aulas</span></a></div>`, { size: 'sm', foot: '<button class="btn sec" data-close>Fechar</button>' });
+    if (m) m.querySelector('#tls-c').onclick = () => navigator.clipboard.writeText(u).then(() => { closeModal(); toast('Link copiado.'); });
+  }
+  function ajustaTreinamento(el) {
+    el.querySelectorAll('li').forEach((li) => { const ok2 = li.querySelector('.pill.ok'), bar = li.querySelector('.tr-bar i'); if (ok2 && bar && /Assistiu tudo/.test(ok2.textContent)) { bar.style.width = '100%'; bar.style.background = '#16A34A'; } });
+    const lista = el.querySelector('.panel .list'); if (lista && !el.querySelector('.eqx-trl')) lista.insertAdjacentHTML('beforebegin', `<p class="hint eqx-trl"><span class="eqx-lg ok"></span>Assistiu tudo (barra cheia, mesmo se depois entraram aulas novas) <span class="eqx-lg and"></span>Parou no meio <span class="eqx-lg nao"></span>Não começou. A barra mostra as aulas da pessoa da empresa que mais avançou.</p>`);
+    const pend = [...el.querySelectorAll('.panel .list > li')].filter((li) => li.querySelector('a[href^="https://wa.me/"]'));
+    const at = el.querySelector('#tr-at'); if (at && pend.length && !el.querySelector('#eqx-lote')) { at.insertAdjacentHTML('afterend', `<button class="btn sm" id="eqx-lote">Lembrar em lote (${pend.length})</button>`);
+      el.querySelector('#eqx-lote').onclick = () => { const it = pend.map((li) => ({ nome: (li.querySelector('.t b') || {}).textContent || '', st: (li.querySelector('.pill') || {}).textContent || '', href: li.querySelector('a[href^="https://wa.me/"]').href }));
+        const m = modal(`Lembrar ${it.length} empresas`, `<p class="hint" style="margin-top:0">Cada botão abre o WhatsApp com a mensagem pronta para a empresa. Vá marcando: os já abertos ficam verdes.</p><ul class="eqx-lt">${it.map((x, i) => `<li><div><b>${esc(x.nome)}</b><span>${esc(x.st)}</span></div><a class="btn sm" data-lt="${i}" href="${esc(x.href)}" target="_blank" rel="noopener">Abrir WhatsApp</a></li>`).join('')}</ul>`, { foot: '<button class="btn" data-close>Pronto</button>' });
+        if (m) m.querySelectorAll('[data-lt]').forEach((a) => a.addEventListener('click', () => { a.classList.add('sec'); a.textContent = 'Aberto'; })); }; }
+    const q = el.querySelector('#eqx-tlq'); if (q) { let tq; q.oninput = () => { clearTimeout(tq); tq = setTimeout(() => { A.eqxTlq = q.value; const box = el.querySelector('.eqx-tl'); if (box) { const t = D.createElement('div'); t.innerHTML = linksCompactos(); box.replaceWith(t.firstElementChild); ajustaTreinamento(el); const n = el.querySelector('#eqx-tlq'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 200); }; }
+    el.querySelectorAll('[data-tls]').forEach((b) => b.onclick = () => compartilharLink(+b.dataset.tls));
+    const d = el.querySelector('.eqx-tl'); if (d) d.ontoggle = () => { A.treinLinksAberto = d.open; };
+  }
+  async function treinoCancelNovo(el) {
+    if (!el || el.querySelector('#tc-p') || !A.treinCache) return;
+    let saude = {}, canc = []; try { const s = await FB.db.doc('plataforma/saude').get(); saude = s.exists ? s.data() : {}; } catch (e) { /* segue */ }
+    try { canc = (await FB.db.collection('cancelamentos').get()).docs.map((d) => d.data()); } catch (e) { /* segue */ }
+    const esfr = new Set((saude.esfriando || []).map((x) => x.tid || x.id || x)), pediu = new Set(canc.map((c) => c.tid || c.id)), hj = iso(hoje());
+    const motivo = (t) => pediu.has(t.id) ? 'pediu cancelamento' : esfr.has(t.id) ? 'uso caindo' : t.bloqueado ? 'bloqueada' : (!t.trial && t.expira < hj) ? 'vencida' : '';
+    const todas = (A.tenants || []), ts = todas.filter((t) => !t.trial || t.expira < hj), fora = todas.length - ts.length, mm = A.treinCache.m;
+    const grupo = (t) => { const d = mm[t.id] || {}; return d.concluido || d.concluidoEm ? 'ok' : (d.feitas || 0) > 0 ? 'and' : 'nao'; };
+    const G = [['ok', 'Assistiram tudo', '#16A34A'], ['and', 'Pararam no meio', '#D97706'], ['nao', 'Não começaram', '#DC2626']].map(([k, n, c]) => { const l = ts.filter((t) => grupo(t) === k), r = l.filter(motivo); return { k, n, c, tot: l.length, r, pct: l.length ? Math.round(r.length / l.length * 100) : 0 }; });
+    const risco = G.flatMap((g) => g.r.map((t) => ({ t, g }))).filter((x) => x.g.k !== 'ok');
+    const sec = D.createElement('section'); sec.className = 'panel'; sec.id = 'tc-p';
+    sec.innerHTML = `<div class="eqx-ph"><div><h2>Treinamento x cancelamento</h2><p class="hint">Empresas que já passaram do teste (${ts.length}), em risco quando pediram cancelamento, o uso está caindo, venceram ou foram bloqueadas.${fora ? ` ${fora} em teste ficaram de fora da comparação.` : ''}</p></div></div>
+      <div class="eqx-tcg">${G.map((g) => `<div class="eqx-tcb"><span>${esc(g.n)}</span><div class="eqx-tcr"><i style="width:${g.pct}%;background:${g.c}"></i></div><b>${g.pct}% em risco</b><small>${g.r.length} de ${g.tot} empresa${g.tot === 1 ? '' : 's'}</small></div>`).join('')}</div>
+      ${ts.length < 10 ? `<p class="hint">Amostra pequena (${ts.length} empresas): use como pista, não como conclusão.</p>` : G[0].tot && G[2].tot && G[2].pct > G[0].pct ? `<p><b>Quem não começa o treinamento tem mais risco de cancelar.</b> Lembre quem não começou.</p>` : ''}
+      ${risco.length ? `<div class="eqx-h4">Em risco sem ter terminado o treinamento (${risco.length})</div><ul class="eqx-lt">${risco.slice(0, 12).map(({ t, g }) => `<li><div><b>${esc(t.nome)}</b><span>${esc(g.n)} · ${esc(motivo(t))}</span></div><button class="btn ghost sm" data-tcw="${esc(t.id)}">WhatsApp</button><button class="btn ghost sm" data-tcd="${esc(t.id)}">Ficha</button></li>`).join('')}</ul>` : ''}`;
+    el.appendChild(sec);
+    sec.querySelectorAll('[data-tcw]').forEach((b) => b.onclick = () => cobrar((A.tenants || []).find((t) => t.id === b.dataset.tcw)));
+    sec.querySelectorAll('[data-tcd]').forEach((b) => b.onclick = () => detalhes((A.tenants || []).find((t) => t.id === b.dataset.tcd)));
+  }
+
+  /* ---------- Reuniões: situação das passadas, menu único e calendário ---------- */
+  function ajustaReunioes(el) {
+    const L = A.reun || [], agora = Date.now();
+    el.querySelectorAll('[data-rvr]').forEach((b) => { const r = L.find((x) => x.id === b.dataset.rvr), li = b.closest('li'); if (!r || !li || li.dataset.eqx) return; li.dataset.eqx = 1;
+      const fimR = new Date(r.quando).getTime() + (r.duracao || 60) * 6e4, passou = fimR < agora && r.status === 'agendada', acs = b.parentElement;
+      const pill = li.querySelector('.pill'); if (pill) { if (passou) { pill.className = 'pill warn'; pill.textContent = 'Já passou: registre como foi'; } else if (r.status === 'encerrada') { pill.className = 'pill ' + (r.resultado === 'sem_presenca' ? 'bad' : 'ok'); pill.textContent = r.resultado === 'sem_presenca' ? 'Sem presença' : 'Realizada'; } }
+      if (passou) acs.querySelectorAll('[data-rap],[data-red],[data-rwa],[data-rcp]').forEach((x) => x.remove());
+      const btns = [...acs.children]; if (!btns.length) return;
+      const menu = D.createElement('details'); menu.className = 'eqx-am'; menu.innerHTML = `<summary class="btn sec sm">Ações ${svg('<path d="m6 9 6 6 6-6"/>', 14)}</summary><div class="eqx-amd"></div>`;
+      const box = menu.querySelector('.eqx-amd'); btns.forEach((x) => { x.classList.remove('sm'); box.appendChild(x); });
+      if (passou) box.insertAdjacentHTML('afterbegin', `<button type="button" class="btn" data-rres="realizada">Marcar como realizada</button><button type="button" class="btn ghost" data-rres="sem_presenca">Ninguém compareceu</button><button type="button" class="btn ghost" data-rres="cancelada">Foi cancelada</button>`);
+      box.querySelectorAll('[data-rres]').forEach((x) => x.onclick = async () => { const v = x.dataset.rres; try { await FB.db.doc(`reunioesTreino/${r.id}`).update({ status: v === 'cancelada' ? 'cancelada' : 'encerrada', resultado: v, registradoEm: new Date().toISOString(), registradoPor: ok(emailEu) }); toast('Reunião atualizada.'); go('reun'); } catch (e) { toast('Não foi possível salvar: ' + (e.code || e.message), true); } });
+      const ap = btns.find((x) => x.matches('[data-rap]')); acs.innerHTML = ''; if (ap) { ap.classList.add('sm'); acs.appendChild(ap); } acs.appendChild(menu);
+      menu.addEventListener('toggle', () => { if (menu.open) el.querySelectorAll('.eqx-am[open]').forEach((o) => { if (o !== menu) o.open = false; }); });
+    });
+    const p1 = el.querySelector('.panel'); if (!p1 || el.querySelector('.eqx-cal')) return;
+    const hj = new Date(), ini = new Date(hj.getFullYear(), hj.getMonth(), 1), dias = new Date(hj.getFullYear(), hj.getMonth() + 1, 0).getDate(), off = ini.getDay();
+    const porDia = {}; L.forEach((r) => { const d = new Date(r.quando); if (d.getMonth() === hj.getMonth() && d.getFullYear() === hj.getFullYear()) (porDia[d.getDate()] = porDia[d.getDate()] || []).push(r); });
+    const cal = `<div class="eqx-cal"><div class="eqx-calh">${esc(hj.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }))}</div><div class="eqx-calg">${['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((x) => `<span class="eqx-cdw">${x}</span>`).join('')}${'<span></span>'.repeat(off)}${Array.from({ length: dias }, (_, i) => i + 1).map((d) => { const rs = porDia[d] || []; return `<span class="eqx-cd${d === hj.getDate() ? ' hj' : ''}${rs.length ? ' tem' : ''}" title="${esc(rs.map((r) => `${new Date(r.quando).toLocaleTimeString('pt-BR').slice(0, 5)} ${r.titulo}`).join('\n'))}">${d}${rs.length ? `<i>${rs.length}</i>` : ''}</span>`; }).join('')}</div></div>`;
+    const hint = p1.querySelector('p.hint'); if (hint) hint.insertAdjacentHTML('afterend', cal);
+  }
+
   /* ---------------- ligações com as telas ---------------- */
   if (typeof vCentral === 'function') { const _vc = vCentral; vCentral = async function (el) { if (on() && !A.carregado && el && !el.innerHTML) el.innerHTML = `<div class="eqx-sk">${'<div class="eqx-skl"></div>'.repeat(4)}</div>`; const r = await _vc.apply(this, arguments); try { if (on()) { el.querySelectorAll('.eqx-sk').forEach((x) => x.remove()); centralNova(el); } } catch (e) { console.warn(e); } return r; }; }
   if (typeof vCrm === 'function') { const _vcrm = vCrm; vCrm = async function (el) {
@@ -538,10 +831,16 @@
     try { if (on() && !el.querySelector('.eqx-seg')) { const p = el.querySelector('.panel .row'); if (p) { p.insertAdjacentHTML('afterbegin', `<div class="eqx-seg" role="group" aria-label="Forma de ver" style="width:100%"><button type="button" data-wmodo="caixa" aria-pressed="false">${svg(IC.lista, 16)}Caixa de entrada</button><button type="button" class="on" aria-pressed="true">${svg(IC.quadro, 16)}Quadro</button></div>`); el.querySelector('[data-wmodo]').onclick = () => { A.eqxWa = 'caixa'; LS.set('nx:eqWa', 'caixa'); go('crm'); }; } } } catch (e) { console.warn(e); }
     return r; }; }
   if (typeof vEmpresas === 'function') { const _ve = vEmpresas; vEmpresas = function (el) { if (on() && ok(papelAtual) !== 'dono' && !(A.erro && !(A.tenants || []).length)) return empresasNova(el); return _ve.apply(this, arguments); }; }
+  if (typeof vSugAdm === 'function') { const _vs = vSugAdm; vSugAdm = function (el) { if (on()) return sugestoesNova(el); return _vs.apply(this, arguments); }; }
+  if (typeof treinLinksHtml === 'function') { const _tl = treinLinksHtml; treinLinksHtml = function () { return on() ? linksCompactos() : _tl.apply(this, arguments); }; }
+  if (typeof painelTreinoCancel === 'function') { const _ptc = painelTreinoCancel; painelTreinoCancel = function (el) { return on() ? treinoCancelNovo(el) : _ptc.apply(this, arguments); }; }
+  if (typeof vTrein === 'function') { const _vt = vTrein; vTrein = async function (el) { const r = await _vt.apply(this, arguments); try { if (on()) ajustaTreinamento(el); } catch (e) { console.warn(e); } return r; }; }
+  if (typeof vReun === 'function') { const _vr = vReun; vReun = async function (el) { const r = await _vr.apply(this, arguments); try { if (on()) ajustaReunioes(el); } catch (e) { console.warn(e); } return r; }; }
+  if (typeof vStat === 'function') { const _vst = vStat; vStat = async function (el) { const r = await _vst.apply(this, arguments); try { if (on() && el && !el.querySelector('#eqx-sys')) { el.insertAdjacentHTML('afterbegin', statusHTML()); ligaStatus(el); } } catch (e) { console.warn(e); } return r; }; }
   if (typeof renderApp === 'function') { const _ra = renderApp; renderApp = function () { const r = _ra.apply(this, arguments); try { moldura(); } catch (e) { console.warn(e); } return r; }; }
   if (typeof go === 'function') { const _go = go; go = function (v) { const r = _go.apply(this, arguments); try { if (on()) { dock(); bottomNav(); const c = D.querySelector('.content'); if (c) c.classList.toggle('eqx-full', A.view === 'crm' && A.eqxWa !== 'quadro'); } } catch (e) { console.warn(e); } return r; }; }
   /* a lista do WhatsApp continua viva com a conversa aberta */
-  setInterval(() => { try { if (!on()) return; moldura(); slaVivo(); const ul = D.getElementById('eqx-wl'); if (ul && A.view === 'crm' && ul.dataset.sig !== assinatura()) desenhaLista(); } catch (e) { /* segue */ } }, 1500);
+  setInterval(() => { try { if (!on()) return; ouvirStatus(); ouvirCrm(); capturaNotas(); foraAutomatico(); statusVivo(); moldura(); slaVivo(); const ul = D.getElementById('eqx-wl'); if (ul && A.view === 'crm' && ul.dataset.sig !== assinatura()) desenhaLista(); } catch (e) { /* segue */ } }, 1500);
   setTimeout(() => { try { if (on()) { moldura(); if (A.view === 'central' || A.view === 'crm' || A.view === 'empresas') go(A.view, true); } } catch (e) { /* segue */ } }, 0);
 
   /* ---------------- estilo ---------------- */
@@ -764,6 +1063,46 @@ html[data-theme="dark"] body.eqx .wm span{color:var(--mut)}html[data-theme="dark
   .eqx-ficha{border-top:1px solid var(--line)}
   body.eqx #modal-root .modal.eqx-chat .modal-f{gap:6px}body.eqx #modal-root .modal.eqx-chat .modal-f .btn{flex:1 1 auto;min-height:40px;padding:8px 10px;font-size:13.5px}
 }
+/* parte 2 */
+.eqx-sys{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);flex-wrap:wrap}
+.eqx-sys>div:nth-child(2){flex:1;min-width:220px;display:flex;flex-direction:column}.eqx-sys b{font-size:14.5px}.eqx-sys>div>span{font-size:13px;color:var(--mut)}
+.eqx-syi{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none;background:var(--ok-s);color:var(--ok)}
+.eqx-sys.warn{border-color:#F5D9A6;background:#FFFBF2}.eqx-sys.warn .eqx-syi{background:var(--warn-s);color:var(--warn)}
+.eqx-sys.bad{border-color:#FCA5A5;background:#FFF5F5}.eqx-sys.bad .eqx-syi{background:var(--bad-s);color:var(--bad)}.eqx-sys.bad b{color:var(--bad)}
+.eqx-sys.nd .eqx-syi{background:var(--line2);color:var(--mut)}
+html[data-theme="dark"] .eqx-sys.warn{background:#2A2210;border-color:#5A4316}html[data-theme="dark"] .eqx-sys.bad{background:#2A1212;border-color:#7F2B2B}
+.eqx-sya{display:flex;gap:6px;flex-wrap:wrap}
+.eqx-foh{display:flex;align-items:center;gap:6px;margin:14px 2px 8px;color:#6D28D9}html[data-theme="dark"] .eqx-foh{color:#C4B5FD}
+.eqx-sla.mut{background:#EDE9FE;color:#6D28D9}html[data-theme="dark"] .eqx-sla.mut{background:#2E1F55;color:#C4B5FD}
+.eqx-est{display:inline-flex;gap:1px;color:#D97706;vertical-align:-2px}
+.eqx-pqw{margin-top:8px;padding-top:8px;border-top:1px solid var(--line2);font-size:13px;color:var(--mut)}.eqx-pqw:empty{display:none}.eqx-pq{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.eqx-nb{min-width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-weight:700;cursor:pointer}.eqx-nb:hover{border-color:var(--pri);color:var(--pri)}
+.eqx-dsp table{font-size:13px}.eqx-dsp th,.eqx-dsp td{padding:8px 8px;white-space:normal}.eqx-dsp th{font-size:11.5px}.eqx-dsp td.bad{color:var(--bad);font-weight:700}.eqx-dsp tr.eu td{background:var(--pri-s)}.eqx-dsp small{color:var(--mut)}
+.eqx-kbh{display:flex;gap:8px;align-items:center}.eqx-kbh .eqx-mps{flex:1}
+.eqx-kbl{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}.eqx-kbl>li{border-bottom:1px solid var(--line2)}.eqx-kbl>li:last-child{border-bottom:0}
+.eqx-kbt{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer}.eqx-kbt b{flex:none;font-size:14px}.eqx-kbt span{flex:1;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.eqx-kbt svg{color:var(--mut);transition:transform .15s}.eqx-kbt:hover{background:var(--hover)}
+.eqx-kbl li.ab .eqx-kbt svg{transform:rotate(90deg)}.eqx-kbc{padding:0 14px 14px}.eqx-kbc p{margin:0 0 6px;font-size:13.5px}.eqx-kbc .eqx-h4{margin:10px 0 6px}
+.eqx-kbb{margin-left:0}.eqx-kbp{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:var(--soft)}.eqx-kbp ul{list-style:none;margin:8px 0 0;padding:0;max-height:220px;overflow:auto}
+.eqx-kbp li{display:flex;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line2)}.eqx-kbp li:last-child{border-bottom:0}.eqx-kbp li>div{flex:1;min-width:0;display:flex;flex-direction:column}.eqx-kbp li>div span{font-size:12.5px;color:var(--mut)}
+.eqx-sw{display:flex;align-items:center;gap:12px;cursor:pointer;margin:12px 0}.eqx-sw input{position:absolute;opacity:0}.eqx-sw span{width:44px;height:26px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .15s}
+.eqx-sw span::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .15s}.eqx-sw input:checked+span{background:var(--pri)}.eqx-sw input:checked+span::after{transform:translateX(18px)}.eqx-sw input:focus-visible+span{outline:2px solid var(--pri);outline-offset:2px}
+.eqx-sgb{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:12px;overflow-x:auto;padding-bottom:4px}
+.eqx-sgk{background:var(--bg);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:160px}.eqx-sgh{display:flex;justify-content:space-between;align-items:center;padding:2px 4px}.eqx-sgh i{font-style:normal;font-weight:700;color:var(--mut)}
+.eqx-sgc{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--line);cursor:pointer;position:relative}.eqx-sgc:hover{border-color:var(--pri)}.eqx-sgc:focus-visible{outline:2px solid var(--pri)}
+.eqx-sgc b{font-size:14px;padding-right:48px}.eqx-sgc span{font-size:12.5px;color:var(--mut)}.eqx-sgc small{font-size:12px;color:var(--mut)}.eqx-sgv{position:absolute;top:10px;right:10px;display:inline-flex;align-items:center;gap:2px;font:700 12px var(--f);color:var(--pri-d)!important;background:var(--pri-s);padding:2px 8px;border-radius:99px}
+.eqx-sge{font-size:12.5px;color:var(--mut);margin:4px}.eqx-sgr{margin-top:12px}.eqx-sgr summary{cursor:pointer;font-weight:600}.eqx-sgr>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin-top:8px}
+.eqx-tll{list-style:none;margin:6px 0 0;padding:0}.eqx-tll li{display:flex;align-items:center;gap:12px;padding:8px 4px;border-bottom:1px solid var(--line2)}.eqx-tll li:last-child{border-bottom:0}.eqx-tll li>div{flex:1;min-width:0;display:flex;flex-direction:column}.eqx-tll li>div span{font-size:12.5px;color:var(--mut)}
+.eqx-trl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.eqx-lg{display:inline-block;width:18px;height:6px;border-radius:3px}.eqx-lg.ok{background:#16A34A}.eqx-lg.and{background:linear-gradient(90deg,#1f5eff,#f26a1b)}.eqx-lg.nao{background:var(--line)}
+.eqx-lt{list-style:none;margin:0;padding:0}.eqx-lt li{display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line2)}.eqx-lt li>div{flex:1;min-width:0;display:flex;flex-direction:column}.eqx-lt li>div span{font-size:12.5px;color:var(--mut)}
+.eqx-tcg{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:10px}.eqx-tcb{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}.eqx-tcb>span{font-weight:600;font-size:13.5px}.eqx-tcb small{color:var(--mut)}
+.eqx-tcr{height:10px;border-radius:99px;background:var(--line2);overflow:hidden}.eqx-tcr i{display:block;height:100%;border-radius:99px}
+.eqx-am{position:relative}.eqx-am summary{list-style:none;display:inline-flex;gap:4px}.eqx-am summary::-webkit-details-marker{display:none}
+.eqx-amd{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:230px;display:flex;flex-direction:column;gap:2px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(10,23,51,.16)}
+.eqx-amd .btn{justify-content:flex-start;width:100%}.eqx-amd .btn:not(.ghost):not(.sec){margin-bottom:4px}
+.eqx-cal{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 14px;max-width:360px}.eqx-calh{font-weight:700;margin-bottom:6px}.eqx-calh::first-letter{text-transform:uppercase}
+.eqx-calg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:12.5px}.eqx-cdw{color:var(--mut);font-weight:700;font-size:11px}
+.eqx-cd{position:relative;padding:5px 0;border-radius:8px}.eqx-cd.hj{box-shadow:inset 0 0 0 1px var(--pri);font-weight:700}.eqx-cd.tem{background:var(--pri-s);color:var(--pri-d);font-weight:700}.eqx-cd i{position:absolute;top:-3px;right:-2px;min-width:14px;height:14px;border-radius:99px;background:var(--pri);color:#fff;font:700 9.5px/14px var(--f);font-style:normal}
+@media (max-width:820px){body.eqx .list li:has(.eqx-am){flex-wrap:wrap}body.eqx .list li:has(.eqx-am)>div:last-child{width:100%;justify-content:flex-start!important}.eqx-amd{right:auto;left:0}.eqx-sgb{grid-template-columns:repeat(4,240px)}.eqx-kbh{flex-wrap:wrap}.eqx-sys .eqx-sya{width:100%}.eqx-sys .eqx-sya .btn{flex:1}}
 @media (prefers-reduced-motion:reduce){body.eqx *{animation:none!important;transition:none!important}}
 `;
   D.head.appendChild(st);
