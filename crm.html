@@ -288,7 +288,7 @@ const HORARIO = 'segunda a sexta, das 9h às 18h, e sábado, das 9h às 13h';
 const ETIQUETAS = ['Urgente', 'Cliente', 'Novo cliente', 'Inadimplente', 'Indicação', 'Bug', 'Dúvida', 'Elogio', 'Negociação'];
 const RESPOSTAS = [
   ['Atendimento', [['Saudação', 'Olá, {nome}! Aqui é {atendente}, da NEXUM. Já estou vendo o seu atendimento.'], ['Pedir print', 'Pode me mandar um print da tela com a mensagem que aparece? Assim consigo ver exatamente o que está acontecendo.'], ['Atualizar a página', 'Faça um teste: aperte Ctrl+Shift+R no computador (ou feche e abra o aplicativo no celular) para carregar a versão mais nova, e tente de novo.'], ['Vou verificar', 'Obrigado pelas informações! Vou verificar aqui e te respondo ainda hoje.'], ['Aguardando retorno', 'Conseguiu testar? Fico no aguardo do seu retorno para seguir com o atendimento.']]],
-  ['Vendas', [['Fechar negócio', 'Que ótimo, {nome}! 🎉 Para contratar, é só abrir o link do seu plano. Lá você cadastra a empresa, cria o seu acesso ao sistema e paga com PIX, boleto ou cartão:\n\nPonto Essencial (até 10 funcionários, só ponto): https://vendas.nexumdp.com.br/?comprar=essencial\nProfissional (até 50): https://vendas.nexumdp.com.br/?comprar=profissional\nEmpresa (ilimitado): https://vendas.nexumdp.com.br/?comprar=empresa\n\nAssim que o pagamento for confirmado, tudo fica liberado. Qualquer dúvida no cadastro, estou aqui!'], ['Boas-vindas', 'Olá, {nome}! Aqui é {atendente}, do time de vendas da NEXUM. Me conta: quantos funcionários a sua empresa tem hoje e o que mais pesa no RH (ponto, folha, admissão)?'], ['Teste grátis', 'Você pode testar o NEXUM RH por 7 dias, com todos os recursos e sem cartão: https://rh.nexumdp.com.br/#criar'], ['Demonstração', 'Quer ver o sistema funcionando antes de criar a conta? Esta demonstração abre sem cadastro: https://rh.nexumdp.com.br/#demo'], ['Planos', 'Os planos são: Ponto Essencial R$ 189/mês ou R$ 149/mês com fidelidade de 12 meses (até 10 funcionários, só ponto pelo rosto, banco de horas, chat e holerite), Profissional R$ 349/mês ou R$ 299/mês com fidelidade (até 50) e Empresarial R$ 589/mês ou R$ 539/mês com fidelidade (ilimitado). Teste grátis de 7 dias. O Recrutamento e Seleção é R$ 289/mês. Veja: https://vendas.nexumdp.com.br/#planos']]],
+  ['Vendas', [['Fechar negócio', 'Que ótimo, {nome}! Para contratar, é só abrir o link do seu plano. Lá você cadastra a empresa, cria o seu acesso ao sistema e paga com PIX, boleto ou cartão:\n\nPonto Essencial (até 10 funcionários, só ponto): https://vendas.nexumdp.com.br/?comprar=essencial\nProfissional (até 50): https://vendas.nexumdp.com.br/?comprar=profissional\nEmpresa (ilimitado): https://vendas.nexumdp.com.br/?comprar=empresa\n\nAssim que o pagamento for confirmado, tudo fica liberado. Qualquer dúvida no cadastro, estou aqui!'], ['Boas-vindas', 'Olá, {nome}! Aqui é {atendente}, do time de vendas da NEXUM. Me conta: quantos funcionários a sua empresa tem hoje e o que mais pesa no RH (ponto, folha, admissão)?'], ['Teste grátis', 'Você pode testar o NEXUM RH por 7 dias, com todos os recursos e sem cartão: https://rh.nexumdp.com.br/#criar'], ['Demonstração', 'Quer ver o sistema funcionando antes de criar a conta? Esta demonstração abre sem cadastro: https://rh.nexumdp.com.br/#demo'], ['Planos', 'Os planos são: Ponto Essencial R$ 189/mês ou R$ 149/mês com fidelidade de 12 meses (até 10 funcionários, só ponto pelo rosto, banco de horas, chat e holerite), Profissional R$ 349/mês ou R$ 299/mês com fidelidade (até 50) e Empresarial R$ 589/mês ou R$ 539/mês com fidelidade (ilimitado). Teste grátis de 7 dias. O Recrutamento e Seleção é R$ 289/mês. Veja: https://vendas.nexumdp.com.br/#planos']]],
   ['Acesso e senha', [['Esqueci a senha', 'Na tela de entrada do sistema, toque em "Esqueceu sua senha?", digite o seu e-mail e abra o link que chega na sua caixa de entrada (confira também o spam).'], ['Novo usuário', 'Para dar acesso a outra pessoa: Configurações > Usuários > Adicionar. Escolha o papel (RH, gestor ou leitura) e a loja, se for gerente.'], ['Código da empresa', 'O código da sua empresa aparece em Configurações > Plano. É ele que os funcionários usam para entrar no Portal do Colaborador.']]],
   ['Ponto e folha', [['Ponto não registra', 'Se o ponto não registra, confira no celular do funcionário: permissão da câmera, permissão de localização e se ele está dentro do raio da loja (Configurações > Lojas).'], ['Ajustar batida', 'Para corrigir uma marcação: Cartão Ponto, escolha o funcionário e o dia e ajuste o horário com o motivo. O ajuste fica registrado na auditoria.'], ['Gerar a folha', 'Em Financeiro > Folha mensal: escolha o mês, toque em "Importar do ponto" e confira os valores. Depois, feche a folha e publique os holerites no portal.']]],
   ['Plano e pagamento', [['Renovar', 'Você renova em Configurações > Plano > Pagar agora, com PIX, boleto ou cartão. A liberação é automática assim que o pagamento é confirmado.'], ['Pagamento confirmado', 'Pagamento confirmado! A sua licença já foi renovada. É só atualizar a página para ver a nova data.'], ['Somente leitura', 'O sistema ficou somente para consulta porque a licença venceu. Assim que o pagamento for confirmado, tudo volta ao normal, sem perder nenhum dado.']]],
@@ -698,7 +698,7 @@ async function transferir(i, fila) {
   const s = $('#ch-fila'); if (s) s.value = i.fila;
 }
 function finalizar(i) {
-  const enc = String((C.robo && C.robo.encerrar) || 'Atendimento finalizado. Obrigado pelo contato, {nome}! Se precisar de algo, é só mandar uma mensagem aqui. 💙').replace(/\{nome\}/g, String(i.nome).split(' ')[0]);
+  const enc = String((C.robo && C.robo.encerrar) || 'Atendimento finalizado. Obrigado pelo contato, {nome}! Se precisar de algo, é só mandar uma mensagem aqui.').replace(/\{nome\}/g, String(i.nome).split(' ')[0]);
   if (i.canal === 'lead') { modal('Concluir lead', '<p style="margin-top:0">Como terminou?</p>', { foot: '<button class="btn sec" data-close>Cancelar</button><button class="btn bad" data-r="perdido">Perdido</button><button class="btn ok" data-r="ganho">Virou cliente</button>', onMount: m => $$('[data-r]', m).forEach(b => b.onclick = async () => { await atualizar(i, { status: b.dataset.r, atualizadoEm: agora() }); fechar(); toast('Lead concluído.'); }) }); return; }
   modal('Finalizar atendimento', `${i.canal === 'wa' ? `<label class="row"><input type="checkbox" id="fz-av" checked> Mandar a mensagem de encerramento</label><textarea class="inp" id="fz-t" rows="3" style="margin-top:8px">${esc(enc)}</textarea>${pesquisaPronta() ? `<label class="row" style="margin-top:10px"><input type="checkbox" id="fz-pq" ${pesquisaCfg().ativo !== false ? 'checked' : ''}> ${I('estrela')} Pedir avaliação de 1 a 5 (pesquisa de satisfação)</label>` : ''}` : '<p style="margin-top:0">O cliente recebe o aviso de que o atendimento foi concluído e o convite para avaliar com estrelas.</p>'}`,
     { foot: '<button class="btn sec" data-close>Cancelar</button><button class="btn ok" id="fz-ok">Finalizar</button>', onMount: m => $('#fz-ok', m).onclick = async () => {
@@ -728,7 +728,7 @@ async function anexarSup(i, f) {
     if (/^image\//.test(f.type)) data = await new Promise(ok => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', .82)); }; im.onerror = () => ok(data); im.src = data; });
     if (data.length > 950000) return toast('O arquivo ficou grande demais para o chat. Mande um arquivo menor.', true);
     const id = rid() + rid(), a = { nome: f.name.slice(0, 120), tipo: /^image\//.test(f.type) ? 'image/jpeg' : f.type || 'application/octet-stream', data }; await FB.db.doc(`suporte/${i.id}/anexos/${id}`).set({ ...a, em: agora(), de: 'dono' });
-    await enviarSup(i, `📎 ${a.nome}`, { anexo: { id, nome: a.nome, tipo: a.tipo } }); toast('Anexo enviado.');
+    await enviarSup(i, `Anexo: ${a.nome}`, { anexo: { id, nome: a.nome, tipo: a.tipo } }); toast('Anexo enviado.');
   } catch (e) { toast('Não foi possível enviar o anexo: ' + (e.code || e.message), true); }
 }
 function linkPagamento(i) {
@@ -985,7 +985,7 @@ function retornosPerfilHTML(i) {
 }
 
 /* ---------- follow-up automático (quem envia é o programa NEXUM WhatsApp, a partir da versão 1.2) ---------- */
-const FU_PADRAO = { ativo: false, soHorario: true, regras: [{ horas: 24, texto: 'Oi, {nome}! Passando para saber se conseguiu ver a minha última mensagem. Posso te ajudar em mais alguma coisa? 😊' }, { horas: 48, texto: 'Oi, {nome}! Vou deixar este atendimento em aberto por aqui. Quando quiser continuar, é só responder esta mensagem. 💙' }] };
+const FU_PADRAO = { ativo: false, soHorario: true, regras: [{ horas: 24, texto: 'Oi, {nome}! Passando para saber se conseguiu ver a minha última mensagem. Posso te ajudar em mais alguma coisa?' }, { horas: 48, texto: 'Oi, {nome}! Vou deixar este atendimento em aberto por aqui. Quando quiser continuar, é só responder esta mensagem.' }] };
 function fuPerfilHTML(i) {
   const f = C.followup; if (i.canal !== 'wa' || !f || !f.ativo) return '';
   const c = i.raw, n = +c.followupN || 0, rg = f.regras || [], tot = rg.length; let st;
@@ -1044,7 +1044,7 @@ async function anexarWA(i, f, legenda = '') {
     let data = await lerArquivo(f), tipo = (f.type || 'application/octet-stream').split(';')[0];
     if (/^image\/(jpeg|png|webp|bmp)$/.test(tipo)) { data = await reduzirImg(data); tipo = 'image/jpeg'; }
     if (data.length > 900000) return toast('Arquivo grande demais para mandar pelo CRM (máximo de uns 650 KB). Mande um arquivo menor.', true);
-    const nome = String(f.name || (tipo.startsWith('audio/') ? 'audio' : 'arquivo')).slice(0, 120), rot = tipo.startsWith('image/') ? '📷 Foto' : tipo.startsWith('audio/') ? '🎤 Áudio' : tipo.startsWith('video/') ? '🎬 Vídeo' : '📄 ' + nome;
+    const nome = String(f.name || (tipo.startsWith('audio/') ? 'audio' : 'arquivo')).slice(0, 120), rot = tipo.startsWith('image/') ? 'Foto' : tipo.startsWith('audio/') ? 'Áudio' : tipo.startsWith('video/') ? 'Vídeo' : 'Arquivo: ' + nome;
     const ref = FB.db.collection('wa_conversas').doc(i.id), em = agora(), t = legenda || rot;
     const m = await ref.collection('msgs').add({ de: 'equipe', t, em, por: C.user.email, envio: 'pendente', anexo: { nome, tipo, data } });
     await FB.db.collection('wa_fila').add({ conv: i.id, texto: legenda, msg: m.id, por: C.user.email, em, anexo: true });
@@ -1169,7 +1169,7 @@ function editarArtigo(a) {
 }
 
 /* ---------- pesquisa de satisfação no WhatsApp (o programa NEXUM WhatsApp 1.3 grava a nota) ---------- */
-const PESQ_PADRAO = { ativo: true, pergunta: 'Antes de encerrar: de *1 a 5*, que nota você dá para este atendimento?\n\n5 - Excelente\n4 - Bom\n3 - Regular\n2 - Ruim\n1 - Péssimo\n\nResponda só com o número. 😊', obrigado: 'Obrigado pela sua avaliação, {nome}! 💙 Ela ajuda a gente a melhorar sempre.', baixa: 'Obrigado por avaliar, {nome}. Sentimos muito que o atendimento não foi como você esperava. Vamos analisar e alguém da equipe pode falar com você por aqui.' };
+const PESQ_PADRAO = { ativo: true, pergunta: 'Antes de encerrar: de *1 a 5*, que nota você dá para este atendimento?\n\n5 - Excelente\n4 - Bom\n3 - Regular\n2 - Ruim\n1 - Péssimo\n\nResponda só com o número.', obrigado: 'Obrigado pela sua avaliação, {nome}! Ela ajuda a gente a melhorar sempre.', baixa: 'Obrigado por avaliar, {nome}. Sentimos muito que o atendimento não foi como você esperava. Vamos analisar e alguém da equipe pode falar com você por aqui.' };
 const pesquisaCfg = () => ({ ...PESQ_PADRAO, ...(C.pesquisa || {}) });
 const pesquisaPronta = () => webOn() && webVersao() >= 1.3;
 function cfgPesquisa(el) {
@@ -1185,7 +1185,7 @@ function cfgPesquisa(el) {
 }
 
 /* ---------- recuperação de quem não pagou ---------- */
-const REC_PADRAO = { ativo: false, dias: [1, 3, 7], texto: 'Olá, {nome}! Aqui é do financeiro da NEXUM. 😊\nA mensalidade da *{empresa}* no valor de *{valor}*, com vencimento em {vencimento}, ainda está em aberto.\n\nPara pagar com PIX, boleto ou cartão, é só usar este link:\n{link}\n\nSe já pagou, pode desconsiderar esta mensagem. Qualquer dúvida, é só responder aqui.' };
+const REC_PADRAO = { ativo: false, dias: [1, 3, 7], texto: 'Olá, {nome}! Aqui é do financeiro da NEXUM.\nA mensalidade da *{empresa}* no valor de *{valor}*, com vencimento em {vencimento}, ainda está em aberto.\n\nPara pagar com PIX, boleto ou cartão, é só usar este link:\n{link}\n\nSe já pagou, pode desconsiderar esta mensagem. Qualquer dúvida, é só responder aqui.' };
 function vencidas() {
   const hoje = hojeISO();
   return C.tenants.map(t => { const ca = t.cobrancaAberta, cv = ca && ca.vencimento && ca.vencimento < hoje, lv = !t.trial && t.expira && t.expira < hoje;
@@ -1217,12 +1217,12 @@ async function cobrarWhats(x) {
   } catch (e) { toast(e.code || e.message, true); }
 }
 const TESTE_PADRAO = [
-  { dia: 1, texto: 'Olá, {nome}! Aqui é da NEXUM. 😊 Vi que a *{empresa}* começou o teste grátis do NEXUM RH. Para aproveitar bem, comece por 3 coisas:\n\n1. Cadastre os funcionários (ou importe a planilha)\n2. Libere o Portal do Colaborador\n3. Peça para a equipe bater o ponto pelo celular\n\nSe quiser, a gente faz isso junto com você numa chamada rápida. É só responder aqui.' },
-  { dia: 3, texto: 'Oi, {nome}! Tudo certo com o teste do NEXUM na *{empresa}*? Se travou em alguma parte, me conta aqui que eu te ajudo. 🙌' },
+  { dia: 1, texto: 'Olá, {nome}! Aqui é da NEXUM. Vi que a *{empresa}* começou o teste grátis do NEXUM RH. Para aproveitar bem, comece por 3 coisas:\n\n1. Cadastre os funcionários (ou importe a planilha)\n2. Libere o Portal do Colaborador\n3. Peça para a equipe bater o ponto pelo celular\n\nSe quiser, a gente faz isso junto com você numa chamada rápida. É só responder aqui.' },
+  { dia: 3, texto: 'Oi, {nome}! Tudo certo com o teste do NEXUM na *{empresa}*? Se travou em alguma parte, me conta aqui que eu te ajudo.' },
   { dia: 4, texto: 'Olá, {nome}! Metade do teste grátis já foi. Uma dica: no fim do mês o holerite sai pronto com o ponto, e cada funcionário assina no próprio celular. Quer que eu te mostre com os dados da *{empresa}*?' },
   { dia: 6, texto: 'Olá, {nome}! O teste grátis da *{empresa}* termina em {fim}. Para continuar sem perder nada do que já foi cadastrado, é só contratar por este link:\n{link}\n\nQualquer dúvida, é só responder aqui.' }
 ];
-const LEAD_PADRAO = 'Olá, {nome}! Aqui é da NEXUM. 😊 Vi que você conversou com a gente no site{empresa}. {plano}\n\nQuer que eu te mostre o sistema funcionando por aqui? Se preferir, você já pode testar grátis por 7 dias, sem cartão: https://rh.nexumdp.com.br/#criar';
+const LEAD_PADRAO = 'Olá, {nome}! Aqui é da NEXUM. Vi que você conversou com a gente no site{empresa}. {plano}\n\nQuer que eu te mostre o sistema funcionando por aqui? Se preferir, você já pode testar grátis por 7 dias, sem cartão: https://rh.nexumdp.com.br/#criar';
 async function cfgLead(el) {
   let t = {}; try { const s = await FB.db.doc('plataforma/crm').get(); t = (s.exists && s.data().leadWa) || {}; } catch(e){self.__eng&&__eng(e)}
   el.innerHTML = `${!webOn() || webVersao() < 1.7 ? '<div class="aviso">A primeira mensagem sai pelo WhatsApp conectado pelo QR code, com o programa NEXUM WhatsApp na versão 1.7.</div>' : ''}
@@ -2225,6 +2225,7 @@ const ETAPA_RQ65 = { inscrito: 'Inscrição recebida', triagem: 'Triagem', teste
 <script src="crm-mais.js?v=20261220b"></script>
 <script src="crm-saude.js?v=20261220a"></script>
 <script src="crm-indicacoes.js?v=20261220a"></script>
+<script src="crm-conversas-21dez.js?v=20261221a"></script>
 <!-- proteção: se algum texto sobrar depois daqui ao subir o arquivo, ele fica escondido -->
 <plaintext hidden style="display:none">
 
