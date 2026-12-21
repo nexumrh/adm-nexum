@@ -51,7 +51,7 @@
       for (const f of fs) {
         const k = `${f.uid}|${f.tid}`; if (!f.uid || vistos.has(k)) continue; vistos.add(k); if (vistos.size > 4) break;
         const u = await ler(`users/${f.uid}`), tid = f.tid || (u && u.tenantId) || '';
-        casos.push({ nome: `${f.nome || f.email || 'Funcionário'}${f.empresa ? ' · ' + f.empresa : ''}`, quando: f.em, oque: f.col, tid, uid: f.uid, u, t: tid ? await ler(`tenants/${tid}`) : null,
+        casos.push({ nome: `${f.nome || f.email || 'Funcionário'}${f.empresa ? ' · ' + f.empresa : ''}`, quando: f.em, oque: f.col, msg: f.msg || '', tid, uid: f.uid, u, t: tid ? await ler(`tenants/${tid}`) : null,
           c: tid && u && u.colabId ? await ler(`tenants/${tid}/colab/${u.colabId}`) : null });
       }
     } catch (e) { casos.push({ nome: 'Gravações recusadas de clientes', erro: e.code || e.message }); }
@@ -72,12 +72,13 @@
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b style="flex:1">${esc(x.nome)}</b>${x.quando ? `<span class="hint">recusado em ${esc(quando(x.quando))}${x.oque ? ' · ' + esc(x.oque) : ''}</span>` : ''}<span class="pill ${ruins.length ? 'bad' : 'ok'}">${ruins.length ? ruins.length + ' problema(s)' : 'tudo certo'}</span></div>
           <ul style="margin:8px 0 0;padding-left:18px">${x.itens.map(i => `<li style="margin:3px 0;color:${i.ok ? 'var(--mut)' : 'var(--bad)'}">${i.ok ? 'OK' : 'NÃO'} · ${i.txt}${!i.ok && i.como ? `<div class="hint" style="color:var(--txt)">${i.como}</div>` : ''}</li>`).join('')}</ul>
           ${!ruins.length ? '<div class="hint" style="margin-top:6px">Os dados conferem. Se ainda for recusado, as regras publicadas no Firebase não são as do pacote: cole o arquivo 2 do pacote mais novo.</div>' : ''}
+          ${x.msg ? `<div class="hint" style="margin-top:6px">O que o aparelho registrou: ${esc(x.msg)}</div>` : ''}
           <div class="hint" style="margin-top:6px">Empresa ${esc(x.tid)} · login ${esc(x.uid)}</div></div>`;
       }).join('') + `<button class="btn ghost sm" id="dg-cp">Copiar o resultado</button>` : ''}`;
     const b = box.querySelector('#dg-run'); b.disabled = rodando;
     b.onclick = async () => { rodando = true; desenhar(el); try { ultimo = await diagnosticar(); } catch (e) { ultimo = { casos: [{ nome: 'Conferência', erro: e.message }] }; } rodando = false; desenhar(el); };
     const cp = box.querySelector('#dg-cp');
-    if (cp) cp.onclick = () => { const t = ultimo.casos.map(x => x.erro ? `${x.nome}: ${x.erro}` : `${x.nome} (${x.tid}/${x.uid})\n` + x.itens.map(i => `${i.ok ? 'OK ' : 'NÃO'} ${i.txt.replace(/<[^>]+>/g, '')}`).join('\n')).join('\n\n');
+    if (cp) cp.onclick = () => { const t = ultimo.casos.map(x => x.erro ? `${x.nome}: ${x.erro}` : `${x.nome} (${x.tid}/${x.uid})${x.msg ? ' · ' + x.msg : ''}\n` + x.itens.map(i => `${i.ok ? 'OK ' : 'NÃO'} ${i.txt.replace(/<[^>]+>/g, '')}`).join('\n')).join('\n\n');
       try { navigator.clipboard.writeText(t).then(() => typeof toast === 'function' && toast('Copiado. Cole na conversa com o suporte.')); } catch (e) { } };
   }
 
