@@ -283,7 +283,7 @@ const EMBED = new URLSearchParams(location.search).has('embed');
 const FILAS = { vendas: { nome: 'Vendas', cor: '#1A5CFF', papeis: ['comercial'] }, rh: { nome: 'Suporte do RH', cor: '#0F8A5F', papeis: ['suporte'] }, rs: { nome: 'Suporte do Recrutamento', cor: '#7C3AED', papeis: ['selecao', 'suporte'] }, atend: { nome: 'Financeiro e outros', cor: '#B45309', papeis: ['financeiro'] } };
 const ETAPAS = [['novo', 'Novos', '#64748B'], ['atendendo', 'Em atendimento', '#1A5CFF'], ['aguardando', 'Aguardando cliente', '#D97706'], ['fim', 'Finalizados', '#16A34A']];
 const CANAIS = { wa: ['WhatsApp', '#25D366', 'W'], sistema: ['Chat do sistema', '#7C3AED', 'S'], lead: ['Lead do site', '#F59E0B', 'L'] };
-const PAPEL_NOME = { dono: 'Proprietária', suporte: 'Suporte', comercial: 'Comercial', financeiro: 'Financeiro', selecao: 'Seleção' };
+const PAPEL_NOME = { dono: 'Proprietária', suporte: 'Suporte', comercial: 'Comercial', financeiro: 'Financeiro', selecao: 'Seleção', coordenador: 'Coordenador' };
 const HORARIO = 'segunda a sexta, das 9h às 18h, e sábado, das 9h às 13h';
 const ETIQUETAS = ['Urgente', 'Cliente', 'Novo cliente', 'Inadimplente', 'Indicação', 'Bug', 'Dúvida', 'Elogio', 'Negociação'];
 const RESPOSTAS = [
@@ -328,8 +328,9 @@ const opts = (l, v) => l.map(([a, b]) => `<option value="${esc(a)}" ${String(a) 
 const C = { user: null, uid: '', papel: '', nome: '', wa: [], sup: [], leads: [], tenants: [], waCfg: {}, web: {}, webQr: {}, asaasUrl: '', iaKey: 'servidor', minhas: [], filaMsgs: {}, robo: {}, sel: '', view: 'inbox', f: { fila: 'todas', canal: 'todos', etapa: 'abertos', q: '', meus: false }, msgs: [], unMsgs: null, subs: [], visto: {}, nota: false, iniciou: false, membros: {}, pres: {}, meuStatus: (() => { try { const v = localStorage.getItem('crmnx:st'); return v && v !== 'ausente' ? v : 'disponivel'; } catch (e) { return 'disponivel'; } })(), artigos: [], pesquisa: null, recuperacao: null, retornos: [], avisados: new Set(), atalhos: [], followup: null, pfOculto: (() => { try { return localStorage.getItem('crmPfOculto') === '1'; } catch (e) { return false; } })() };
 try { Object.assign(C.f, JSON.parse(localStorage.getItem('crmnx:f') || '{}')); C.view = localStorage.getItem('crmnx:v') || 'inbox'; } catch(e){self.__eng&&__eng(e)}
 const dono = () => C.papel === 'dono';
-const filasMinhas = () => dono() ? Object.keys(FILAS) : Object.keys(FILAS).filter(k => FILAS[k].papeis.includes(C.papel));
-const podeSup = () => dono() || ['suporte', 'selecao'].includes(C.papel), podeLeads = () => dono() || C.papel === 'comercial';
+const coord = () => C.papel === 'coordenador'; // 21/12: Coordenador vê todas as áreas da equipe
+const filasMinhas = () => dono() || coord() ? Object.keys(FILAS) : Object.keys(FILAS).filter(k => FILAS[k].papeis.includes(C.papel));
+const podeSup = () => dono() || coord() || ['suporte', 'selecao'].includes(C.papel), podeLeads = () => dono() || coord() || C.papel === 'comercial';
 let FB = null;
 
 /* ---------------- itens unificados ---------------- */
@@ -1090,8 +1091,8 @@ const refDe = i => i.canal === 'wa' ? FB.db.collection('wa_conversas').doc(i.id)
 const PLANOS = { essencial: ['Ponto Essencial', 189, 'até 10 funcionários, só ponto'], profissional: ['Profissional', 349, 'até 50 funcionários'], empresa: ['Empresarial', 589, 'funcionários ilimitados'] };
 const PRECO_RS = 289;
 const diasEntre = (a, b) => Math.round((Date.parse(String(b).slice(0, 10)) - Date.parse(String(a).slice(0, 10))) / 864e5);
-const podeFin = () => dono() || C.papel === 'financeiro';
-const podeNpay = () => dono() || ['suporte', 'financeiro'].includes(C.papel);
+const podeFin = () => dono() || coord() || C.papel === 'financeiro';
+const podeNpay = () => dono() || coord() || ['suporte', 'financeiro'].includes(C.papel);
 
 /* ---------- status da equipe (plataforma/presenca) ---------- */
 const PRES = { disponivel: ['Disponível', '#16A34A'], pausa: ['Em pausa', '#D97706'], ausente: ['Ausente', '#94A3B8'], offline: ['Offline', '#CBD5E1'] };
@@ -1896,7 +1897,7 @@ async function pintarComissoes() {
   try { d = COM60.d = await conector('/api/crm/comissoes', { mes: COM60.mes }); } catch (e) { el.innerHTML = `<div class="vazio" style="padding:26px 0">${esc(e.message)}</div>`; return; }
   const adm = d.todos, tot = d.vendedores.reduce((s, v) => s + v.total, 0), est = d.itens.filter(x => x.estorno).length, novos = d.vendedores.reduce((s, v) => s + v.novos, 0);
   const meses = []; for (let k = 0; k < 12; k++) { const x = new Date(); x.setDate(1); x.setMonth(x.getMonth() - k); meses.push([x.toISOString().slice(0, 7), x.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })]); }
-  el.innerHTML = `<div class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><select class="inp" id="cm-m" style="width:auto">${opts(meses, d.mes)}</select><span class="hint" style="flex:1">Regra: ${d.cfg.pct1}% do 1º pagamento${d.cfg.pctRec && d.cfg.meses ? ` + ${d.cfg.pctRec}% dos ${d.cfg.meses} meses seguintes` : ''}. Só conta pagamento confirmado.</span>${adm ? '<button class="btn sec sm" id="cm-rg">Regras</button><button class="btn sec sm" id="cm-vc">Vincular cliente</button>' : ''}<button class="btn sec sm" id="cm-csv">${I('baixar')}Planilha</button></div>
+  el.innerHTML = `<div class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><select class="inp" id="cm-m" style="width:auto">${opts(meses, d.mes)}</select><span class="hint" style="flex:1">Regra: ${d.cfg.pct1}% do 1º pagamento${d.cfg.pctRec && d.cfg.meses ? ` + ${d.cfg.pctRec}% dos ${d.cfg.meses} meses seguintes` : ''}. Só conta pagamento confirmado.</span>${adm ? '<a class="btn sec sm" href="nex-dono.html" target="_blank" rel="noopener" style="text-decoration:none" title="As regras de pagamento ficam só no NEX dono">Regras no NEX dono</a><button class="btn sec sm" id="cm-vc">Vincular cliente</button>' : ''}<button class="btn sec sm" id="cm-csv">${I('baixar')}Planilha</button></div>
     <div class="mt" style="margin:12px 0"><div><b>${brl(tot)}</b><span>comissão do mês</span></div><div><b>${novos}</b><span>clientes novos pagos</span></div><div><b>${d.itens.filter(x => !x.estorno).length}</b><span>pagamentos com comissão</span></div><div><b style="color:${est ? 'var(--bad)' : 'inherit'}">${est}</b><span>estornos</span></div></div>
     ${d.vendedores.length ? d.vendedores.map(v => `<div class="cm-v" style="border:1px solid var(--line);border-radius:12px;margin:0 0 10px;overflow:hidden"><div class="row" style="gap:10px;padding:12px 14px;flex-wrap:wrap;background:var(--soft)"><div style="flex:1;min-width:180px"><b>${esc(v.nome)}</b><div class="hint">${v.novos} cliente(s) novo(s) · 1º pagamento ${brl(v.primeiro)} · recorrente ${brl(v.recorrente)}${v.estornos ? ` · ${v.estornos} estorno(s)` : ''}</div></div><b style="font-size:17px">${brl(v.total)}</b>${v.paga ? `<span class="pill" style="background:var(--ok-s);color:var(--ok)">paga em ${new Date(v.paga.em).toLocaleDateString('pt-BR')}</span>` : adm && v.total > 0 ? `<button class="btn sm" data-cmp="${esc(v.email)}" data-v="${v.total}">Marcar como paga</button>` : '<span class="pill">a pagar</span>'}</div>
       <table style="width:100%;border-collapse:collapse;font-size:13px">${d.itens.filter(x => x.email === v.email).map(x => `<tr style="border-top:1px solid var(--line2)${x.estorno ? ';opacity:.55;text-decoration:line-through' : ''}"><td style="padding:8px 14px">${new Date(x.data + 'T12:00').toLocaleDateString('pt-BR')}</td><td style="padding:8px">${esc(x.empresa)}</td><td style="padding:8px" class="hint">${esc(x.tipo)} · ${x.pct}% de ${brl(x.base)}</td><td style="padding:8px;text-align:right"><b>${brl(x.valor)}</b></td><td style="padding:8px 14px;text-align:right">${adm ? `<button class="btn ghost sm" data-cme="${esc(x.id)}" data-d="${x.estorno ? 1 : ''}">${x.estorno ? 'Desfazer' : 'Estornar'}</button>` : ''}</td></tr>`).join('')}</table></div>`).join('')
@@ -2224,7 +2225,7 @@ const ETAPA_RQ65 = { inscrito: 'Inscrição recebida', triagem: 'Triagem', teste
 <script src="crm-areas.js?v=20261220c"></script>
 <script src="crm-mais.js?v=20261220b"></script>
 <script src="crm-saude.js?v=20261220a"></script>
-<script src="crm-indicacoes.js?v=20261220a"></script>
+<script src="crm-indicacoes.js?v=20261221a"></script>
 <script src="crm-conversas-21dez.js?v=20261221a"></script>
 <!-- proteção: se algum texto sobrar depois daqui ao subir o arquivo, ele fica escondido -->
 <plaintext hidden style="display:none">

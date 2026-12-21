@@ -75,43 +75,17 @@
   const campo = (k, t, v, pre, suf, step) => `<div class="nxm-f"><label for="nm-${k}">${t}</label><div class="nxm-af">${pre ? `<span>${pre}</span>` : ''}<input id="nm-${k}" type="number" min="0" step="${step || 1}" inputmode="decimal" value="${+v || 0}">${suf ? `<span>${suf}</span>` : ''}</div></div>`;
   const pto = (k, t, v) => `<div class="nxm-pt"><label for="nm-${k}">${t}</label><div class="nxm-af"><input id="nm-${k}" type="number" min="0" step="1" inputmode="numeric" value="${+v || 0}"><span>pts</span></div></div>`;
   function regrasHtml(d) {
-    const r = d.regras || {};
-    const base = `${+r.pct1 || 0}% da 1ª mensalidade${+r.pctRec ? ` + ${r.pctRec}% das próximas ${r.meses || 0}` : ''}`;
+    const r = d.regras || {}, it = [
+      ['venda', 'Vendas de planos e do Recrutamento', `${+r.pct1 || 0}% da 1ª mensalidade${+r.pctRec ? ` + ${r.pctRec}% das próximas ${r.meses || 0}` : ''}`],
+      ['vaga', 'Vaga preenchida', `${brl(r.vaga)}${+r.garantia ? `, liberada após ${r.garantia} dias de garantia` : ''}`],
+      ['alvo', 'Bônus por meta batida', `${brl(r.bonus)}${r.exigirMeta ? ' · a comissão só sai para quem bate as metas' : ''}`],
+      ['trofeu', 'Pontos do ranking', `venda ${+r.ptVenda || 0}, vaga ${+r.ptVaga || 0}, atendimento ${+r.ptAtend || 0}`]];
     return `<section class="nxm-rg" aria-labelledby="nm-rg-t">
-      <div class="nxm-rg-h"><span class="nxm-ic">${svg('regras')}</span><div style="flex:1;min-width:240px"><h2 id="nm-rg-t">Regras de ganho da equipe</h2><p>Valem para todas as pessoas da equipe no NEX. Cada uma vê estas regras na aba Como eu ganho do app.</p></div></div>
-      <div class="nxm-rg-b">
-        <div class="nxm-base"><span class="nxm-ic">${svg('venda')}</span><div style="flex:1;min-width:220px"><div class="nxm-tp">Comissão das vendas de planos e do Recrutamento</div><b>${esc(base)}</b></div><span class="nxm-tp">Definida nas Comissões do CRM</span></div>
-        <div class="nxm-g">
-          <div class="nxm-c"><div class="nxm-c-h"><span class="nxm-ic" style="background:#E0F2FE;color:#0B7BB5">${svg('vaga')}</span><div><b>Vagas preenchidas</b><span>Seleção para clientes</span></div></div>
-            ${campo('vaga', 'Valor por vaga preenchida', r.vaga, 'R$', '', '0.01')}${campo('garantia', 'Garantia da vaga', r.garantia, '', 'dias')}
-            <small>A comissão da vaga fica em garantia e é liberada quando o prazo termina sem o candidato sair.</small></div>
-          <div class="nxm-c"><div class="nxm-c-h"><span class="nxm-ic" style="background:#FEF0C7;color:#B54708">${svg('alvo')}</span><div><b>Bônus de metas</b><span>Vendas, vagas e atendimento</span></div></div>
-            ${campo('bonus', 'Bônus por meta batida', r.bonus, 'R$', '', '0.01')}
-            <small>Pago para cada uma dessas metas batidas no mês. As metas extras (avaliações, valor vendido e outras) têm o bônus que você coloca em cada uma e são pagas à parte.</small></div>
-          <div class="nxm-c"><div class="nxm-c-h"><span class="nxm-ic" style="background:#F4EBFF;color:#7A5AF8">${svg('trofeu')}</span><div><b>Pontos do ranking</b><span>Quanto vale cada resultado</span></div></div>
-            <div>${pto('ptVenda', 'Venda', r.ptVenda)}${pto('ptVaga', 'Vaga preenchida', r.ptVaga)}${pto('ptAtend', 'Atendimento', r.ptAtend)}</div>
-            <small>O ranking do mês soma os pontos de cada pessoa. Cada uma vê a própria posição e os três primeiros.</small></div>
-        </div>
-        <label class="nxm-sw" for="nm-x"><input type="checkbox" id="nm-x" ${r.exigirMeta ? 'checked' : ''}><i aria-hidden="true"></i><div><b>Só liberar a comissão para quem bater as metas</b><span>Ligado, a comissão do mês fica aguardando até a pessoa bater as metas de vendas, vagas e atendimento.</span></div></label>
-        <div class="nxm-ex" id="nm-exr" aria-live="polite"></div>
-      </div>
-      <div class="nxm-rg-f"><span class="nxm-st" id="nm-st"><i></i><span>Sem alterações</span></span><button class="btn sec" id="nm-rd" disabled>Desfazer</button><button class="btn" id="nm-rs" disabled>Salvar regras</button></div>
+      <div class="nxm-rg-h"><span class="nxm-ic">${svg('regras')}</span><div style="flex:1;min-width:240px"><h2 id="nm-rg-t">Regras de pagamento da equipe</h2><p>Agora as regras (comissões, metas, pontos e prêmios do ranking) ficam só no NEX dono, em Regras de pagamento. Aqui você só confere.</p></div><a class="btn" href="nex-dono.html" target="_blank" rel="noopener" style="text-decoration:none">Mudar no NEX dono</a></div>
+      <div class="nxm-rg-b"><div class="nxm-g">${it.map(([k, t, v]) => `<div class="nxm-base"><span class="nxm-ic">${svg(k)}</span><div style="flex:1;min-width:0"><div class="nxm-tp">${t}</div><b>${esc(v)}</b></div></div>`).join('')}</div></div>
     </section>`;
   }
-  function ligarRegras(el, d, acao) {
-    const r0 = d.regras || {}, val = () => { const o = { exigirMeta: $('#nm-x', el).checked }; RK.forEach(k => o[k] = +$('#nm-' + k, el).value || 0); return o; };
-    const mudou = () => { const o = val(); return RK.some(k => o[k] !== (+r0[k] || 0)) || o.exigirMeta !== !!r0.exigirMeta; };
-    const pinta = () => {
-      const o = val(), m = mudou(), st = $('#nm-st', el);
-      st.classList.toggle('mud', m); st.querySelector('span').textContent = m ? 'Alterações não salvas' : 'Sem alterações';
-      $('#nm-rs', el).disabled = !m; $('#nm-rd', el).disabled = !m;
-      $('#nm-exr', el).innerHTML = `<span class="nxm-ic">${svg('luz')}</span><div><b>Exemplo com estas regras:</b> quem preenche 2 vagas e bate 2 metas no mês ganha ${brl(2 * o.vaga + 2 * o.bonus)} (2 vagas de ${brl(o.vaga)} e 2 bônus de ${brl(o.bonus)}), além da comissão das vendas. No ranking, 3 vendas e 2 vagas somam ${(3 * o.ptVenda + 2 * o.ptVaga).toLocaleString('pt-BR')} pontos.${o.exigirMeta ? ' A comissão só é liberada se a pessoa bater as metas.' : ''}</div>`;
-    };
-    [...RK.map(k => '#nm-' + k), '#nm-x'].forEach(s => { const i = $(s, el); i.addEventListener('input', pinta); i.addEventListener('change', pinta); });
-    $('#nm-rd', el).onclick = () => { RK.forEach(k => $('#nm-' + k, el).value = +r0[k] || 0); $('#nm-x', el).checked = !!r0.exigirMeta; pinta(); };
-    $('#nm-rs', el).onclick = () => { const b = $('#nm-rs', el); b.disabled = true; b.textContent = 'Salvando…'; acao({ acao: 'regras', ...val() }, 'Regras salvas. A equipe já vê no NEX.'); };
-    pinta();
-  }
+  function ligarRegras() { }
   async function medirPessoa(x) {
     x.medidos = [];
     if (!x.extras.length) return;
@@ -152,7 +126,7 @@
   }
 
   async function tela(el) {
-    if (A.papel !== 'dono' && A.papel !== 'financeiro') { el.innerHTML = '<div class="panel empty"><b>Acesso só da proprietária e do financeiro</b></div>'; return; }
+    if (A.papel !== 'dono' && A.papel !== 'financeiro' && A.papel !== 'coordenador') { el.innerHTML = '<div class="panel empty"><b>Acesso só da proprietária e do financeiro</b></div>'; return; }
     if (!window.NXMETAS) { el.innerHTML = '<div class="panel empty"><b>Recarregue a página para abrir as metas.</b></div>'; return; }
     const vez = X.vez = (X.vez || 0) + 1, saiu = () => vez !== X.vez || A.view !== 'nexm'; /* 21/12: se ela trocou de tela ou de mês enquanto carregava, não desenha por cima */
     el.innerHTML = '<div class="panel empty"><b>Carregando as metas da equipe…</b></div>';

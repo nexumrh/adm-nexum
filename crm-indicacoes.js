@@ -23,8 +23,8 @@
   /* o que o NEXUM RH já mostrava antes desta tela (1 mês grátis): vale até a proprietária salvar outra coisa */
   const PREMIO_PADRAO = { premioAtivo: true, premio: '1 mês grátis na sua assinatura', regra: 'Lançado na sua licença quando o pagamento da empresa indicada for confirmado.', padrao: true };
   Object.assign(ICN, { indicar: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/>', presente: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v9H5v-9M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>' });
-  const pode = () => dono() || (typeof podeLeads === 'function' && podeLeads()) || C.papel === 'suporte';
-  const podeMudar = () => dono() || C.papel === 'comercial';
+  const pode = () => dono() || (typeof podeLeads === 'function' && podeLeads()) || C.papel === 'suporte' || C.papel === 'coordenador';
+  const podeMudar = () => dono() || C.papel === 'comercial' || C.papel === 'coordenador';
   const pnome = n => String(n || '').trim().split(/\s+/)[0] || '';
   const tenantPorId = id => (C.tenants || []).find(t => t.id === id) || null;
   const nomeT = id => (tenantPorId(id) || {}).nome || id || '—';

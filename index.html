@@ -2244,7 +2244,7 @@ const nomeDe = e => e === 'dono' ? 'Proprietária' : ((A.membros || {})[e] || {}
 
 /* ---------- plantão: o chamado novo vai para quem está de plantão hoje ---------- */
 function plantaoAtribuir() {
-  if (!(A.papel === 'dono' || papelAtual() === 'suporte')) return; const pl = plantaoHoje(); if (!pl.length) return;
+  if (!(A.papel === 'dono' || papelAtual() === 'suporte' || papelAtual() === 'coordenador')) return; const pl = plantaoHoje(); if (!pl.length) return;
   (A.sup || []).filter(x => x.status === 'analise' && !x.atendenteEmail).forEach(x => { const h = String(x.protocolo).split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7), e = pl[h % pl.length];
     if (A._atrib && A._atrib.has(x.protocolo)) return; (A._atrib = A._atrib || new Set()).add(x.protocolo);
     FB.db.doc(`suporte/${x.protocolo}`).update({ atendente: nomeDe(e), atendenteEmail: e, atribuidoEm: new Date().toISOString() }).catch(() => A._atrib.delete(x.protocolo)); });
@@ -2311,7 +2311,7 @@ const recadosVisto = () => { try { localStorage.setItem('nx:recVisto:' + A.uid, 
   const meusRec = (A.rec || []).filter(recParaMim).sort((a, b) => (b.fixo - a.fixo) || (b.em || '').localeCompare(a.em || ''));
   const kp = $('.eq-kpis', el); if (kp) { kp.insertAdjacentHTML('beforebegin', `<section class="panel"><div class="row" style="align-items:center;margin-bottom:8px"><h2 style="margin:0;flex:1">Recados da proprietária</h2><button class="btn sec sm" id="eq-rc">Enviar recado à proprietária</button></div>${recadosHTML(meusRec.filter(x => x.de === 'dono'))}</section>`);
     kp.insertAdjacentHTML('afterend', `<section class="panel"><div class="row" style="align-items:center;margin-bottom:8px"><h2 style="margin:0;flex:1">Meus retornos</h2><button class="btn sm" id="eq-rt">Agendar retorno</button></div>${retornosHTML((A.ret || []).filter(r => r.uid === A.uid))}</section>`);
-    if (papelAtual() === 'suporte') { const meus = (A.sup || []).filter(x => x.atendenteEmail === emailEu() && !['concluido', 'cancelado'].includes(x.status)).length; kp.insertAdjacentHTML('beforeend', `<button class="eq-k${meus ? ' alerta' : ''}" data-eqgo="sup"><b>${meus}</b><span>Chamados atribuídos a mim</span></button>`); $$('[data-eqgo]', kp).forEach(b => b.onclick = () => go(b.dataset.eqgo)); } }
+    if (papelAtual() === 'suporte' || papelAtual() === 'coordenador') { const meus = (A.sup || []).filter(x => x.atendenteEmail === emailEu() && !['concluido', 'cancelado'].includes(x.status)).length; kp.insertAdjacentHTML('beforeend', `<button class="eq-k${meus ? ' alerta' : ''}" data-eqgo="sup"><b>${meus}</b><span>Chamados atribuídos a mim</span></button>`); $$('[data-eqgo]', kp).forEach(b => b.onclick = () => go(b.dataset.eqgo)); } }
   const r1 = $('#eq-rc', el); if (r1) r1.onclick = novoRecado; const r2 = $('#eq-rt', el); if (r2) r2.onclick = () => novoRetorno(); ligarRetornos(el); setTimeout(recadosVisto, 4000);
 }; }
 
@@ -2394,7 +2394,7 @@ async function asaasCall(rota, body, url) {
   const j = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(j.erro || 'Erro ' + r.status); e.codigo = j.codigo; throw e; } return j;
 }
 function asaasPrecos() { return { ...ASAAS_PRECO, ...((A.asaasCfg && A.asaasCfg.precos) || {}) }; }
-const asaasPapel = () => A.papel === 'dono' || A.papel === 'financeiro';
+const asaasPapel = () => A.papel === 'dono' || A.papel === 'financeiro' || A.papel === 'coordenador';
 let _cobSt = null;
 function asaasOuvir() {
   if (!FB_ON || !A.user || A._asaasOn) return; A._asaasOn = true;
@@ -4939,11 +4939,11 @@ async function vNexM68(el) {
 <script src="escala5x2-adm.js?v=20261214n"></script>
 <script src="nexum-pay-adm.js?v=20261215a"></script>
 <script src="nex-metas.js?v=20261220a"></script>
-<script src="nex-metas-adm.js?v=20261221a"></script>
+<script src="nex-metas-adm.js?v=20261221b"></script>
 <script src="status-monitor-adm.js?v=20261221a"></script>
 <script src="diag-portal-adm.js?v=20261221b"></script>
 <script src="painel-visual-adm.js?v=20261220a"></script>
-<script src="equipe-app-adm.js?v=20261220b"></script>
+<script src="equipe-app-adm.js?v=20261221a"></script>
 <script src="equipe-extra-adm.js?v=20261220a"></script>
 <script src="contrato-pay-adm.js?v=20261220a"></script>
 <script src="rs-equipe-adm.js?v=20261220a"></script>
@@ -4953,5 +4953,6 @@ async function vNexM68(el) {
 <script src="suporte-lista-adm-21dez.js?v=20261221a"></script>
 <script src="suporte-visual-adm-21dez.js?v=20261221a"></script>
 <script src="detalhes-empresa-visual-21dez.js?v=20261221a"></script>
+<script src="equipe-coord-21dez.js?v=20261221a"></script>
 </body>
 </html>
