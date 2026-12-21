@@ -2064,9 +2064,9 @@ document.addEventListener('click', async e => { const b = e.target.closest && e.
   $('#sc-anx', m).onclick = () => $('#sc-file', m).click();
   $('#sc-file', m).onchange = async ev => { const f = ev.target.files[0]; ev.target.value = ''; if (!f) return; const b = $('#sc-anx', m); b.disabled = true; b.textContent = '…';
     try { const a = await anexoLer(f), id = Math.random().toString(36).slice(2, 12), em = new Date().toISOString(); await FB.db.doc(`suporte/${prot}/anexos/${id}`).set({ ...a, em, de: 'dono' }); A.anxCache[id] = a;
-      const x = (A.sup || []).find(y => y.protocolo === prot) || {}, msg = { id: Math.random().toString(36).slice(2, 10), de: 'dono', t: `📎 ${a.nome}`, em, por: nomeEu(), porEmail: emailEu(), anexo: { id, nome: a.nome, tipo: a.tipo } };
+      const x = (A.sup || []).find(y => y.protocolo === prot) || {}, msg = { id: Math.random().toString(36).slice(2, 10), de: 'dono', t: `Anexo: ${a.nome}`, em, por: nomeEu(), porEmail: emailEu(), anexo: { id, nome: a.nome, tipo: a.tipo } };
       await FB.db.doc(`suporte/${prot}`).update({ msgs: firebase.firestore.FieldValue.arrayUnion(msg), naoLidoRh: true, naoLidoDono: false, atualizadoEm: em, ...(x.status === 'bot' ? { status: 'analise' } : {}) }); toast('Anexo enviado.'); logEq('sup-anexo', `Protocolo ${prot}: ${a.nome}`); }
-    catch (er) { toast(er.code === 'permission-denied' ? 'Sem permissão: publique o firestore.rules novo.' : (er.message || 'Não foi possível enviar o anexo.'), true); } b.disabled = false; b.textContent = '📎'; };
+    catch (er) { toast(er.code === 'permission-denied' ? 'Sem permissão: publique o firestore.rules novo.' : (er.message || 'Não foi possível enviar o anexo.'), true); } b.disabled = false; b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="m21 11-8.6 8.6a5 5 0 0 1-7-7l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg>'; };
   const pinta = () => { const c = $('#sc-c'), x = (A.sup || []).find(y => y.protocolo === prot); if (!c || !x) return; const bubs = $$('#sc-c > div > div', m); (x.msgs || []).forEach((mm, i) => { if (mm.anexo && bubs[i] && !bubs[i].querySelector('.sc-anx')) bubs[i].insertAdjacentHTML('beforeend', '<br>' + anexoChip(prot, mm)); }); anexoThumbs(c, prot); };
   const des = A.supAberto; A.supAberto = () => { if (des) des(); pinta(); }; pinta();
 }; }
@@ -4950,5 +4950,7 @@ async function vNexM68(el) {
 <script src="rs-apresentar-adm.js?v=20261221a"></script>
 <script src="regua-bloqueio-adm-21dez.js?v=20261221a"></script>
 <script src="empresas-bloqueio-adm-21dez.js?v=20261221a"></script>
+<script src="suporte-lista-adm-21dez.js?v=20261221a"></script>
+<script src="suporte-visual-adm-21dez.js?v=20261221a"></script>
 </body>
 </html>
