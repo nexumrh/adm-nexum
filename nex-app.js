@@ -264,6 +264,8 @@
   }
 
   /* ---------- ligação com o nex.html ---------- */
+  // o visual novo da aba Ponto (nex-ponto-visual.js) usa estas mesmas leituras, a câmera e a justificativa
+  window.NEXA_PONTO = { NA: NA, eu: eu, dono: dono, perm: perm, semPerm: semPerm, donoCard: donoCard, meuRosto: meuRosto, minhasBatidas: minhasBatidas, minhasJust: minhasJust, meuCad: meuCad, camera: camera, justificar: justificar, ORDEM: ORDEM };
   window.NEX_TABS = { lanc: tLanc, ponto: tPonto, avisos: tAvisos, acessos: tAcessos, contrato: tContrato };
   if (typeof carregar === 'function') { var _carregar = carregar; carregar = function () { NA.c = {}; return _carregar.apply(this, arguments); }; }
   var _pm = pintarMeu;
