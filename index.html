@@ -3272,7 +3272,7 @@ async function painelSalaMeet(el) {
 }
 { const _goRn = go; go = function (v, ms) { if (v === 'reun') { A.view = 'reun'; $$('.side .nav button[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === 'reun')); $('#side').classList.remove('open'); $('#t-view').textContent = 'Reuniões de treinamento'; const el = $('#view'); el.innerHTML = ''; vReun(el); $('.content').scrollTop = 0; return; } const r = _goRn(v, ms); if (v === 'plat') setTimeout(() => painelSalaMeet($('#view')).catch(__e=>{self.__eng&&__eng(__e)}), 300); return r; }; }
 (function () { const st = document.createElement('style'); st.textContent = `
-  #rn-ap{position:fixed;inset:0;z-index:9000;background:var(--bg,#f4f6fa);display:flex;flex-direction:column}
+  div#rn-ap{position:fixed;inset:0;z-index:9000;background:var(--bg,#f4f6fa);display:flex;flex-direction:column}
   .rn-top{display:flex;gap:8px;align-items:center;padding:10px 14px;background:#0b1f3a;color:#fff;flex-wrap:wrap}.rn-top .btn.sec,.rn-top .btn.ghost{color:#fff!important;background:transparent!important;border:1px solid rgba(255,255,255,.35)!important}
   .rn-rel{font-variant-numeric:tabular-nums;background:rgba(255,255,255,.12);border-radius:8px;padding:3px 8px;font-size:13px}
   .rn-corpo{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 320px;min-height:0}.rn-corpo iframe{width:100%;height:100%;border:0;background:#fff}
