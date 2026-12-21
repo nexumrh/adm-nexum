@@ -71,6 +71,7 @@
 .sm-itens{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
 .sm-item{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;background:var(--card)}
 .sm-item.bad{border-color:var(--bad);background:var(--bad-s)}
+.sm-item.warn{border-color:var(--warn);background:var(--warn-s)}
 .sm-item .l1{display:flex;align-items:center;gap:8px}
 .sm-dot{width:10px;height:10px;border-radius:50%;background:var(--ok);flex:none;box-shadow:0 0 0 3px var(--ok-s)}
 .sm-dot.bad{background:var(--bad);box-shadow:0 0 0 3px var(--bad-s)}.sm-dot.warn{background:var(--warn);box-shadow:0 0 0 3px var(--warn-s)}.sm-dot.mut{background:var(--mut);box-shadow:0 0 0 3px var(--line2)}
@@ -129,6 +130,8 @@ details.sm-fb[open] summary{margin-bottom:12px}
     return [];
   }
 
+  /* [21/12] testes internos da NEXUM (robô de teste e rotina de cobrança) ficam só no Monitor */
+  const INTERNO = /^(Robô|Cobrança automática)/;
   /* ---------- quedas do monitor viram ocorrências da página pública ---------- */
   function ocorrenciasDoMonitor(mon) {
     const fresco = mon.em && Date.now() - Date.parse(mon.em) < FRESCO_MS;
@@ -147,6 +150,7 @@ details.sm-fb[open] summary{margin-bottom:12px}
       /* monitor parado: sem certeza, não registra */
     });
     return out.map(({ a, fim }) => {
+      if (INTERNO.test(a.nome)) return null; /* robô de teste e rotina de cobrança: só no Monitor, não são queda para o cliente */
       const partes = partesDoItem({ nome: a.nome, url: (agora[a.nome] || {}).url }); if (!partes.length) return null;
       const o = { id: `m:${a.nome}|${a.em}`, titulo: `${partes.length > 1 ? a.nome : NOME[partes[0]]} fora do ar`, em: a.em, partes, nivel: 'fora', auto: true };
       if (fim) o.resolvidoEm = fim; return o;
@@ -162,6 +166,7 @@ details.sm-fb[open] summary{margin-bottom:12px}
       const antes = st.incidentes || [], lista = [];
       antes.forEach(i => {
         if (!i.auto) { lista.push(i); return; }
+        if (INTERNO.test(String(i.id || '').replace(/^m:/, ''))) return; /* tira do histórico público as quedas do robô registradas antes */
         const n = porId[i.id];
         if (n) { lista.push(Object.assign({}, i, n)); delete porId[i.id]; return; }
         /* saiu do histórico do monitor: mantém; se estava aberta, fecha na última verificação */
@@ -266,7 +271,7 @@ details.sm-fb[open] summary{margin-bottom:12px}
         <div class="sm-chips">${d.em ? `<span class="sm-chip ${velho ? 'atraso' : ''}"><i></i>Última verificação ${quando(d.em)}</span>` : ''}${d.em && !velho ? `<span class="sm-chip">Próxima em ${prox ? `cerca de ${prox} min` : 'instantes'}</span>` : ''}<span class="sm-chip">O conector confere tudo a cada 10 minutos</span></div></section>
       ${ch.length ? `<div class="sm-kpis">${kpi('ok', I.ok, `${ch.length - caidos.length}/${ch.length}`, 'itens no ar')}${kpi(caidos.length ? 'bad' : 'ok', caidos.length ? I.bad : I.check, caidos.length, 'com problema agora')}${kpi(media != null && media > 800 ? 'warn' : '', I.raio, media != null ? `${media} ms` : '—', 'tempo médio de resposta')}${kpi(sem7 ? 'warn' : 'ok', I.vendo, sem7, 'quedas nos últimos 7 dias')}</div>` : ''}
       ${ch.length ? `<section class="sm-sec"><div class="hd"><h2>O que é verificado</h2><span class="hint">Verde até 800 ms, amarelo até 2 s</span></div>
-        ${GRUPOS.filter(([g]) => porG[g]).map(([g, n, gi]) => `<div class="sm-grupo"><h3>${ic(gi)} ${n}</h3><div class="sm-itens">${porG[g].map(c => `<div class="sm-item ${c.ok ? '' : 'bad'}"><div class="l1"><span class="sm-dot ${c.ok ? '' : 'bad'}"></span><span class="nm" title="${h(c.nome)}">${h(c.nome)}</span><span class="est ${c.ok ? 'ok' : 'bad'}">${c.ok ? 'No ar' : 'Problema'}</span></div>
+        ${GRUPOS.filter(([g]) => porG[g]).map(([g, n, gi]) => `<div class="sm-grupo"><h3>${ic(gi)} ${n}</h3><div class="sm-itens">${porG[g].map(c => `<div class="sm-item ${c.ok ? '' : INTERNO.test(c.nome) ? 'warn' : 'bad'}"><div class="l1"><span class="sm-dot ${c.ok ? '' : INTERNO.test(c.nome) ? 'warn' : 'bad'}"></span><span class="nm" title="${h(c.nome)}">${h(c.nome)}</span><span class="est ${c.ok ? 'ok' : INTERNO.test(c.nome) ? 'warn' : 'bad'}">${c.ok ? 'No ar' : INTERNO.test(c.nome) ? 'Aviso' : 'Problema'}</span></div>
           ${c.url ? `<div class="url">${h(String(c.url).replace(/^https?:\/\//, ''))}</div>` : ''}${c.detalhe ? `<div class="det">${h(c.detalhe)}</div>` : ''}${c.ok ? barra(c.ms) : ''}</div>`).join('')}</div></div>`).join('')}</section>` : ''}
       <section class="sm-sec"><div class="hd"><h2>Quedas recentes</h2>${qs.some(q => !q.fim && caidos.some(c => c.nome === q.nome)) ? '<span class="pill bad">Em andamento</span>' : ''}<span class="hint">Também entram sozinhas na página pública de status</span></div>
         ${qs.length ? `<ul class="sm-tl">${qs.slice(0, 15).map(q => { const fora = !q.fim && caidos.some(c => c.nome === q.nome);
