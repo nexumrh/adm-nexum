@@ -21,6 +21,11 @@
   .nxm-add{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.nxm-ok{position:sticky;bottom:0;z-index:5;background:var(--card,#fff);border-top:1px solid var(--line,#E3E7F1);margin:14px -16px -16px;padding:12px 16px;border-radius:0 0 16px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   .nxm-sc{overflow-x:auto}.nxm-hero{background:linear-gradient(125deg,#071431,#0E2361 55%,#1A4BD6);color:#fff;border-radius:18px;padding:18px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
   .nxm-hero h2{margin:0 0 4px;color:#fff}.nxm-hero p{margin:0;color:#C9D6F2;font-size:13.5px;max-width:640px}.nxm-hero .btn.sec{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.25)}
+  .nxm-mes{display:flex;align-items:center;gap:6px;flex:none}.nxm-mes>label{font-size:12px;font-weight:600;color:#C9D6F2;margin-right:2px}
+  .nxm-mes select{appearance:none;-webkit-appearance:none;min-width:168px;min-height:38px;padding:7px 30px 7px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;color:#fff;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+  .nxm-mes select:hover{border-color:rgba(255,255,255,.5)}.nxm-mes select:focus-visible{outline:2px solid #fff;outline-offset:2px}.nxm-mes option{color:#101828;background:#fff}
+  .nxm-mes button{width:34px;height:38px;display:grid;place-items:center;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;cursor:pointer;padding:0}
+  .nxm-mes button:hover:not(:disabled){background:rgba(255,255,255,.22)}.nxm-mes button:disabled{opacity:.35;cursor:default}.nxm-mes button svg{width:16px;height:16px}
   .nxm-rg{border:1px solid var(--line,#E3E7F1);border-radius:18px;background:var(--card,#fff);margin-top:16px;overflow:hidden;box-shadow:0 1px 2px rgba(16,24,40,.04)}
   .nxm-rg-h{display:flex;gap:14px;align-items:flex-start;padding:20px 22px 16px;border-bottom:1px solid var(--line,#E3E7F1);flex-wrap:wrap}
   .nxm-rg-h h2{margin:0 0 3px;font-size:17px}.nxm-rg-h p{margin:0;color:var(--mut,#667085);font-size:13.5px;max-width:620px}
@@ -149,23 +154,29 @@
   async function tela(el) {
     if (A.papel !== 'dono' && A.papel !== 'financeiro') { el.innerHTML = '<div class="panel empty"><b>Acesso só da proprietária e do financeiro</b></div>'; return; }
     if (!window.NXMETAS) { el.innerHTML = '<div class="panel empty"><b>Recarregue a página para abrir as metas.</b></div>'; return; }
+    const vez = X.vez = (X.vez || 0) + 1, saiu = () => vez !== X.vez || A.view !== 'nexm'; /* 21/12: se ela trocou de tela ou de mês enquanto carregava, não desenha por cima */
     el.innerHTML = '<div class="panel empty"><b>Carregando as metas da equipe…</b></div>';
-    let d; try { d = await asaasCall('/api/nex/painel', { mes: X.mes }); } catch (e) { el.innerHTML = `<section class="panel"><p style="margin:0">Não foi possível carregar (${esc(e.message)}). Publique o conector novo.</p></section>`; return; }
+    let d; try { d = await asaasCall('/api/nex/painel', { mes: X.mes }); } catch (e) { if (saiu()) return; el.innerHTML = `<section class="panel"><p style="margin:0">Não foi possível carregar (${esc(e.message)}). Publique o conector novo.</p></section>`; return; }
+    if (saiu()) return;
     X.d = d; X.mes = d.mes; try { NXM.mes = d.mes; } catch (e) { }
     const eq = d.equipe || [], mt = d.metas || {}; let erroFs = '';
-    X.pessoas = await Promise.all(eq.map(async p => { let doc = null; try { doc = await NXMETAS.ler(FB.db, d.mes, p.email); } catch (e) { erroFs = e.code || e.message || 'erro'; }
+    const pessoas = await Promise.all(eq.map(async p => { let doc = null; try { doc = await NXMETAS.ler(FB.db, d.mes, p.email); } catch (e) { erroFs = e.code || e.message || 'erro'; }
       return { p, meta: { ...(mt[NXMETAS.ch(p.email)] || {}) }, extras: ((doc && doc.itens) || []).map(x => ({ ...x })), medidos: [] }; }));
-    await Promise.all(X.pessoas.map(medirPessoa));
+    await Promise.all(pessoas.map(medirPessoa));
+    if (saiu()) return;
+    X.d = d; X.pessoas = pessoas;
     desenhar(el, erroFs);
   }
 
   function desenhar(el, erroFs) {
     const d = X.d, eq = d.equipe || [], tot = eq.reduce((s, p) => s + p.total, 0), apagar = eq.filter(p => !p.pago && p.total > 0);
     const meses = []; for (let k = -1; k < 12; k++) { const x = new Date(); x.setDate(15); x.setMonth(x.getMonth() - k); meses.push([x.toISOString().slice(0, 7), nm(x.toISOString().slice(0, 7))]); }
+    if (!meses.some(m => m[0] === d.mes)) { meses.push([d.mes, nm(d.mes)]); meses.sort((a, b) => b[0].localeCompare(a[0])); }
+    const im = meses.findIndex(m => m[0] === d.mes);
     const bonusX = x => x.extras.reduce((s, e) => { const m = (x.medidos || []).find(y => y.id === e.id); return s + (m && +e.bonus && NXMETAS.batida({ ...m, alvo: +e.alvo || 0, notaMin: +e.notaMin || 0, real: e.tipo === 'manual' ? +e.feito || 0 : m.real }) ? +e.bonus : 0); }, 0);
     const semMeta = X.pessoas.filter(x => !['vendas', 'vagas', 'atend'].some(k => +x.meta[k]) && !x.extras.some(e => +e.alvo)).length;
     el.innerHTML = `<div class="nxm-hero"><div style="flex:1;min-width:260px"><h2>NEX: metas da equipe</h2><p>Defina a meta do mês de cada pessoa. Ao salvar, ela aparece na hora no app NEX da pessoa, com quanto falta e quanto precisa por dia útil.</p></div>
-      <select class="inp" id="nm-m" style="width:auto" aria-label="Mês">${opts(meses, d.mes)}</select><a class="btn sm" href="nex-dono.html" target="_blank" rel="noopener" style="text-decoration:none">Abrir o NEX dono</a><button class="btn sec sm" id="nm-l">Copiar link do NEX</button><a class="btn sec sm" href="${esc(URL_NEX68)}" target="_blank" rel="noopener" style="text-decoration:none">Abrir o NEX</a></div>
+      <div class="nxm-mes"><label for="nm-m">Mês</label><button type="button" id="nm-ma" title="Mês anterior" aria-label="Mês anterior" ${im >= meses.length - 1 ? 'disabled' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><select id="nm-m">${opts(meses, d.mes)}</select><button type="button" id="nm-mp" title="Próximo mês" aria-label="Próximo mês" ${im <= 0 ? 'disabled' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div><a class="btn sm" href="nex-dono.html" target="_blank" rel="noopener" style="text-decoration:none">Abrir o NEX dono</a><button class="btn sec sm" id="nm-l">Copiar link do NEX</button><a class="btn sec sm" href="${esc(URL_NEX68)}" target="_blank" rel="noopener" style="text-decoration:none">Abrir o NEX</a></div>
       ${erroFs ? `<section class="panel" style="border-color:var(--warn)"><b>As metas extras precisam das regras novas do Firestore.</b><p class="hint" style="margin:4px 0 0">Vendas, vagas e atendimento já funcionam. Para avaliações no CRM, valor vendido e as outras, cole as regras da pasta COLAR-nex-metas-15-dez.</p></section>` : ''}
       <div class="kpis" style="margin-bottom:14px"><div class="kpi"><b>${brl(tot)}</b><span>total da equipe no mês</span></div><div class="kpi"><b style="color:${apagar.length ? 'var(--warn)' : 'inherit'}">${brl(apagar.reduce((s, p) => s + p.total, 0))}</b><span>a pagar (${apagar.length})</span></div><div class="kpi"><b style="color:${semMeta ? 'var(--warn)' : 'inherit'}">${semMeta}</b><span>sem meta em ${esc(nm(d.mes))}</span></div><div class="kpi"><b>${eq.filter(p => p.pago).length} de ${eq.length}</b><span>pagos</span></div></div>
       <section class="panel" id="nm-metas"><div class="row" style="gap:10px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:240px"><h2 style="margin:0 0 4px">Metas de ${esc(nm(d.mes))}</h2><p class="hint" style="margin:0">Deixe 0 para não ter meta naquele item. ${d.regras.exigirMeta ? 'A comissão só é liberada para quem bater as metas de vendas, vagas e atendimento.' : ''} O bônus das metas extras é pago por você à parte.</p></div><button class="btn sec sm" id="nm-cp">Copiar as metas do mês passado</button></div>
@@ -181,6 +192,8 @@
   function ligar(el) {
     const d = X.d, eq = d.equipe || [], rec = () => tela(el), acao = async (b, ok) => { try { await asaasCall('/api/nex/acao', b); toast(ok); rec(); } catch (e) { toast(e.message, true); } };
     $('#nm-m', el).onchange = e => { X.mes = e.target.value; rec(); };
+    const sm = $('#nm-m', el), irMes = p => { const i = sm.selectedIndex + p; if (i < 0 || i >= sm.options.length) return; X.mes = sm.options[i].value; rec(); };
+    $('#nm-ma', el).onclick = () => irMes(1); $('#nm-mp', el).onclick = () => irMes(-1);
     $('#nm-l', el).onclick = () => navigator.clipboard.writeText(URL_NEX68).then(() => toast('Link do NEX copiado.'), () => toast('Copie manualmente: ' + URL_NEX68, true));
     $$('[data-nmp]', el).forEach(b => b.onclick = async () => { const p = eq.find(x => x.email === b.dataset.nmp); if (!(await nxConfirm(`Marcar ${brl(p.total)} como pago para ${p.nome}?`))) return; b.disabled = true; acao({ acao: 'pagar', mes: d.mes, email: p.email, valor: p.total, vendas: p.vendasValor || 0 }, 'Marcado como pago.'); });
     $$('[data-nma]', el).forEach(s2 => s2.onchange = () => { if (s2.value) acao({ acao: 'atribuir', id: s2.dataset.nma, email: s2.value }, 'Responsável salvo.'); });
