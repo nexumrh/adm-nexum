@@ -659,7 +659,7 @@
     A.unsub.push(() => { u(); BASE.on = false; });
   }
   const artigos = () => BASE.lista || BASE_PADRAO;
-  const buscaArt = (q) => { const n = norm(q).split(/\s+/).filter(Boolean); return artigos().filter((a) => n.every((w) => norm(`${a.titulo} ${a.tags} ${a.passos} ${a.resposta}`).includes(w))); };
+  const buscaArt = (q) => { if (window.nxBuscaSentido) { const l = artigos().map((a) => ({ ...a, tags: Array.isArray(a.tags) ? a.tags.join(' ') : a.tags })); const r = window.nxBuscaSentido(q, l); return r.map((x) => artigos().find((y) => y.id === x.id) || x); } const n = norm(q).split(/\s+/).filter(Boolean); return artigos().filter((a) => n.every((w) => norm(`${a.titulo} ${a.tags} ${a.passos} ${a.resposta}`).includes(w))); }; // [22/12] busca por sentido (busca-sentido-22dez.js), com a busca antiga de reserva
   async function salvaBase(lista) { await FB.db.doc('plataforma/crm').set({ base: lista.slice(0, 200), baseEm: new Date().toISOString(), basePor: ok(emailEu) }, { merge: true }); BASE.lista = lista; }
   function editarArtigo(a, depois) {
     const novo = !a; a = a || { id: 'a' + Date.now().toString(36), titulo: '', tags: '', passos: '', resposta: '' };
