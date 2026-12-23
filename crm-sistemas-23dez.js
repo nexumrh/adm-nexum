@@ -130,7 +130,8 @@
     const _k = desenharKanban;
     desenharKanban = function () {
       const r = _k.apply(this, arguments);
-      fx(() => { const el = $q('#kb'); if (!el || $q('.ss23', el)) return; const top = $q('.kb-top', el); if (!top) return; const w = D.createElement('div'); w.innerHTML = faixa('kanban'); top.insertAdjacentElement('afterend', w.firstElementChild); liga(el);
+      // o kanban tem os filtros próprios (fila, canal, responsável): ali só a etiqueta do sistema em cada cartão, sem a faixa
+      fx(() => { const el = $q('#kb'); if (!el) return;
         if (sisAtual() === 'todos') $$q('[data-kc]', el).forEach(d => { const i = itens().find(x => x.key === d.dataset.kc), k = sisDe(i); if (!k || $q('.ss23-t', d)) return; d.insertAdjacentHTML('beforeend', `<span class="ss23-t" style="--sc:${INFO[k][2]}">${SV(IC[k])}${e2(INFO[k][1])}</span>`); }); });
       return r;
     };
