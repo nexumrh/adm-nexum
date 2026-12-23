@@ -84,11 +84,37 @@
     return r;
   };
 
+  /* 4. filtros que vêm de outras telas (Clientes em risco, Fora do prazo, Próxima ação atrasada) não ficam guardados:
+        valem só enquanto a pessoa está nesta tela; ao trocar de tela ou abrir o CRM de novo, a lista volta a mostrar tudo */
+  const SOLTOS = { risco: false, sla: false, pa: false };
+  const soltar = () => { if (C.f.risco || C.f.sla || C.f.pa) { Object.assign(C.f, SOLTOS); fx(() => salvarF()); return true; } return false; };
+  soltar();
+  if (typeof W.crmIr === 'function') {
+    const _ir = W.crmIr;
+    W.crmIr = function (v) { if (v !== C.view) soltar(); return _ir.apply(this, arguments); };
+  }
+
+  /* 5. números do topo (abertos, sem resposta, maior espera): contam todos os atendimentos do sistema escolhido,
+        mesmo com um filtro ligado; quando o filtro esconde algum, aparece quantos estão na lista */
+  if (typeof metricas === 'function') {
+    const _mt = metricas;
+    const EXTRAS = { fila: 'todas', canal: 'todos', q: '', meus: false, risco: false, at: '', sla: false, pa: false };
+    metricas = function (l) {
+      let tudo = null;
+      fx(() => { const f = C.f, g = { ...f }; Object.assign(f, EXTRAS); try { tudo = filtrar(itens(), true); } finally { Object.assign(f, g); } });
+      if (!Array.isArray(tudo) || tudo.length <= (l || []).length) return _mt.apply(this, arguments);
+      const ab = x => x.filter(i => i.etapa !== 'fim').length, nl = ab(l || []), nt = ab(tudo);
+      const h = _mt.call(this, tudo);
+      return nl === nt ? h : h.replace(/<\/div>$/, `</div><p class="rv23-ml">${nl} de ${nt} abertos aparecem na lista por causa do filtro ligado.</p>`);
+    };
+  }
+
   const st = D.createElement('style'); st.id = 'rv23-css';
   st.textContent = `.rv23-f{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 2px;padding:7px 9px;border-radius:10px;background:var(--warn-s);border:1px solid color-mix(in srgb,var(--warn) 30%,transparent)}
 .rv23-fl{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--warn)}
 .rv23-c{display:inline-flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 9px;font-size:12.5px;font-weight:600}
 .rv23-c button{display:grid;place-items:center;width:20px;height:20px;border:0;border-radius:50%;background:none;color:var(--mut)}.rv23-c button:hover{background:var(--hover);color:var(--bad)}
+.rv23-ml{margin:6px 2px 0;font-size:12px;color:var(--warn);font-weight:600}
 .rv23-lp{margin-left:auto;border:0;background:none;color:var(--pri);font-size:12.5px;font-weight:600;padding:2px 4px}.rv23-lp:hover{text-decoration:underline}
 @media (max-width:700px){#cp .cp-t{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}#cp .cp-t::-webkit-scrollbar{display:none}#cp .cp-t>*{flex:none}}`;
   D.head.appendChild(st);

@@ -84,7 +84,8 @@
   }
 
   function ir(s) {
-    C.f.sis = s; if (s !== 'todos') Object.assign(C.f, { fila: 'todas', canal: 'todos', meus: false, at: '' }); salvar();
+    // escolher um sistema (ou a Caixa de entrada) mostra todos os atendimentos dele: solta os filtros que vêm de outras telas (Clientes em risco, só os meus, prazo...)
+    C.f.sis = s; Object.assign(C.f, { fila: 'todas', canal: 'todos', q: '', meus: false, risco: false, at: '', sla: false, pa: false }); salvar();
     const quer = s === 'pay' ? 'npay' : (C.view === 'kanban' ? 'kanban' : 'inbox');
     if (s !== 'pay' && C.f.canal === 'npay') C.f.canal = 'todos';
     if (C.view !== quer) { if (typeof W.crmIr === 'function') W.crmIr(quer); else { C.view = quer; fx(() => localStorage.setItem('crmnx:v', quer)); desenhar(); } }
@@ -158,7 +159,7 @@
       g.innerHTML = SIS.filter(([k]) => k !== 'todos' && n[k]).map(([k, nome, cor]) => `<button type="button" data-ss23n="${k}" class="${naLista && k === s ? 'on' : ''}" style="--sc:${cor}"><i></i><span>${e2(nome)}</span>${n[k].esp ? `<span class="n r" title="Esperando resposta">${n[k].esp}</span>` : n[k].ab ? `<span class="n">${n[k].ab}</span>` : ''}</button>`).join('');
       cx.insertAdjacentElement('afterend', g);
       $$q('[data-ss23n]', g).forEach(b => b.onclick = () => { $q('#nav') && $q('#nav').classList.remove('aberto'); ir(b.dataset.ss23n); });
-      cx.addEventListener('click', () => { if (sisAtual() !== 'todos') { C.f.sis = 'todos'; salvar(); } }, true);
+      cx.addEventListener('click', () => { C.f.sis = 'todos'; Object.assign(C.f, { fila: 'todas', canal: 'todos', q: '', meus: false, risco: false, at: '', sla: false, pa: false }); salvar(); }, true);
     });
     return r;
   };
