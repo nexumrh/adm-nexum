@@ -58,10 +58,25 @@
     return r.filter(i => sisDe(i) === s);
   };
 
+  /* roda com os outros filtros da lista desligados (fila, canal, busca, só os meus...): os números de cada sistema são os de verdade */
+  function semFiltros(fn, manter) {
+    const f = C.f, guard = { ...f }; semSis = true;
+    Object.assign(f, { fila: 'todas', canal: 'todos', q: '', meus: false, risco: false, at: '', sla: false, pa: false, etapa: 'abertos' }, manter || {});
+    try { return fn(); } finally { Object.keys(f).forEach(k => { if (!(k in guard)) delete f[k]; }); Object.assign(f, guard); semSis = false; }
+  }
+  /* filtros da lista que estão escondendo atendimentos do sistema escolhido */
+  function escondidos() {
+    const s = sisAtual(); if (s === 'todos' || s === 'pay') return 0;
+    let total = 0; try { total = semFiltros(() => filtrar(itens(), false), { etapa: C.f.etapa }).filter(i => sisDe(i) === s).length; } catch (e) { eng(e); }
+    let vis = 0; try { vis = filtrar(itens(), false).length; } catch (e) { eng(e); }
+    return Math.max(0, total - vis);
+  }
+  const limparFiltros = () => { Object.assign(C.f, { fila: 'todas', canal: 'todos', q: '', meus: false, risco: false, at: '', sla: false, pa: false }); salvar(); desenhar(); };
+
   /* números de cada sistema (abertos e esperando resposta) */
   function contas() {
     const out = {}; SIS.forEach(([k]) => { out[k] = { ab: 0, esp: 0 }; });
-    let base = []; semSis = true; try { const f = C.f, et = f.etapa, q = f.q; f.etapa = 'abertos'; f.q = ''; try { base = filtrar(itens(), false); } finally { f.etapa = et; f.q = q; } } catch (e) { eng(e); } finally { semSis = false; }
+    let base = []; try { base = semFiltros(() => filtrar(itens(), false)); } catch (e) { eng(e); }
     base.forEach(i => { const k = sisDe(i); if (!out[k]) return; out[k].ab++; out.todos.ab++; if (i.ultimaDe === 'cliente') { out[k].esp++; out.todos.esp++; } });
     try { const np = (typeof NP !== 'undefined' && Array.isArray(NP.lista)) ? NP.lista : []; out.pay.ab = np.filter(c => c.status !== 'ENCERRADO').length; out.pay.esp = +C.npayN || 0; } catch (e) { eng(e); }
     if (!podePay()) delete out.pay;
@@ -69,7 +84,7 @@
   }
 
   function ir(s) {
-    C.f.sis = s; salvar();
+    C.f.sis = s; if (s !== 'todos') Object.assign(C.f, { fila: 'todas', canal: 'todos', meus: false, at: '' }); salvar();
     const quer = s === 'pay' ? 'npay' : (C.view === 'kanban' ? 'kanban' : 'inbox');
     if (s !== 'pay' && C.f.canal === 'npay') C.f.canal = 'todos';
     if (C.view !== quer) { if (typeof W.crmIr === 'function') W.crmIr(quer); else { C.view = quer; fx(() => localStorage.setItem('crmnx:v', quer)); desenhar(); } }
@@ -100,7 +115,12 @@
       if (s !== 'todos') { const t = $q('h2', h); if (t) { const tn = [...t.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()); if (tn) tn.textContent = tn.textContent.trim() === 'Atendimentos' ? inf[1] : `${tn.textContent.trim()} · ${inf[1]}`; } }
       // etiqueta do sistema em cada atendimento (só quando estão todos juntos)
       if (s === 'todos') $$q('.lst-b [data-it]', el).forEach(d => { const i = itens().find(x => x.key === d.dataset.it), k = sisDe(i); if (!k) return; const l3 = $q('.l3', d) || $q('.tx', d); if (!l3 || $q('.ss23-t', l3)) return; l3.insertAdjacentHTML('afterbegin', `<span class="ss23-t" style="--sc:${INFO[k][2]}">${SV(IC[k])}${e2(INFO[k][1])}</span>`); });
-      const vz = $q('.lst-b .vazio div', el); if (vz && s !== 'todos' && /Nenhum atendimento aqui/.test(vz.textContent)) vz.textContent = `Nenhum atendimento aberto do ${inf[1]}.`;
+      const vz = $q('.lst-b .vazio div', el);
+      if (vz && s !== 'todos') {
+        const n = escondidos();
+        if (n) { vz.innerHTML = `${n === 1 ? 'Há 1 atendimento' : `Há ${n} atendimentos`} do ${e2(inf[1])} escondido${n === 1 ? '' : 's'} por outro filtro da lista.<br><button type="button" class="btn sm ss23-lf" style="margin-top:10px">Mostrar todos do ${e2(inf[1])}</button>`; const b = $q('.ss23-lf', vz); if (b) b.onclick = limparFiltros; }
+        else if (/Nenhum atendimento aqui/.test(vz.textContent)) vz.textContent = `Nenhum atendimento aberto do ${inf[1]}.`;
+      }
     });
     return r;
   };
@@ -156,7 +176,7 @@
   /* resumo por sistema */
   function resumo() {
     const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
-    let todos = []; semSis = true; try { const f = C.f, q = f.q; f.q = ''; try { todos = filtrar(itens(), true); } finally { f.q = q; } } catch (e) { eng(e); } finally { semSis = false; }
+    let todos = []; try { todos = semFiltros(() => filtrar(itens(), true)); } catch (e) { eng(e); }
     const card = k => {
       const inf = INFO[k];
       if (k === 'pay') { const np = (typeof NP !== 'undefined' && Array.isArray(NP.lista)) ? NP.lista : [], ab = np.filter(c => c.status !== 'ENCERRADO');
@@ -191,5 +211,6 @@
 .ss23-kn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ss23-kn div{background:var(--soft);border-radius:9px;padding:7px 8px}.ss23-kn b{display:block;font-size:17px}.ss23-kn b.bad{color:var(--bad)}.ss23-kn b.warn{color:var(--warn)}.ss23-kn span{font-size:11.5px;color:var(--mut)}
 .ss23-k .hint{margin:0;font-size:12.5px}.ss23-k .btn{align-self:flex-start}`;
   D.head.appendChild(st);
+  fx(() => { const s = sisAtual(); if (s !== 'todos' && s !== 'wa' && C.f.fila === 'triagem') { C.f.fila = 'todas'; salvar(); } });
   fx(() => { if (typeof desenhar === 'function' && C.user) desenhar(); });
 })();
