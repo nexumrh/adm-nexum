@@ -436,6 +436,9 @@ html[data-theme="dark"] #view.apd22 .apd-score.warn{color:var(--warn)}
     novid(el) { qa('section.panel > article', el).forEach((a) => a.classList.add('apd-art')); }
   };
 
+  /* 23/12: outras telas podem entrar no mesmo visual por um arquivo à parte (painel-telas-modais-23dez.js) */
+  window.APD22 = { LIG, CFG, GRUPO, POR_TELA, I, svg, vestirKpis, q, qa, E };
+
   function vestir(el, v) {
     const c = CFG[v]; if (!c) return;
     const h = faixa(el, v, c);
