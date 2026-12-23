@@ -23,3 +23,4 @@ for (let k = 0; k < n; k++) {
 log.forEach(l => console.log(JSON.stringify(l)));
 console.log('itens com erro:', nErr);
 await b.close();
+process.exit(0);

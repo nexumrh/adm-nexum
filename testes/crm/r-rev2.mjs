@@ -59,3 +59,4 @@ ok(/risco/i.test(vis), 'filtro "Clientes em risco" aparece no alto da lista', vi
 await p.evaluate(() => { C.f.risco = false; desenhar(); });
 R.forEach(x => console.log(x)); console.log('FALHAS:', R.filter(x => x.startsWith('FALHA')).length);
 await b.close();
+process.exit(0);

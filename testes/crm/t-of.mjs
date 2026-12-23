@@ -40,3 +40,4 @@ ok('empresa no maior plano não tem upgrade', await p.evaluate(() => !document.q
 const e = erros.filter(x => !/404|Failed/.test(x)); ok('sem erro', !e.length && !(await p.evaluate(() => (window.__engs || []).length)), e.join('|') + JSON.stringify(await p.evaluate(() => window.__engs)));
 await b.close();
 console.log(R.filter(x => x.startsWith('FALHA')).length + ' falhas de ' + R.length);
+process.exit(0);

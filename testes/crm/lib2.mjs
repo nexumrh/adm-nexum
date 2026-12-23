@@ -18,6 +18,8 @@ const extra = `
 export async function abrir({ w = 1366, h = 768, url = 'crm.html', user, semRegrasImg, antes = '' } = {}) {
   const b = await puppeteer.launch({ headless: true, executablePath: CHROME, args: ['--no-sandbox', '--disable-gpu', '--font-render-hinting=none', ...(CHROME === '/tmp/chromium' ? ['--single-process', '--no-zygote'] : [])] });
   const p = await b.newPage(); await p.setViewport({ width: w, height: h });
+  // abas novas (window.open, links com target=_blank) não saem para a internet: fecham na hora
+  b.on('targetcreated', async t => { try { if (t.type() === 'page') { const np = await t.page(); if (np && np !== p) await np.close(); } } catch (e) {} });
   const erros = [];
   p.on('pageerror', e => erros.push('pageerror: ' + e.message));
   p.on('console', m => { if (m.type() === 'error') erros.push('console: ' + m.text()); });

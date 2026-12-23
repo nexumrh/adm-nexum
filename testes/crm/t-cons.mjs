@@ -19,3 +19,4 @@ await p.evaluate(() => document.querySelector('[data-vw="kanban"]').click()); aw
 ok('menu parado ao abrir o Kanban', Math.abs((await p.evaluate(() => document.querySelector('#nav').scrollTop)) - s0) < 40, s0 + ' -> ' + await p.evaluate(() => document.querySelector('#nav').scrollTop));
 const e = erros.filter(x => !/404|Failed/.test(x)); ok('sem erro', !e.length && !(await p.evaluate(() => (window.__engs || []).length)), e.join('|'));
 await b.close(); console.log(R.filter(x => x.startsWith('FALHA')).length + ' falhas de ' + R.length);
+process.exit(0);

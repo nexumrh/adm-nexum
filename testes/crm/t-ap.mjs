@@ -107,3 +107,4 @@ delete process.env.NOVAP;
   ok('celular: sem erro', !erros.filter(x => !/404|Failed/.test(x)).length);
   await b.close(); }
 console.log(R.join('\n')); console.log(R.filter(x => x.startsWith('FALHA')).length + ' falhas de ' + R.length);
+process.exit(0);

@@ -50,3 +50,4 @@ await p.screenshot({ path: `shots/rev-kanban${sfx}.png` });
 [e0, g0] = await marca(); await p.evaluate(() => crmIr('npay')); await espera(800); ne = await errDesde(e0, g0); ok(!ne.length, 'Atendimento NEXUM PAY abre', ne.join('').slice(0, 200));
 R.forEach(x => console.log(x)); console.log('FALHAS:', R.filter(x => x.startsWith('FALHA')).length);
 await b.close();
+process.exit(0);

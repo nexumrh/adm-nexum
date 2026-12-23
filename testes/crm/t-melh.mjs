@@ -56,3 +56,4 @@ const e = erros.filter(x => !/404|Failed/.test(x)); ok('sem erro', !e.length && 
 await b.close();
 { const { b, p } = await abrir({ user: U, w: 390, h: 844 }); await p.evaluate(() => abrirEsfriando()); await espera(600); await shot(p, '10-cel-esfriando'); await p.evaluate(() => { fechar(); crmConfiguracoes(); }); await espera(500); await shot(p, '11-cel-config'); await b.close(); }
 console.log(R.filter(x => x.startsWith('FALHA')).length + ' falhas de ' + R.length);
+process.exit(0);
