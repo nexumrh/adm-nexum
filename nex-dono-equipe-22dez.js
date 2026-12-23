@@ -180,6 +180,7 @@
   let MODO = 'acomp', RASC = null;
   VIEWS.treino = el => {
     cab('Treinamento', 'Trilha obrigatória com prova para quem entra na equipe. Quem precisa e ainda não passou usa só o Treinamento, o Ponto e o Meu contrato no NEX. Ao passar, o resto do NEX abre na hora e sai o certificado.');
+    window.NEXD_EQUIPE.editor = null;
     if (MODO === 'editar') return editor(el);
     const t = trilhaAtual();
     const lin = D.pessoas.map(p => { const k = B.ch(p.email), c = cadDe(p.email) || {}, tr = D.treino[k], prec = Q.precisaTreino(D.trilha, k, c); return { p, k, c, tr, prec }; });
@@ -195,6 +196,7 @@
             <td>${tr ? (tr.status === 'aprovado' ? `<span class="pill ok">Aprovado</span><div class="un">${+tr.acertos || 0} de ${+tr.total || 0} · ${esc(quando(tr.em))}</div>` : `<span class="pill bad">Não passou</span><div class="un">${+tr.acertos || 0} de ${+tr.total || 0} · ${+tr.tentativas || 1} tentativa(s)</div>`) : '<span class="un">não fez</span>'}</td>
             <td class="n" style="white-space:nowrap">${x.prec ? `<button class="btn sec sm" data-tdi="${esc(x.k)}">Dispensar</button>` : `<button class="btn sec sm" data-tex="${esc(x.k)}">Exigir</button>`} ${tr ? `<button class="btn sec sm" data-trf="${esc(x.k)}">Pedir para refazer</button>` : ''} ${Q.aprovado(tr) ? `<button class="btn sec sm" data-tce="${esc(x.k)}">${ic('cert', 14)}Certificado</button>` : ''}</td></tr>`; }).join('') || '<tr><td colspan="4" class="vazio">Ninguém na equipe ainda.</td></tr>'}</tbody></table></div></section>`);
     const ab = m => { RASC = m; MODO = 'editar'; VIEWS.treino(el); };
+    window.NEXD_EQUIPE.abrirEditor = () => ab(t ? JSON.parse(JSON.stringify(t)) : { titulo: 'Treinamento da equipe NEXUM', intro: '', modulos: [], perguntas: [], minimo: 1, exigir: 'novos', ativa: false });
     const nv = { titulo: '', intro: '', modulos: [{ titulo: '', texto: '', video: '' }], perguntas: [{ p: '', op: ['', ''], c: 0 }], minimo: 1, exigir: 'novos', ativa: false };
     if ($('#tqMod', el)) $('#tqMod', el).onclick = () => ab(JSON.parse(JSON.stringify(MODELO)));
     if ($('#tqNova', el)) $('#tqNova', el).onclick = () => ab(nv);
@@ -224,6 +226,8 @@
       modulos: $$('[data-mi]', el).map(d => ({ titulo: $('[data-mt]', d).value.trim().slice(0, 80), texto: $('[data-mtx]', d).value.trim().slice(0, 3000), video: $('[data-mv]', d).value.trim().slice(0, 300) })),
       perguntas: $$('[data-qi]', el).map(d => { const op = [0, 1, 2, 3].map(j => $(`[data-qo="${j}"]`, d).value.trim().slice(0, 120)), sel = $$('[data-qc]', d).find(r => r.checked); return { p: $('[data-qp]', d).value.trim().slice(0, 200), op, c: sel ? +sel.dataset.qc : -1 }; }) });
     const re = () => { RASC = lerTudo(); editor(el); };
+    // para outros arquivos acrescentarem módulos sem perder o que já foi digitado (ex.: nex-dono-videos-23dez.js)
+    window.NEXD_EQUIPE.editor = { ler: lerTudo, por: o => { RASC = o; editor(el); } };
     $('#teMA', el).onclick = () => { const o = lerTudo(); if (o.modulos.length >= 20) return toast('No máximo 20 módulos.', true); o.modulos.push({ titulo: '', texto: '', video: '' }); RASC = o; editor(el); };
     $('#teQA', el).onclick = () => { const o = lerTudo(); if (o.perguntas.length >= Q.MAXP) return toast(`No máximo ${Q.MAXP} perguntas.`, true); o.perguntas.push({ p: '', op: ['', '', '', ''], c: 0 }); RASC = o; editor(el); };
     $$('[data-mx]', el).forEach(b => b.onclick = () => { b.closest('[data-mi]').remove(); re(); });
