@@ -16,7 +16,7 @@ const extra = `
   S0['suporte/2610284625'].docsCrm = [{ tipo: 'termos', nome: 'Termos de uso (NEXUM RH)', como: 'link', em: new Date(Date.now() - 864e5).toISOString(), por: 'Ana Souza' }];
 `;
 export async function abrir({ w = 1366, h = 768, url = 'crm.html', user, semRegrasImg, antes = '' } = {}) {
-  const b = await puppeteer.launch({ headless: true, executablePath: CHROME, args: ['--no-sandbox', '--disable-gpu','--single-process','--no-zygote','--font-render-hinting=none'] });
+  const b = await puppeteer.launch({ headless: true, executablePath: CHROME, args: ['--no-sandbox', '--disable-gpu', '--font-render-hinting=none', ...(CHROME === '/tmp/chromium' ? ['--single-process', '--no-zygote'] : [])] });
   const p = await b.newPage(); await p.setViewport({ width: w, height: h });
   const erros = [];
   p.on('pageerror', e => erros.push('pageerror: ' + e.message));
