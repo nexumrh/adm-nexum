@@ -1,0 +1,116 @@
+# Publica o adm.nexumdp.com.br e, antes, checa o CRM (crm.html).
+# - Só roda os testes do CRM quando algum arquivo do CRM mudou desde a última versão aprovada (tag crm-ok).
+# - Se os testes passam: publica tudo e move a tag crm-ok.
+# - Se falham: publica as outras telas normalmente, mas o CRM volta aos arquivos da tag crm-ok
+#   (a versão que passou por último) e esta execução fica vermelha. Detalhes em testes/crm/LEIA-ME.md.
+# Enquanto a página não estiver em Settings > Pages > Source: GitHub Actions, a publicação segue pelo modo antigo
+# e este fluxo só checa e avisa.
+name: Publicar (com checagem do CRM)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: publicar-pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: O CRM mudou desde a última versão aprovada?
+        id: mudou
+        run: |
+          git fetch -q --tags --force origin
+          if git rev-parse -q --verify refs/tags/crm-ok >/dev/null; then
+            BASE=crm-ok
+            ARQS=$(git diff --name-only crm-ok HEAD | grep -E '^(crm[^/]*\.(html|js|css)|testes/crm/)' || true)
+            # scripts locais que o crm.html carrega (mesmo sem "crm" no nome)
+            for s in $(grep -oE 'src="[^"?:]+\.js' crm.html | sed 's/src="//' | sort -u); do
+              git diff --quiet crm-ok HEAD -- "$s" 2>/dev/null || ARQS="$ARQS $s"
+            done
+          else
+            BASE=""; ARQS="primeira execução"
+          fi
+          if [ -n "$(echo $ARQS | tr -d ' ')" ]; then echo "sim=1" >> $GITHUB_OUTPUT; else echo "sim=0" >> $GITHUB_OUTPUT; fi
+          echo "base=$BASE" >> $GITHUB_OUTPUT
+          echo "Arquivos do CRM mudados: ${ARQS:-nenhum}"
+
+      - name: Modo de publicação da página
+        id: modo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          T=$(gh api repos/${{ github.repository }}/pages --jq .build_type 2>/dev/null || echo "?")
+          echo "tipo=$T" >> $GITHUB_OUTPUT
+          echo "Pages build_type: $T"
+
+      - uses: actions/setup-node@v4
+        if: steps.mudou.outputs.sim == '1'
+        with:
+          node-version: 20
+
+      - name: Testes do CRM (dados simulados)
+        id: testes
+        if: steps.mudou.outputs.sim == '1'
+        continue-on-error: true
+        working-directory: testes/crm
+        env:
+          CHROME: /usr/bin/google-chrome
+        run: |
+          npm ci --no-audit --no-fund
+          node rodar.mjs 2>&1 | tee resultado.txt
+          exit ${PIPESTATUS[0]}
+
+      - name: Resumo
+        if: steps.mudou.outputs.sim == '1'
+        run: |
+          { echo "## Checagem do CRM"; echo '```'; cat testes/crm/resultado.txt 2>/dev/null | tail -60; echo '```'; } >> $GITHUB_STEP_SUMMARY
+
+      - name: Testes passaram, marcar esta versão do CRM como aprovada
+        if: steps.mudou.outputs.sim == '1' && steps.testes.outcome == 'success'
+        run: |
+          git tag -f crm-ok HEAD
+          git push -f origin refs/tags/crm-ok
+
+      - name: Testes falharam, publicar o CRM da última versão aprovada
+        if: steps.mudou.outputs.sim == '1' && steps.testes.outcome != 'success' && steps.mudou.outputs.base != '' && steps.modo.outputs.tipo == 'workflow'
+        run: |
+          for f in $(git ls-tree --name-only crm-ok | grep -E '^crm[^/]*\.(html|js|css)$'); do git checkout crm-ok -- "$f"; done
+          echo "O CRM ficou na versão $(git rev-parse --short crm-ok); as outras telas foram publicadas." >> $GITHUB_STEP_SUMMARY
+
+      - name: Montar o site
+        if: steps.modo.outputs.tipo == 'workflow'
+        run: |
+          mkdir -p ../_site
+          rsync -a --exclude='.git' --exclude='.github' --exclude='testes' ./ ../_site/
+          mv ../_site ./_site
+
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.modo.outputs.tipo == 'workflow'
+        with:
+          path: _site
+
+      - name: Publicar
+        if: steps.modo.outputs.tipo == 'workflow'
+        uses: actions/deploy-pages@v4
+
+      - name: Avisar falha do CRM
+        if: steps.mudou.outputs.sim == '1' && steps.testes.outcome != 'success'
+        run: |
+          echo "::error::A checagem do CRM falhou. Veja o resumo desta execução."
+          exit 1

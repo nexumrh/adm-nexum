@@ -1,0 +1,51 @@
+(function () {
+  const now = Date.now(), iso = m => new Date(now - m * 60000).toISOString(), dia = d => new Date(now + d * 864e5).toISOString().slice(0, 10);
+  const S = {};
+  S['plataforma/equipe'] = { membros: { 'ana@nexum.com': { nome: 'Ana Souza', papel: 'comercial', ativo: true }, 'bruno@nexum.com': { nome: 'Bruno Lima', papel: 'suporte', ativo: true } } };
+  S['plataforma/waWebStatus'] = { status: 'conectado', vivoEm: iso(0), numero: '5545999990000', versao: '1.7' };
+  S['plataforma/whatsapp'] = { ativo: false };
+  S['plataforma/publico'] = { asaasUrl: 'https://conector.exemplo.dev', payUrl: '' };
+  S['plataforma/crm'] = { robo: {}, filas: {}, atalhos: [{ atalho: 'pix', titulo: 'Chave PIX', texto: 'Nossa chave PIX é o CNPJ.' }], followup: { ativo: true }, sla: { min: 30 } };
+  S['plataforma/presenca'] = { 'u-ana': { nome: 'Ana Souza', email: 'ana@nexum.com', papel: 'comercial', status: 'disponivel', vivoEm: iso(0), vendo: 'sp:2610284625' } };
+  S['plataforma/saude'] = { em: iso(60), esfriando: ['t2'], empresas: { t1: { nome: 'Studio Lima', s: 82, nivel: 'ok', f: ['Ponto usado todos os dias'] }, t2: { nome: 'Padaria Sol', s: 28, nivel: 'risco', f: ['Ponto pelo celular pouco usado'], telefone: '45988887777', desde: iso(60 * 24 * 5) }, t3: { nome: 'Mercado Bom Preço', s: 61, nivel: 'ok', f: [] } } };
+  S['plataforma/suporte'] = { lista: [] };
+  S['tenants/t1'] = { nome: 'Studio Lima', plano: 'essencial', telefone: '45999991111', email: 'contato@studiolima.com.br', responsavel: 'Carla Mendes', cnpj: '15.030.030/0001-18', expiraTs: { __ts: now + 13 * 864e5 }, criadoEm: iso(60 * 24 * 300) };
+  S['tenants/t2'] = { nome: 'Padaria Sol', plano: 'profissional', telefone: '45988887777', email: 'dono@padariasol.com', responsavel: 'João Sol', expiraTs: { __ts: now + 41 * 864e5 }, cobrancaAberta: { id: 'c9', valor: 299, vencimento: dia(-6), em: iso(60 * 24 * 10) }, criadoEm: iso(60 * 24 * 200) };
+  S['tenants/t3'] = { nome: 'Mercado Bom Preço', plano: 'empresa', recrutamento: true, telefone: '45977776666', email: 'rh@bompreco.com', responsavel: 'Marta Preço', expiraTs: { __ts: now + 26 * 864e5 }, criadoEm: iso(60 * 24 * 90) };
+  S['tenants/t4'] = { nome: 'Oficina Teste', plano: 'essencial', trial: true, telefone: '45966665555', expiraTs: { __ts: now + 4 * 864e5 }, criadoEm: iso(60 * 24 * 11) };
+  // suporte: o cliente escreveu, o assistente respondeu por último (antes contava 0 sem resposta)
+  S['suporte/2610284625'] = { protocolo: '2610284625', nome: 'Carla Mendes', empresa: 'Studio Lima', tid: 't1', email: 'contato@studiolima.com.br', origem: 'rh', status: 'analise', atualizadoEm: iso(42), criadoEm: iso(50), naoLidoDono: true,
+    msgs: [{ id: 'a', de: 'rh', t: 'Paguei e não liberou', em: iso(45) }, { id: 'b', de: 'bot', t: 'Vou conferir agora no banco os seus pagamentos em aberto...', em: iso(44) }, { id: 'c', de: 'bot', t: 'Pronto! Chamei um atendente da NEXUM.', em: iso(42) }] };
+  S['suporte/2610280001'] = { protocolo: '2610280001', nome: 'Carla', empresa: 'Studio Lima', tid: 't1', origem: 'rh', status: 'analise', atualizadoEm: iso(300), criadoEm: iso(400), atendente: 'Wevellen', atendenteEmail: 'wevellenerrera21@gmail.com',
+    msgs: [{ id: 'a', de: 'rh', t: 'Como gerar o contrato de trabalho?', em: iso(400) }, { id: 'b', de: 'dono', t: 'Em Documentos > Contratos.', em: iso(300), por: 'Wevellen' }] };
+  S['wa_conversas/n_5545988887777'] = { numero: '5545988887777', nome: 'João Sol', empresa: 'Padaria Sol', tid: 't2', coluna: 'atend', fila: 'atend', etapa: 'fila', ultimaMsg: 'Recebi a cobrança, pode mandar o PIX?', ultimaDe: 'cliente', ultimaDoCliente: iso(75), naoLidas: 2, atualizadoEm: iso(75), criadoEm: iso(60 * 24 * 3) };
+  S['wa_conversas/n_5545911112222'] = { numero: '5545911112222', nome: 'Rafael Lead', empresa: 'Auto Peças Rafa', leadId: 'l2', coluna: 'vendas', fila: 'vendas', etapa: 'fila', ultimaMsg: 'Qual o preço do plano Profissional?', ultimaDe: 'cliente', ultimaDoCliente: iso(12), naoLidas: 1, atualizadoEm: iso(12), criadoEm: iso(60 * 24 * 2), atendente: 'Ana Souza', atendenteEmail: 'ana@nexum.com', proxAcao: { quando: iso(60), nota: 'Mandar a proposta do Profissional' } };
+  S['wa_conversas/n_5545933334444'] = { numero: '5545933334444', nome: 'Mercado Bom Preço', tid: 't3', coluna: 'rh', fila: 'rh', etapa: 'fila', ultimaMsg: 'Vou te transferir para Suporte do RH.', ultimaDe: 'bot', ultimaDoCliente: iso(20), naoLidas: 1, atualizadoEm: iso(19), criadoEm: iso(30) };
+  S['wa_conversas/n_5545955556666'] = { numero: '5545955556666', nome: 'Paula Novo', coluna: 'ia', etapa: 'menu', ultimaMsg: 'Oi', ultimaDe: 'cliente', naoLidas: 1, atualizadoEm: iso(3), criadoEm: iso(3) };
+  S['wa_conversas/n_5545955556666/msgs/m1'] = { de: 'cliente', t: 'Oi', em: iso(3) };
+  S['wa_conversas/n_5545911112222/msgs/m1'] = { de: 'cliente', t: 'Qual o preço do plano Profissional?', em: iso(12) };
+  S['leads/l1'] = { nome: 'Beatriz Site', whatsapp: '45944443333', empresa: 'Clínica Bem', funcionarios: 12, plano: 'profissional', status: 'novo', origem: 'site', em: iso(60 * 5), resumo: 'Quer saber o preço' };
+  S['leads/l2'] = { nome: 'Rafael Lead', whatsapp: '45911112222', empresa: 'Auto Peças Rafa', funcionarios: 8, status: 'contato', origem: 'site', em: iso(60 * 24 * 2), resumo: 'proposta' };
+  S['leads/l3'] = { nome: 'Lucas Perdido', whatsapp: '45922221111', empresa: 'Loja Lucas', status: 'perdido', motivoPerda: 'Achou caro', perdidoEm: iso(60 * 24 * 40), reativarEm: dia(-1), em: iso(60 * 24 * 45) };
+  S['leads/l4'] = { nome: 'Gabi Ganho', whatsapp: '45900001111', empresa: 'Gabi Modas', status: 'ganho', plano: 'essencial', ganhoEm: iso(60 * 24), vendedor: 'Ana Souza', vendedorEmail: 'ana@nexum.com', em: iso(60 * 24 * 9) };
+  S['retornos/r1'] = { uid: 'u-dono', email: 'wevellenerrera21@gmail.com', nome: 'Wevellen', empresa: 'Padaria Sol', tid: 't2', tel: '45988887777', quando: iso(30), nota: 'Ligar sobre a cobrança vencida', feito: false, criadoEm: iso(600), origemCrm: 'wa:n_5545988887777' };
+  S['retornos/r2'] = { uid: 'u-dono', email: 'wevellenerrera21@gmail.com', nome: 'Wevellen', empresa: 'Studio Lima', tid: 't1', quando: new Date(now + 3 * 3600e3).toISOString(), nota: 'Confirmar renovação', feito: false, criadoEm: iso(600) };
+  S['logEquipe/g1'] = { uid: 'u-ana', email: 'ana@nexum.com', nome: 'Ana Souza', papel: 'comercial', acao: 'crm-resp', txt: 'Primeira resposta em 4 min: Rafael', min: 4, primeira: true, em: iso(100) };
+  S['wa_fila/f1'] = { conv: 'n_5545988887777', texto: 'Segue o PIX da mensalidade.', msg: 'x', por: 'wevellenerrera21@gmail.com', em: iso(2) };
+  S['falhas/f1'] = { tid: 't2', motivo: 'regras', em: iso(60 * 5), empresa: 'Padaria Sol' };
+  S['falhas/f2'] = { tid: 't2', motivo: 'regras', em: iso(60 * 30) };
+  S['errosTela/e1'] = { dia: new Date().toISOString().slice(0, 10), sistema: 'Portal', empresa: 'Padaria Sol', n: 3, msg: 'TypeError', ultimoEm: iso(30) };
+  S['tenants/t2/colab/c1'] = { nome: 'Ana', status: 'ativo', portal: { ativo: true } };
+  S['tenants/t2/colab/c2'] = { nome: 'Beto', status: 'ativo' };
+  S['cancelamentos/t3'] = { tid: 't3', empresa: 'Mercado Bom Preço', motivo: 'Preço', status: 'pedido', em: iso(60 * 24) };
+  S['tenants/t5'] = { nome: 'Farmácia Vida', plano: 'essencial', telefone: '45955554444', responsavel: 'Rita Vida', expiraTs: { __ts: now - 20 * 864e5 }, criadoEm: iso(60 * 24 * 200) };
+  S['tenants/t6'] = { nome: 'Loja Nova Cell', plano: 'profissional', trial: true, telefone: '45944442222', responsavel: 'Igor Cell', expiraTs: { __ts: now + 9 * 864e5 }, criadoEm: iso(60 * 24 * 6), implantacao: { pct: 29, feitos: ['empresa', 'colab'], mudouEm: iso(60 * 24 * 6) } };
+  for (let k = 0; k < 9; k++) S['tenants/t4/colab/x' + k] = { nome: 'F' + k, status: 'ativo' };
+  S['tenants/t4/folhas/2026-11'] = { mes: '2026-11' };
+  S['tenants/t2/meta/config'] = { v: JSON.stringify({ empresa: { cnpj: '1', cidade: 'Foz' }, lojas: [{ nome: 'Centro' }] }) };
+  S['tenants/t2/ponto/p1'] = { em: iso(600) };
+  S['wa_conversas/n_5545911112222'].cadencia = { nome: 'Lead que parou de responder', inicio: iso(60 * 24 * 2), ativa: true, por: 'Ana Souza', porEmail: 'ana@nexum.com', passos: [{ dia: 1, texto: 'Oi, {nome}! Conseguiu ver a minha última mensagem?', st: 'pendente' }, { dia: 3, texto: 'Oi, {nome}! Quer uma demonstração?', st: 'pendente' }] };
+  S['propostasWeb/abc123abc123abc123abc123abc123abc123'] = { numero: 'PRP-20261220-AB12', empresa: 'Auto Peças Rafa', contato: 'Rafael Lead', plano: 'profissional', meses: 1, total: 299, mensal: 299, conv: 'wa:n_5545911112222', criadoPor: 'Ana Souza', criadoPorEmail: 'ana@nexum.com', criadoEm: iso(300), aberturas: 2, abertaEm: iso(200), ultimaAberturaEm: iso(30) };
+  S['tenants/t2'].cobrancaAberta.vencimento = dia(-12);
+  window.__SEED = S;
+})();

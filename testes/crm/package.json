@@ -1,0 +1,8 @@
+{
+  "name": "testes-crm",
+  "private": true,
+  "type": "module",
+  "description": "Checagem do CRM antes de publicar (ver LEIA-ME.md)",
+  "scripts": { "test": "node rodar.mjs" },
+  "dependencies": { "jspdf": "2.5.1", "puppeteer-core": "23.11.1" }
+}
