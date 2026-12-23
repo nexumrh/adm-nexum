@@ -66,6 +66,8 @@
     plano: { n: 'Trocar o plano', ic: 'troca', tipo: 'direto' },
     dados: { n: 'Corrigir dados da empresa', ic: 'lapis', tipo: 'direto' },
     excluir: { n: 'Excluir a empresa', ic: 'lixo', tipo: 'form' },
+    resetrh: { n: 'Resetar o sistema do RH (limpar versão antiga)', ic: 'pedido', tipo: 'direto' },
+    resetportal: { n: 'Resetar o Portal do Colaborador (limpar versão antiga)', ic: 'pedido', tipo: 'direto' },
     outro: { n: 'Outro pedido', ic: 'pedido', tipo: 'manual' },
     comissao: { n: 'Contestação de comissão (NEX)', ic: 'nex', tipo: 'nex' }
   };
@@ -91,6 +93,8 @@
       case 'renovar': return { txt: `Abre o formulário de renovação de ${t.nome}. Você confere o valor e a forma de pagamento e confirma. O pedido fica aprovado quando o pagamento for registrado.`, form: 'renovar' };
       case 'excluir': return { txt: `Abre a exclusão de ${t.nome}, que apaga todos os dados e pede o código da empresa para confirmar. O pedido fica aprovado quando a exclusão terminar.`, form: 'excluir' };
       case 'comissao': return { txt: 'Contestação de comissão: responda no NEX dono, em Contestados.', nex: true };
+      /* [23/12] pedido da Central de solução: limpar a versão antiga guardada no aparelho (o mesmo "Resetar" do CRM) */
+      case 'resetrh': case 'resetportal': { const q = a === 'resetrh' ? 'rh' : 'portal', nm = q === 'rh' ? 'O sistema do RH' : 'O Portal do Colaborador'; return { txt: `${nm} de ${t.nome} carrega a versão mais nova na próxima vez que cada pessoa abrir (ou em até 10 minutos, se já estiver aberto). Nenhum dado é apagado e ninguém precisa entrar de novo.`, dados: { ['resetSistema.' + q]: agoraISO(), ['resetSistema.' + q + 'Por']: 'Proprietária (pedido de ' + (x.nome || x.por || 'equipe') + ')' }, ok: 'Reset feito.' }; }
       default: return { txt: 'Faça o que o pedido diz e marque como feito.', manual: true };
     }
   }
