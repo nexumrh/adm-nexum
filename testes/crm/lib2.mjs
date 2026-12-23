@@ -4,7 +4,7 @@ import fs from 'fs'; import path from 'path';
 const T = path.dirname(fileURLToPath(import.meta.url)), RAIZ = process.env.RAIZ || path.resolve(T, '../..');
 const CHROME = process.env.CHROME || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/tmp/chromium'].find(f => fs.existsSync(f));
 const JSPDF = path.join(T, 'node_modules/jspdf/dist/jspdf.umd.min.js');
-fs.mkdirSync(path.join(T, 'shots'), { recursive: true });
+fs.mkdirSync(path.join(T, 'shots'), { recursive: true }); fs.mkdirSync(path.join(T, 'm2'), { recursive: true });
 const FAKE = fs.readFileSync(T + '/fake-firebase.js', 'utf8'), SEED = fs.readFileSync(T + '/seed.js', 'utf8');
 const PDF = Buffer.from('%PDF-1.4 teste').toString('base64');
 export const PEDIDOS = [];
