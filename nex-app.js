@@ -156,9 +156,13 @@
         var obs = new MutationObserver(function () { if (!document.body.contains(m)) { obs.disconnect(); parar(); } }); obs.observe(document.body, { childList: true });
         try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 640 } }, audio: false }); v.srcObject = stream; await v.play().catch(function () { }); }
         catch (e) { msg.textContent = 'Não consegui abrir a câmera. Libere a câmera para este site nas configurações do navegador.'; return; }
-        msg.textContent = 'Carregando o reconhecimento do rosto…';
-        try { await NEXROSTO.carregar(); msg.textContent = cad ? 'Centralize o rosto no círculo e toque em Cadastrar.' : 'Centralize o rosto no círculo e toque em Confirmar.'; $('#cB', m).disabled = false; }
-        catch (e) { msg.textContent = e.message; }
+        // 23/12: mensagem em português e botão Tentar de novo se o reconhecimento não carregar
+        var tentar = async function () {
+          msg.textContent = 'Carregando o reconhecimento do rosto, aguarde…';
+          try { await NEXROSTO.carregar(); msg.textContent = cad ? 'Centralize o rosto no círculo e toque em Cadastrar.' : 'Centralize o rosto no círculo e toque em Confirmar.'; $('#cB', m).disabled = false; }
+          catch (e) { msg.innerHTML = esc(e && e.nx ? e.message : 'Não foi possível carregar o reconhecimento do rosto.') + ' <button type="button" class="btn sec sm" id="cTn" style="margin-top:8px">Tentar de novo</button>'; $('#cTn', m).onclick = tentar; }
+        };
+        await tentar();
       });
     function parar() { if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; } }
     return fechar;

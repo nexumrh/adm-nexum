@@ -7,13 +7,30 @@
   'use strict';
   var BASE = 'nex-rosto/', pronto = null;
   var LIMITE = 0.5; // distância máxima para considerar a mesma pessoa (quanto menor, mais rígido)
-  function script(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { no(new Error('Não foi possível carregar o reconhecimento do rosto. Confira a internet.')); }; document.head.appendChild(s); }); }
+  function script(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = function () { no(erro('Não foi possível carregar o reconhecimento do rosto. Confira a internet e toque em Tentar de novo.')); }; document.head.appendChild(s); }); }
+  // erro com texto pronto para a pessoa (os outros viram uma mensagem em português)
+  function erro(t) { var e = new Error(t); e.nx = true; return e; }
+  // 23/12: escolhe e espera o motor de cálculo antes de usar o modelo. Sem isso, num navegador sem WebGL
+  // (aceleração de hardware desligada, placa bloqueada) a biblioteca tentava o 'wasm' sem esperar e dava erro em inglês.
+  // Ordem: WebGL (placa de vídeo), WASM (arquivos .wasm na pasta nex-rosto), CPU (mais lento, funciona em qualquer um).
+  // Só muda onde a conta é feita; o modelo, o limite e a comparação são os mesmos.
+  async function motor(f) {
+    var tf = f.tf; if (!tf || !tf.setBackend) return;
+    var ordem = ['webgl', 'wasm', 'cpu'];
+    for (var i = 0; i < ordem.length; i++) {
+      try { if (await tf.setBackend(ordem[i])) { await tf.ready(); return; } } catch (e) { console.warn('NEX rosto: motor ' + ordem[i] + ' indisponível', e); }
+    }
+    throw erro('Este navegador não conseguiu rodar o reconhecimento do rosto. Atualize o navegador ou use outro aparelho.');
+  }
   function carregar() {
     if (pronto) return pronto;
     pronto = (async function () {
       if (!window.faceapi) await script(BASE + 'face-api.js?v=1.7.15');
       var f = window.faceapi, m = BASE + 'modelo';
-      await Promise.all([f.nets.tinyFaceDetector.loadFromUri(m), f.nets.faceLandmark68Net.loadFromUri(m), f.nets.faceRecognitionNet.loadFromUri(m)]);
+      try {
+        await motor(f);
+        await Promise.all([f.nets.tinyFaceDetector.loadFromUri(m), f.nets.faceLandmark68Net.loadFromUri(m), f.nets.faceRecognitionNet.loadFromUri(m)]);
+      } catch (e) { if (e && e.nx) throw e; console.warn('NEX rosto:', e); throw erro('Não foi possível carregar o reconhecimento do rosto. Confira a internet e toque em Tentar de novo.'); }
       return f;
     })();
     pronto.catch(function () { pronto = null; });
@@ -21,12 +38,13 @@
   }
   // um rosto só, bem visível: devolve o descritor e a nota da detecção
   async function ler(fonte) {
-    var f = await carregar();
-    var todos = await f.detectAllFaces(fonte, new f.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 })).withFaceLandmarks().withFaceDescriptors();
-    if (!todos.length) throw new Error('Não achei um rosto. Fique de frente para a câmera, num lugar iluminado.');
-    if (todos.length > 1) throw new Error('Aparece mais de um rosto. Fique sozinho na frente da câmera.');
+    var f = await carregar(), todos;
+    try { todos = await f.detectAllFaces(fonte, new f.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 })).withFaceLandmarks().withFaceDescriptors(); }
+    catch (e) { console.warn('NEX rosto:', e); throw erro('Não foi possível ler o rosto agora. Toque no botão de novo; se continuar, recarregue a página.'); }
+    if (!todos.length) throw erro('Não achei um rosto. Fique de frente para a câmera, num lugar iluminado.');
+    if (todos.length > 1) throw erro('Aparece mais de um rosto. Fique sozinho na frente da câmera.');
     var d = todos[0], cx = d.detection.box, w = fonte.videoWidth || fonte.width || 1;
-    if (cx.width < w * 0.18) throw new Error('Chegue mais perto da câmera.');
+    if (cx.width < w * 0.18) throw erro('Chegue mais perto da câmera.');
     return { descritor: Array.prototype.map.call(d.descriptor, function (v) { return Math.round(v * 1e5) / 1e5; }), nota: Math.round(d.detection.score * 100) / 100 };
   }
   function distancia(a, b) {
@@ -37,7 +55,7 @@
   async function confirmar(fonte, cadastrado) {
     var a = await ler(fonte); await new Promise(function (r) { setTimeout(r, 500); }); var b = await ler(fonte);
     var dab = distancia(a.descritor, b.descritor);
-    if (dab > 0.45) throw new Error('A imagem mudou no meio da leitura. Fique parado e tente de novo.');
+    if (dab > 0.45) throw erro('A imagem mudou no meio da leitura. Fique parado e tente de novo.');
     var d = cadastrado ? Math.min(distancia(a.descritor, cadastrado), distancia(b.descritor, cadastrado)) : null;
     return { descritor: b.descritor, nota: b.nota, dist: d, ok: d == null ? null : d <= LIMITE };
   }

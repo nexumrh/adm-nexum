@@ -1,0 +1,2 @@
+Os arquivos tfjs-backend-wasm*.wasm vêm do pacote @tensorflow/tfjs-backend-wasm 4.22.0 (mesma versão do TensorFlow.js embutido no face-api.js).
+Licença: Apache License 2.0, Copyright Google LLC. https://www.apache.org/licenses/LICENSE-2.0
