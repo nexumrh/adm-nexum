@@ -566,15 +566,17 @@
     A.unsub.push(() => { u1(); u2(); STS.on = false; });
   }
   function situacaoSistema() {
-    const mon = STS.mon || {}, st = STS.st || {}, ch = mon.checks || [], caidos = ch.filter((c) => !c.ok);
+    const mon = STS.mon || {}, st = STS.st || {}, ch = mon.checks || [];
     const velho = !!mon.em && Date.now() - Date.parse(mon.em) > 30 * 60e3;
+    /* [23/12] com o Monitor parado, a falha da última verificação não é mais "agora": vira aviso de verificação atrasada */
+    const caidos = velho ? [] : ch.filter((c) => !c.ok), caidosAntes = velho ? ch.filter((c) => !c.ok).map((c) => c.nome).filter(Boolean) : [];
     const man = Object.entries(st.partes || {}).filter(([, v]) => ['fora', 'lento', 'manut'].includes(v));
     const abertas = (st.incidentes || []).filter((i) => !i.resolvidoEm);
     const nomes = [...new Set([...caidos.map((c) => c.nome), ...man.map(([k]) => NOME_PARTE[k] || k), ...abertas.flatMap((i) => (i.partes || []).map((k) => NOME_PARTE[k] || k))].filter(Boolean))];
     if (STS.mon == null && STS.st == null) return { n: 'nd', tit: 'Verificando o sistema…', sub: '' };
     if (caidos.length || man.some(([, v]) => v === 'fora') || abertas.some((i) => i.nivel === 'fora')) return { n: 'bad', tit: `Falha no sistema: ${nomes.join(', ') || 'uma parte fora do ar'}`, sub: 'Vários clientes podem chamar pelo mesmo motivo. Use a mensagem pronta e avise que já estamos resolvendo.', nomes, aviso: st.aviso };
     if (man.length || abertas.length) return { n: 'warn', tit: `Atenção: ${nomes.join(', ')}`, sub: man.some(([, v]) => v === 'manut') ? 'Manutenção avisada na página de status.' : 'Pode haver lentidão. Confira antes de investigar caso a caso.', nomes, aviso: st.aviso };
-    if (velho) return { n: 'warn', tit: 'Sem verificação recente do sistema', sub: `O monitor não verifica há ${tempo(minDe(mon.em))}. O status pode estar desatualizado: se vários clientes reclamarem da mesma coisa, avise a proprietária.`, nomes: [], aviso: st.aviso };
+    if (velho) return { n: 'warn', tit: 'Sem verificação recente do sistema', sub: `O monitor não verifica há ${tempo(minDe(mon.em))}.${caidosAntes.length ? ` Na última verificação, ${caidosAntes.join(', ')} estava com problema, mas pode já ter voltado.` : ''} Se vários clientes reclamarem da mesma coisa, avise a proprietária.`, nomes: [], aviso: st.aviso };
     if (st.aviso) return { n: 'warn', tit: 'Recado na página de status', sub: st.aviso, nomes: [] };
     return { n: 'ok', tit: 'Sistemas funcionando', sub: mon.em ? `Última verificação ${tempo(minDe(mon.em)) === 'agora' ? 'agora' : 'há ' + tempo(minDe(mon.em))}.` : 'Nenhuma falha registrada.', nomes: [] };
   }
