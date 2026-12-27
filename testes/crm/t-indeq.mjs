@@ -1,0 +1,24 @@
+// 27/12: indicação da equipe pelo NEX chega como lead e a situação do lead volta para a indicação (nexIndicacoes)
+import { abrir, espera } from './lib2.mjs';
+const R = []; const ok = (n, c, x = '') => { const l = `${c ? 'OK  ' : 'FALHA'} ${n} ${x}`; R.push(l); console.log(l); };
+const ANTES = `S0['leads/eq1'] = { nome: 'Paulo Lima', whatsapp: '45988887777', empresa: 'Mercado Sol', funcionarios: '12', resumo: 'Indicação de Ana Souza (equipe NEXUM). Interesse: DATACON.', plano: 'indefinido', status: 'novo', origem: 'equipe-nex', em: new Date().toISOString(), conversa: [] };
+  S0['nexIndicacoes/eq1'] = { email: 'ana@nexum.com', nome: 'Ana Souza', sistema: 'datacon', empresa: 'Mercado Sol', contato: 'Paulo Lima', whatsapp: '45988887777', status: 'nova', leadId: 'eq1', criadoEm: new Date().toISOString() };`;
+const { b, p, erros } = await abrir({ user: { email: 'wevellenerrera21@gmail.com', uid: 'dono' }, antes: ANTES });
+await espera(2500);
+ok('módulo carregou', await p.evaluate(() => !!window.crmIndicacaoEquipe));
+ok('lead da equipe tem a etiqueta Indicação da equipe', await p.evaluate(() => { const i = itens().find(x => x.key === 'ld:eq1'); return !!i && (i.tags || [])[0] === 'Indicação da equipe'; }));
+ok('lead do site não ganha a etiqueta', await p.evaluate(() => { const i = itens().find(x => x.key === 'ld:l1'); return !!i && !(i.tags || []).includes('Indicação da equipe'); }));
+ok('lead novo não muda a indicação', await p.evaluate(() => !(window.__writes || []).some(w => w.path === 'nexIndicacoes/eq1')));
+await p.evaluate(() => FB.db.doc('leads/eq1').update({ status: 'contato' })); await espera(5500);
+ok('Em contato vai para a indicação', await p.evaluate(async () => (await FB.db.doc('nexIndicacoes/eq1').get()).data().status === 'contato'));
+await p.evaluate(() => FB.db.doc('leads/eq1').update({ status: 'ganho', ganhoEm: '2026-12-27T12:00:00Z' })); await espera(5500);
+const d = await p.evaluate(async () => (await FB.db.doc('nexIndicacoes/eq1').get()).data());
+ok('Virou cliente vira Fechou, com a data', d.status === 'fechou' && d.fechouEm === '2026-12-27T12:00:00Z' && d.situacaoPor === 'CRM', JSON.stringify(d));
+ok('não grava bônus pelo CRM', !('bonus' in d) && !('bonusSt' in d));
+ok('não mexe nas indicações dos clientes', await p.evaluate(() => !(window.__writes || []).some(w => /^indicacoes\//.test(w.path))));
+await p.evaluate(() => abrir('ld:eq1')); await espera(800);
+ok('conversa do lead abre sem erro', await p.evaluate(() => /Mercado Sol|Paulo/.test(document.body.textContent)));
+const errs = erros.filter(e => !/favicon|net::/.test(e));
+ok('sem erro de JavaScript', !errs.length, errs.join(' | ').slice(0, 300));
+await b.close();
+process.exit(R.some(l => l.startsWith('FALHA')) ? 1 : 0);
