@@ -19,6 +19,8 @@ const TESTES = [
   ['t-ap', 'telas do CRM alto padrão'],
   ['t-cop', 'notas internas, CRM que aprende, copiloto, mudar de plano com link e ativar plano'],
   ['t-cop', 'o mesmo no celular', { W: '390' }],
+  ['t-eq27', 'rodízio das conversas, pausa, retorno agendado, passagem de turno e produtividade'],
+  ['t-eq27', 'o mesmo no celular', { W: '390' }],
   ['r-rev1', 'cada item do menu abre sem erro'],
   ['r-rev1', 'cada item do menu no celular', { W: '390' }],
   ['r-rev2', 'atender, responder, finalizar e reabrir em cada sistema'],
