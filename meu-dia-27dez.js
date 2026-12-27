@@ -8,6 +8,8 @@
      técnicos graves (sistema parado ou prazo vencido), cancelamentos novos, regras do banco desatualizadas e
      as tarefas do dono que vencem hoje ou estão atrasadas.
    - "Ver amanhã" esconde um item até o dia seguinte (nexConfig/donoMeuDia.ocultos).
+   - Também: limites dos serviços (70%+) e vencimentos em 15 dias (window.NXLAV) e pedidos de LGPD com prazo em até
+     5 dias (window.nxLgpd27), quando esses módulos estão no Painel.
    - De onde vem cada coisa: pedidosEquipe (A.pe), servidor do NEXUM PAY (pedidosFila e segTempLista; sem o
      servidor colado o item avisa), incidentes, tecFila (NXTEC.FILA), cancelamentos, falhas (motivo regras) e
      um teste de gravação nas coleções mais novas das regras (apaga um documento que não existe; só passa se o
@@ -352,13 +354,21 @@
       tit: `${x.nome} ${x.dias < 0 ? 'venceu' : x.dias === 0 ? 'vence hoje' : `vence em ${x.dias} dia${x.dias === 1 ? '' : 's'}`}`, sub: x.vence ? 'Prazo ' + fdia(x.vence) + '/' + String(x.vence).slice(0, 4) : '', acoes: [{ rot: 'Ver vencimentos', prim: true, fn: () => L.abrir('vencnx') }, { rot: 'Tarefa', fn: () => form(null, { titulo: 'Renovar: ' + x.nome, prazo: x.vence && x.vence > hojeS() ? somaDia(x.vence, -1) : hojeS(), pri: 'alta' }) }] }));
     return lim.concat(ven);
   }
+  /* pedidos de LGPD (prazo de 15 dias) que vencem em até 5 dias, da tela de LGPD do outro módulo (window.nxLgpd27) */
+  async function fonteLgpd() {
+    const G = W.nxLgpd27; if (!G || !G.abertos) return [];
+    await cache('lgpd', 5 * 6e4, async () => { if (G.carregar) await G.carregar(); return 1; });
+    return (ok(() => G.abertos()) || []).filter(x => x && x.diasAte != null && x.diasAte <= 5).map(x => ({ k: 'lgpd:' + x.id, sec: 'lgpd', ic: IC.chave, urg: x.diasAte <= 2,
+      tit: `${x.tipo || 'Pedido de LGPD'} · ${x.nome || ''}${x.empresa ? ' (' + x.empresa + ')' : ''}`, sub: x.diasAte < 0 ? `Prazo venceu há ${-x.diasAte} dia${x.diasAte === -1 ? '' : 's'}` : x.diasAte === 0 ? 'O prazo vence hoje' : `O prazo vence em ${x.diasAte} dia${x.diasAte === 1 ? '' : 's'}`,
+      acoes: [{ rot: 'Atender', prim: true, fn: () => G.abrir ? G.abrir() : go('lgpd27') }] }));
+  }
   function fonteTarefas() {
     ouvirTarefas();
     return ordenar(abertas().filter(x => ['atrasada', 'hoje'].includes(situ(x)))).map(x => ({ k: 'tar:' + x.id, sec: 'tarefas', tarefa: x, semOcultar: true }));
   }
 
-  const SECS = { equipe: ['Pedidos da equipe para aprovar', IC.pedido], clientes: ['Acordos e pedidos dos clientes', IC.acordo], acesso: ['Acessos temporários', IC.chave], incid: ['Incidentes abertos', IC.inc], tec: ['Chamados técnicos graves', IC.tec], canc: ['Cancelamentos novos', IC.sair], regras: ['Regras do banco', IC.banco], servicos: ['Limites e vencimentos da NEXUM', IC.zap], tarefas: ['Suas tarefas de hoje', IC.tarefa] };
-  const ORDEM = ['tec', 'incid', 'regras', 'servicos', 'acesso', 'equipe', 'clientes', 'canc', 'tarefas'];
+  const SECS = { equipe: ['Pedidos da equipe para aprovar', IC.pedido], clientes: ['Acordos e pedidos dos clientes', IC.acordo], acesso: ['Acessos temporários', IC.chave], incid: ['Incidentes abertos', IC.inc], tec: ['Chamados técnicos graves', IC.tec], canc: ['Cancelamentos novos', IC.sair], regras: ['Regras do banco', IC.banco], servicos: ['Limites e vencimentos da NEXUM', IC.zap], lgpd: ['Pedidos de LGPD perto do prazo', IC.chave], tarefas: ['Suas tarefas de hoje', IC.tarefa] };
+  const ORDEM = ['tec', 'incid', 'regras', 'servicos', 'acesso', 'equipe', 'clientes', 'lgpd', 'canc', 'tarefas'];
 
   /* =====================================================================
      MEU DIA: tela
@@ -366,7 +376,7 @@
   const M = { itens: [], carregando: false, acoesMap: {}, assinatura: '', extrasErro: [] };
   async function juntar() {
     const sync = [].concat(ok(fonteEquipe) || [], ok(fonteIncidentes) || [], ok(fonteTec) || [], ok(fonteLav) || [], ok(fonteTarefas) || []);
-    const as = await Promise.all([fonteClientes, fonteAcessos, fonteCanc, fonteRegras].map(f => f().catch(e => { self.__eng && __eng(e); return []; })));
+    const as = await Promise.all([fonteClientes, fonteAcessos, fonteCanc, fonteRegras, fonteLgpd].map(f => f().catch(e => { self.__eng && __eng(e); return []; })));
     const ext = await Promise.all(MD.fontes.map(f => Promise.resolve().then(f).then(l => (Array.isArray(l) ? l : []).map(x => Object.assign({ sec: x.sec || 'Outros' }, x, { ext: true }))).catch(e => { self.__eng && __eng(e); return []; })));
     return sync.concat(...as, ...ext).filter(x => x && x.k && (x.semOcultar || x.aviso || !oculto(x.k)));
   }
