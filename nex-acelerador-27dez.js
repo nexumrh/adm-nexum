@@ -29,7 +29,15 @@
     c = c || {}; var f = (Array.isArray(c.faixas) ? c.faixas : []).map(function (x) { return { pct: Math.round(+x.pct || 0), extra: r2(+x.extra || 0) }; })
       .filter(function (x) { return x.pct > 100 && x.pct <= 1000 && x.extra > 0 && x.extra <= 100; }).sort(function (a, b) { return a.pct - b.pct; });
     var u = []; f.forEach(function (x) { if (!u.some(function (y) { return y.pct === x.pct; })) u.push(x); });
-    return { ligado: !!c.ligado, faixas: u, modo: c.modo === 'todas' ? 'todas' : 'acima', planos: c.planos !== false, produtos: !!c.produtos, atualizadoEm: c.atualizadoEm || '', por: c.por || '' };
+    var o = { ligado: !!c.ligado, faixas: u, modo: c.modo === 'todas' ? 'todas' : 'acima', planos: c.planos !== false, produtos: !!c.produtos, desde: /^\d{4}-\d{2}$/.test(c.desde || '') ? c.desde : '', atualizadoEm: c.atualizadoEm || '', por: c.por || '' };
+    o.anteriores = (Array.isArray(c.anteriores) ? c.anteriores : []).filter(function (a) { return a && /^\d{4}-\d{2}$/.test(a.desde || ''); }).map(function (a) { var n = normaliza(Object.assign({}, a, { anteriores: [] })); delete n.anteriores; return n; }).slice(-24);
+    return o;
+  }
+  // a configuração que vale para o mês (cada mudança vale a partir do mês escolhido; os meses de antes ficam com a regra de antes)
+  function cfgDoMes(c, mes) {
+    if (!c.desde || mes >= c.desde) return c;
+    var a = (c.anteriores || []).filter(function (x) { return x.desde <= mes; }).sort(function (x, y) { return x.desde.localeCompare(y.desde); }).pop();
+    return a || { ligado: false, faixas: [] };
   }
   var A = { cfg: normaliza({}), lido: false };
   async function carregarCfg() {
@@ -58,7 +66,7 @@
 
   // plugin do extrato: x = o mesmo objeto do NEXEXT.calcular; add(grupo, linha)
   function plugin(x, add) {
-    var c = A.cfg; if (!c.ligado || !c.faixas.length) return;
+    var c = cfgDoMes(A.cfg, x.mes || NB.mesBR()); if (!c.ligado || !c.faixas.length) return;
     var faixaTxt = function (o) { return 'A partir de ' + o.faixa + '% da meta: +' + pc(o.extra); };
     // 1. vendas de planos (comissão em % do conector)
     var d = x.d;
@@ -90,7 +98,7 @@
     }
   }
   (window.NEXEXT_PLUGINS = window.NEXEXT_PLUGINS || []).push(plugin);
-  window.NEXACEL = { aplicar: aplicar, normaliza: normaliza, extraDe: extraDe, carregar: carregarCfg, get cfg() { return A.cfg; }, set cfg(v) { A.cfg = normaliza(v); } };
+  window.NEXACEL = { aplicar: aplicar, normaliza: normaliza, cfgDoMes: cfgDoMes, extraDe: extraDe, carregar: carregarCfg, get cfg() { return A.cfg; }, set cfg(v) { A.cfg = normaliza(v); } };
 
   // a configuração é lida antes de cada carga (troca de mês, Atualizar)
   var _carr = carregar;
@@ -112,7 +120,7 @@
     window.NEX_TABS.regras = function (el) {
       var r = _reg.apply(this, arguments);
       try {
-        var t = resumoTxt(A.cfg), s = el.querySelector('#s-regras');
+        var t = resumoTxt(cfgDoMes(A.cfg, (N.d && N.d.mes) || NB.mesBR())), s = el.querySelector('#s-regras');
         if (t && s && !s.querySelector('[data-acel27]')) {
           var w = document.createElement('div'); w.className = 'regra'; w.setAttribute('data-acel27', '1'); w.innerHTML = '<b>Acelerador</b><span>' + e2(t) + '</span>';
           var ult = s.querySelector('.regra:last-of-type'); if (ult) ult.parentNode.insertBefore(w, ult); else s.appendChild(w);
@@ -143,13 +151,15 @@
     ].join('\n');
     document.head.appendChild(css);
 
+    // mês atual e os dois seguintes (e o mês da regra salva, se for antes)
+    function mesesDesde(c) { var l = [], b = NB.mesBR(); for (var k = 0; k < 3; k++) { var p = b.split('-').map(Number), dt = new Date(Date.UTC(p[0], p[1] - 1 + k, 15)); l.push(dt.toISOString().slice(0, 7)); } return l; }
     var linhaFx = function (f, i) { return '<div class="ac27-l" data-ac27fx="' + i + '"><label class="f">A partir de<div class="ac27-af"><input type="number" min="101" max="1000" step="1" inputmode="numeric" data-ac27p value="' + (+f.pct || '') + '" aria-label="A partir de quantos por cento da meta"><b>% da meta</b></div></label>' +
       '<label class="f">O percentual sobe<div class="ac27-af"><b>+</b><input type="number" min="0.1" max="100" step="0.1" inputmode="decimal" data-ac27e value="' + (+f.extra || '') + '" aria-label="Pontos percentuais a mais"><b>%</b></div></label>' +
       '<button type="button" class="ac27-x" data-ac27xx aria-label="Tirar esta faixa">' + ic('x', 16) + '</button></div>'; };
 
     VIEWS.acel = function (el) {
       cab('Acelerador de comissão', 'Quem passa de 100% da meta ganha um percentual a mais por faixa. A conta entra sozinha no extrato do mês de cada pessoa, no recibo e na lista de PIX.');
-      var c = A.cfg, ini = JSON.stringify(normaliza(c));
+      var c = A.cfg, ini = '';
       el.innerHTML = (A.erro ? '<div class="alerta wa">' + ic('alerta') + '<span>Não consegui ler o acelerador salvo. Toque em Atualizar.</span></div>' : '') +
         '<div class="ac27-g"><div>' +
         '<label class="ac27-sw card" style="margin-bottom:16px"><input type="checkbox" id="ac27on"' + (c.ligado ? ' checked' : '') + '><i aria-hidden="true"></i><div><b>Acelerador ligado</b><span>Desligado, ninguém ganha o percentual a mais. As faixas ficam guardadas.</span></div></label>' +
@@ -161,6 +171,8 @@
         '<section class="card"><h2>' + ic('caixa') + 'Onde vale</h2><div class="ac27-op">' +
         '<label><input type="checkbox" id="ac27pl"' + (c.planos ? ' checked' : '') + '><div><b>Vendas de planos (NEXUM RH)</b><span>Usa a meta de vendas do mês de cada pessoa. O percentual a mais é sobre o valor da 1ª mensalidade das vendas novas. Venda estornada não conta.</span></div></label>' +
         '<label><input type="checkbox" id="ac27pr"' + (c.produtos ? ' checked' : '') + '><div><b>Produtos do NEX com meta</b><span>Para cada produto com meta em Metas do mês (NexumCell, DATACON, Plano Fidelidade, upgrades). O percentual a mais é sobre o valor do produto validado.</span></div></label></div></section>' +
+        '<section class="card"><h2>' + ic('relogio') + 'A partir de quando</h2><p class="h">Os meses de antes continuam com a regra de antes, para não mudar o que já foi fechado e pago.</p><label class="f" style="max-width:320px">Vale a partir de<select class="sel" id="ac27d">' + mesesDesde(c).map(function (m) { return '<option value="' + m + '"' + (m === (c.desde && c.desde >= NB.mesBR() ? c.desde : NB.mesBR()) ? ' selected' : '') + '>' + e2(mesNome(m)) + '</option>'; }).join('') + '</select></label>' +
+        (c.desde && c.desde < NB.mesBR() ? '<p class="un" style="margin:8px 0 0">A regra salva vale desde ' + e2(mesNome(c.desde)) + '.</p>' : '') + '</section>' +
         '<div style="display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap"><span class="un" id="ac27st"></span><button class="btn sec" id="ac27des">Desfazer</button><button class="btn" id="ac27sal">' + ic('ok', 15) + 'Salvar acelerador</button></div>' +
         '</div><aside class="card" style="position:sticky;top:16px"><h2>' + ic('moeda') + 'Simule</h2><p class="h">Veja quanto uma pessoa ganha a mais com estas faixas.</p>' +
         '<div class="fg" style="grid-template-columns:1fr 1fr"><label class="f">Meta de vendas<input class="inp" id="ac27sm" type="number" min="1" step="1" value="10"></label><label class="f">Vendas no mês<input class="inp" id="ac27sv" type="number" min="0" step="1" value="13"></label>' +
@@ -168,7 +180,7 @@
         '<div class="ac27-ex" id="ac27sim" style="margin-top:12px" aria-live="polite"></div></aside></div>' +
         (c.atualizadoEm ? '<p class="un" style="margin-top:6px">Última mudança em ' + e2(quando(c.atualizadoEm)) + '.</p>' : '');
       var ler = function () {
-        return normaliza({ ligado: $('#ac27on', el).checked, modo: ($('input[name=ac27m]:checked', el) || {}).value, planos: $('#ac27pl', el).checked, produtos: $('#ac27pr', el).checked,
+        return normaliza({ desde: ($('#ac27d', el) || {}).value || NB.mesBR(), anteriores: c.anteriores, ligado: $('#ac27on', el).checked, modo: ($('input[name=ac27m]:checked', el) || {}).value, planos: $('#ac27pl', el).checked, produtos: $('#ac27pr', el).checked,
           faixas: $$('[data-ac27fx]', el).map(function (r) { return { pct: +$('[data-ac27p]', r).value || 0, extra: +$('[data-ac27e]', r).value || 0 }; }) });
       };
       var sim = function () {
@@ -183,14 +195,18 @@
       };
       var ligaX = function () { $$('[data-ac27xx]', el).forEach(function (b) { b.onclick = function () { b.closest('[data-ac27fx]').remove(); sim(); }; }); };
       $('#ac27add', el).onclick = function () { var l = ler().faixas, u = l.length ? l[l.length - 1] : { pct: 100, extra: 0 }; $('#ac27fx', el).insertAdjacentHTML('beforeend', linhaFx({ pct: u.pct + 10, extra: r2(u.extra + 2) }, Date.now())); ligaX(); sim(); };
-      ligaX(); el.oninput = sim; el.onchange = sim; sim();
+      ini = JSON.stringify(ler()); ligaX(); el.oninput = sim; el.onchange = sim; sim();
       $('#ac27des', el).onclick = function () { VIEWS.acel(el); };
       $('#ac27sal', el).onclick = async function () {
         var o = ler(), b = this; if (o.ligado && !o.faixas.length) return toast('Crie pelo menos uma faixa acima de 100% da meta, com o percentual a mais.', true);
         if (o.ligado && !o.planos && !o.produtos) return toast('Escolha onde o acelerador vale: vendas de planos, produtos ou os dois.', true);
         var bruto = $$('[data-ac27fx]', el).length; if (bruto > o.faixas.length && !(await confirma('Algumas faixas estão vazias, repetidas ou abaixo de 101% e não serão salvas. Salvar as outras?'))) return;
         b.disabled = true;
-        try { var x = { ligado: o.ligado, faixas: o.faixas, modo: o.modo, planos: o.planos, produtos: o.produtos, atualizadoEm: agoraISO(), por: FB.auth.currentUser.email.toLowerCase() };
+        // a regra de antes fica guardada para os meses de antes
+        var ant = (c.anteriores || []).filter(function (a) { return a.desde < o.desde; });
+        if (c.desde && c.desde < o.desde && (A.lido || c.atualizadoEm)) { var v = { desde: c.desde, ligado: c.ligado, faixas: c.faixas, modo: c.modo, planos: c.planos, produtos: c.produtos }; ant = ant.filter(function (a) { return a.desde !== c.desde; }).concat([v]); }
+        else if (!c.desde && c.atualizadoEm && c.ligado) ant = ant.concat([{ desde: '2000-01', ligado: c.ligado, faixas: c.faixas, modo: c.modo, planos: c.planos, produtos: c.produtos }]);
+        try { var x = { desde: o.desde, anteriores: ant.slice(-24), ligado: o.ligado, faixas: o.faixas, modo: o.modo, planos: o.planos, produtos: o.produtos, atualizadoEm: agoraISO(), por: FB.auth.currentUser.email.toLowerCase() };
           await FB.db.collection('nexFechamentos').doc('acelerador').set(x); A.cfg = normaliza(x); toast(o.ligado ? 'Acelerador salvo. Já entra no extrato de quem passou da meta.' : 'Acelerador salvo e desligado.'); VIEWS.acel(el); }
         catch (e) { b.disabled = false; toast(erroTxt(e), true); }
       };
