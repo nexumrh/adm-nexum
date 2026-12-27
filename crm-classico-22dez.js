@@ -174,14 +174,14 @@
       <div class="fld"><label>Mostrar só</label><div class="cl-ck">
         <label><input type="checkbox" id="cl-omeus" ${f.meus ? 'checked' : ''}> Atribuídos a mim</label>
         <label><input type="checkbox" id="cl-osla" ${f.sla ? 'checked' : ''}> Fora do prazo de resposta${nF ? ` (${nF})` : ''}</label>
-        <label><input type="checkbox" id="cl-opa" ${f.pa ? 'checked' : ''}> Próxima ação atrasada</label>
+        ${f.pa ? `<label><input type="checkbox" id="cl-opa" checked> Próxima ação atrasada</label>` : ''}
         <label><input type="checkbox" id="cl-orisco" ${f.risco ? 'checked' : ''}> Clientes em risco</label></div></div>
       <div class="fld"><label>Visões salvas</label>${vis.length ? `<div class="cl-vis">${vis.map((v, x) => `<div><button type="button" class="btn sec sm" data-clv="${x}">${I('funil')}${esc(v.nome)}</button><button type="button" class="ib" data-clvx="${x}" title="Apagar" aria-label="Apagar a visão ${esc(v.nome)}">${I('lixo')}</button></div>`).join('')}</div>` : '<p class="hint" style="margin:0 0 6px">Nenhuma visão salva.</p>'}
         <div style="display:flex;gap:8px;margin-top:6px"><input class="inp" id="cl-ovn" maxlength="40" placeholder="Nome para os filtros atuais"><button type="button" class="btn sec sm" id="cl-ovs">${I('salvar')}Salvar</button></div></div>
       <div class="fld"><label>Ações</label><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sec sm" id="cl-olt">${I('selecao')}${LT.on ? 'Parar de selecionar' : 'Selecionar várias'}</button><button type="button" class="btn sec sm" id="cl-ocsv">${I('baixar')}Exportar a lista (CSV)</button></div></div>`,
       { foot: '<button class="btn sec" data-close>Fechar</button><button class="btn" id="cl-oap">Aplicar</button>', onMount: m => {
         const md = m.closest('.md') || m;
-        $('#cl-oap', md).onclick = () => { const a = $('#cl-oat', md); if (a) C.f.at = a.value; C.f.meus = $('#cl-omeus', md).checked; C.f.sla = $('#cl-osla', md).checked; C.f.pa = $('#cl-opa', md).checked; C.f.risco = $('#cl-orisco', md).checked; if (C.f.sla) C.f.etapa = 'semresp'; salvarF(); fechar(); desenhar(); };
+        $('#cl-oap', md).onclick = () => { const a = $('#cl-oat', md); if (a) C.f.at = a.value; C.f.meus = $('#cl-omeus', md).checked; C.f.sla = $('#cl-osla', md).checked; C.f.pa = !!($('#cl-opa', md) && $('#cl-opa', md).checked); C.f.risco = $('#cl-orisco', md).checked; if (C.f.sla) C.f.etapa = 'semresp'; salvarF(); fechar(); desenhar(); };
         $$('[data-clv]', md).forEach(b => b.onclick = () => { const v = vis[+b.dataset.clv]; if (!v) return; C.f = { ...C.f, ...v.f, q: '' }; salvarF(); fechar(); desenhar(); toast(`Visão "${v.nome}" aplicada.`); });
         $$('[data-clvx]', md).forEach(b => b.onclick = () => { vis.splice(+b.dataset.clvx, 1); LS.set('crmnx:visoes', vis); toast('Visão apagada.'); opcoesLista(); });
         $('#cl-ovs', md).onclick = () => { const n = $('#cl-ovn', md).value.trim(); if (!n) return toast('Digite um nome para a visão.', true); const { q, ...ff } = C.f; vis.push({ nome: n.slice(0, 40), f: ff }); LS.set('crmnx:visoes', vis.slice(-12)); toast('Visão salva.'); opcoesLista(); };

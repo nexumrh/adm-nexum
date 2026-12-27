@@ -1,11 +1,14 @@
-/* NEXUM CRM - novidades da lista 2 (14/12): próxima ação obrigatória e tempo de primeira resposta por atendente */
+/* NEXUM CRM - novidades da lista 2 (14/12): tempo de primeira resposta por atendente.
+   27/12 pedido dela: a "próxima ação" saiu (não abre mais a janela "Defina a próxima ação" a cada envio, nem etiqueta ou quadro).
+   No lugar do quadro, a conversa mostra as notas internas, quando houver (crm-copiloto-27dez.js). Voltar: PROXIMA_ACAO = true. */
 (function () {
   'use strict';
   if (typeof C === 'undefined' || typeof itens !== 'function') return;
   const aberto = (i) => i && i.etapa !== 'fim' && i.etapa !== 'oculto';
   const fdh = (s) => { try { return new Date(s).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
   const prox = (i) => { const p = i && i.raw && i.raw.proxAcao; return p && p.quando && p.nota ? p : null; };
-  const pend = (i) => aberto(i) && i.etapa !== 'novo' && !prox(i);
+  const PROXIMA_ACAO = false;
+  const pend = (i) => PROXIMA_ACAO && aberto(i) && i.etapa !== 'novo' && !prox(i);
 
   /* ---------- próxima ação com data, obrigatória em cada atendimento em andamento ---------- */
   function pedirProxima(i, obrig) {
@@ -34,8 +37,8 @@
   window.crmPedirProxima = pedirProxima;
   const exigir = (key) => { setTimeout(() => { const i = itens().find((x) => x.key === key); if (i && pend(i) && !$('#mr .ov')) pedirProxima(i, true); }, 700); };
 
-  if (typeof tagsHTML === 'function') { const _t = tagsHTML; tagsHTML = function (i) { let h = _t.apply(this, arguments); try { if (aberto(i) && i.etapa !== 'novo') { const p = prox(i); h += !p ? '<span class="pill" style="background:var(--warn-s);color:var(--warn)">Sem próxima ação</span>' : new Date(p.quando) < new Date() ? `<span class="pill" style="background:var(--bad-s);color:var(--bad)" title="${esc(p.nota)}">Próxima ação atrasada</span>` : `<span class="pill" title="${esc(p.nota)}">Próxima: ${fdh(p.quando)}</span>`; } } catch (e) { self.__eng && __eng(e); } return h; }; }
-  if (typeof desenharPerfil === 'function') { const _p = desenharPerfil; desenharPerfil = function () { const r = _p.apply(this, arguments); try { const el = $('#pf'), i = atual(); if (el && i && aberto(i) && !$('#pf-pa', el)) { const p = prox(i), top = el.querySelector('.pf-top'); const s = document.createElement('div'); s.className = 'pf-sec'; s.id = 'pf-pa'; s.innerHTML = `<h4>Próxima ação</h4>${p ? `<p style="margin:0 0 4px"><b>${fdh(p.quando)}</b>${new Date(p.quando) < new Date() ? ' <span class="pill" style="background:var(--bad-s);color:var(--bad)">atrasada</span>' : ''}</p><p class="hint" style="margin:0 0 8px">${esc(p.nota)}${p.por ? ' · ' + esc(p.por) : ''}</p>` : '<p class="hint" style="margin:0 0 8px">Nenhuma próxima ação marcada.</p>'}<button class="btn sec sm" id="pf-pa-b">${p ? 'Feito, marcar a próxima' : 'Definir próxima ação'}</button>`; if (top) top.after(s); else el.prepend(s); $('#pf-pa-b', s).onclick = () => pedirProxima(i, false); } } catch (e) { self.__eng && __eng(e); } return r; }; }
+  if (PROXIMA_ACAO && typeof tagsHTML === 'function') { const _t = tagsHTML; tagsHTML = function (i) { let h = _t.apply(this, arguments); try { if (aberto(i) && i.etapa !== 'novo') { const p = prox(i); h += !p ? '<span class="pill" style="background:var(--warn-s);color:var(--warn)">Sem próxima ação</span>' : new Date(p.quando) < new Date() ? `<span class="pill" style="background:var(--bad-s);color:var(--bad)" title="${esc(p.nota)}">Próxima ação atrasada</span>` : `<span class="pill" title="${esc(p.nota)}">Próxima: ${fdh(p.quando)}</span>`; } } catch (e) { self.__eng && __eng(e); } return h; }; }
+  if (PROXIMA_ACAO && typeof desenharPerfil === 'function') { const _p = desenharPerfil; desenharPerfil = function () { const r = _p.apply(this, arguments); try { const el = $('#pf'), i = atual(); if (el && i && aberto(i) && !$('#pf-pa', el)) { const p = prox(i), top = el.querySelector('.pf-top'); const s = document.createElement('div'); s.className = 'pf-sec'; s.id = 'pf-pa'; s.innerHTML = `<h4>Próxima ação</h4>${p ? `<p style="margin:0 0 4px"><b>${fdh(p.quando)}</b>${new Date(p.quando) < new Date() ? ' <span class="pill" style="background:var(--bad-s);color:var(--bad)">atrasada</span>' : ''}</p><p class="hint" style="margin:0 0 8px">${esc(p.nota)}${p.por ? ' · ' + esc(p.por) : ''}</p>` : '<p class="hint" style="margin:0 0 8px">Nenhuma próxima ação marcada.</p>'}<button class="btn sec sm" id="pf-pa-b">${p ? 'Feito, marcar a próxima' : 'Definir próxima ação'}</button>`; if (top) top.after(s); else el.prepend(s); $('#pf-pa-b', s).onclick = () => pedirProxima(i, false); } } catch (e) { self.__eng && __eng(e); } return r; }; }
 
   /* ---------- tempo de primeira resposta por atendente ---------- */
   function espera(i) {

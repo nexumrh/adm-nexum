@@ -83,7 +83,9 @@
   const precisa = i => aberto(i) && i.ultimaDe === 'cliente';
   const espera = i => precisa(i) ? minDesde(i.clienteDesde || i.em) : 0;
   const foraPrazo = i => precisa(i) && espera(i) >= slaMin();
-  const prox = i => { const p = i && i.raw && i.raw.proxAcao; return p && p.quando && p.nota ? p : null; };
+  /* 27/12: a próxima ação saiu do CRM (pedido dela): sem contagem, filtro, etiqueta ou sugestão. Voltar: PROXIMA_ACAO = true */
+  const PROXIMA_ACAO = false;
+  const prox = i => { if (!PROXIMA_ACAO) return null; const p = i && i.raw && i.raw.proxAcao; return p && p.quando && p.nota ? p : null; };
   const paAtrasada = i => { const p = prox(i); return aberto(i) && p && new Date(p.quando) < new Date(); };
   const leadDe = i => i.canal === 'lead' ? i.raw : i.raw && i.raw.leadId ? (C.leads || []).find(l => l.id === i.raw.leadId) : null;
   const tempDe = i => { const l = leadDe(i); return l && typeof tempLead65 === 'function' ? fx(tempLead65, l) : null; };
@@ -197,7 +199,7 @@
     const eu = hold.querySelector('.eu'), n = contadores(), area = areaDe(C.view), navc = !!LS.get('crmnx:navc', false);
     const badge = (v, red, tit) => v ? `<span class="n ${red ? 'r' : ''}" title="${esc(tit)}">${v}</span>` : '';
     const waOk = typeof webOn === 'function' && webOn();
-    const nb = { hoje: badge(n.fora + n.rt + n.pa, n.fora || n.rtAtr || n.pa, `${n.fora} fora do prazo, ${n.rt} retornos hoje, ${n.pa} próximas ações atrasadas`), conv: badge(n.sr + n.npay, n.sr + n.npay > 0, `${n.sr} sem resposta${n.npay ? `, ${n.npay} no Nexum Pay` : ''}`), vend: badge(n.novos, false, `${n.novos} leads novos sem contato`), cli: badge(n.risco, n.risco > 0, `${n.risco} empresa${n.risco === 1 ? '' : 's'} em risco`), auto: dono() && !waOk ? '<span class="dt" title="WhatsApp desconectado"></span>' : '' };
+    const nb = { hoje: badge(n.fora + n.rt + n.pa, n.fora || n.rtAtr || n.pa, `${n.fora} fora do prazo, ${n.rt} retornos hoje${n.pa ? `, ${n.pa} próximas ações atrasadas` : ''}`), conv: badge(n.sr + n.npay, n.sr + n.npay > 0, `${n.sr} sem resposta${n.npay ? `, ${n.npay} no Nexum Pay` : ''}`), vend: badge(n.novos, false, `${n.novos} leads novos sem contato`), cli: badge(n.risco, n.risco > 0, `${n.risco} empresa${n.risco === 1 ? '' : 's'} em risco`), auto: dono() && !waOk ? '<span class="dt" title="WhatsApp desconectado"></span>' : '' };
     el.classList.add('ar-nav');
     el.innerHTML = `<div class="brand"><img src="${LOGO}" alt="NEXUM"><span>CRM</span></div>
       <button class="ar-k" id="ar-k" title="Buscar conversa, cliente ou tela (Ctrl+K)">${I('busca')}<span>Buscar</span><kbd>Ctrl K</kbd></button>
@@ -281,7 +283,7 @@
     const placar = typeof placar62 === 'function' ? fx(placar62) || [] : [];
     const pc = i => `<div class="ar-li" data-key="${esc(i.key)}" role="button" tabindex="0">${cartaoAv(i, 32)}<div class="ar-li-t"><b>${esc(i.nome)}</b><span>${esc(String(i.ultima || '').replace(/\*/g, '').slice(0, 90))}</span></div><div class="ar-li-d">${slaPill(i)}<small>${esc(i.fila ? FILAS[i.fila].nome : 'Triagem')}</small></div></div>`;
     c.innerHTML = `<div class="ar-pg">
-      <div class="ar-kpis">${kpi(n.sr, 'Sem resposta', `${n.fora} fora do prazo de ${slaMin()} min`, 'conv:semresp', n.fora ? 'bad' : n.sr ? 'warn' : '')}${kpi(n.rt, 'Retornos para hoje', n.rtAtr ? 'tem retorno atrasado' : 'na sua agenda', 'a:hoje-rt', n.rtAtr ? 'bad' : '')}${kpi(n.pa, 'Próximas ações atrasadas', 'atendimentos parados', 'conv:pa', n.pa ? 'warn' : '')}${podeLeads() ? kpi(n.novos, 'Leads sem contato', 'chegaram pelo site', 'kanban', '') : ''}${kpi(ren.length, 'Renovações em 30 dias', 'licenças vencendo', 'a:cl-ren', ren.length ? 'warn' : '')}${podeFin() ? kpi(vc.length, 'Cobranças vencidas', 'para cobrar', 'a:cl-vc', vc.length ? 'bad' : '') : ''}</div>
+      <div class="ar-kpis">${kpi(n.sr, 'Sem resposta', `${n.fora} fora do prazo de ${slaMin()} min`, 'conv:semresp', n.fora ? 'bad' : n.sr ? 'warn' : '')}${kpi(n.rt, 'Retornos para hoje', n.rtAtr ? 'tem retorno atrasado' : 'na sua agenda', 'a:hoje-rt', n.rtAtr ? 'bad' : '')}${PROXIMA_ACAO ? kpi(n.pa, 'Próximas ações atrasadas', 'atendimentos parados', 'conv:pa', n.pa ? 'warn' : '') : ''}${podeLeads() ? kpi(n.novos, 'Leads sem contato', 'chegaram pelo site', 'kanban', '') : ''}${kpi(ren.length, 'Renovações em 30 dias', 'licenças vencendo', 'a:cl-ren', ren.length ? 'warn' : '')}${podeFin() ? kpi(vc.length, 'Cobranças vencidas', 'para cobrar', 'a:cl-vc', vc.length ? 'bad' : '') : ''}</div>
       <div class="ar-g3">
         <section class="ar-card"><h3>${I('chatl')}Para responder agora<span>${sr.length}</span></h3><div class="ar-lis">${sr.length ? sr.slice(0, 10).map(pc).join('') : '<div class="ar-vazio">Ninguém esperando resposta.</div>'}</div>${sr.length > 10 ? `<button class="btn ghost sm" data-kpi="conv:semresp">Ver todas (${sr.length})</button>` : ''}
           ${semDono.length ? `<h3 style="margin-top:14px">${I('assumir')}Sem responsável<span>${semDono.length}</span></h3><div class="ar-lis">${semDono.slice(0, 5).map(pc).join('')}</div>` : ''}</section>
@@ -331,7 +333,7 @@
     const box = D.createElement('div'); box.className = 'ar-fl';
     box.innerHTML = `<label class="ar-sel" title="Fila">${I('camadas')}<select id="ar-ffila" aria-label="Fila">${opts(filas, f.fila)}</select></label><div class="ar-fl-r"><label class="ar-sel" title="Canal">${I('chatl')}<select id="ar-fcanal" aria-label="Canal">${opts(canais, npay ? 'npay' : f.canal)}</select></label>${!npay && ats ? `<label class="ar-sel" title="Responsável">${I('user')}<select id="ar-fat" aria-label="Responsável">${opts(ats, f.at || '')}</select></label>` : ''}</div>
       ${npay ? '' : `
-      <div class="ar-chips"><button data-fc="meus" class="${f.meus ? 'on' : ''}">Meus</button><button data-fc="sla" class="${f.sla ? 'on' : ''}">Fora do prazo${nF ? ` <i>${nF}</i>` : ''}</button><button data-fc="risco" class="${f.risco ? 'on' : ''}">Em risco${nR ? ` <i>${nR}</i>` : ''}</button><button data-fc="pa" class="${f.pa ? 'on' : ''}">Ação atrasada</button></div>`}`;
+      <div class="ar-chips"><button data-fc="meus" class="${f.meus ? 'on' : ''}">Meus</button><button data-fc="sla" class="${f.sla ? 'on' : ''}">Fora do prazo${nF ? ` <i>${nF}</i>` : ''}</button><button data-fc="risco" class="${f.risco ? 'on' : ''}">Em risco${nR ? ` <i>${nR}</i>` : ''}</button>${PROXIMA_ACAO ? `<button data-fc="pa" class="${f.pa ? 'on' : ''}">Ação atrasada</button>` : ''}</div>`}`;
     const ref = npay ? h.querySelector('h2') : h.querySelector('h2'); if (ref) ref.insertAdjacentElement('afterend', box); else h.prepend(box);
     const t = h.querySelector('h2'); if (t && !npay) { const sp = t.childNodes; for (const nd of sp) if (nd.nodeType === 3 && nd.textContent.trim()) { nd.textContent = 'Conversas'; break; }
       const nova = t.querySelector('#ls-nova'); if (nova) { nova.insertAdjacentHTML('beforebegin', `<button class="ar-ic ${ord === 'prio' ? 'on' : ''}" id="ar-ford" title="${ord === 'prio' ? 'Ordem: prioridade (prazo, valor e risco). Clique para mais recentes' : 'Ordem: mais recentes. Clique para prioridade'}">${I('ordenar')}</button><button class="ar-ic" id="ar-vis" title="Visões salvas">${I('salvar')}</button><button class="ar-ic ${LOTE.on ? 'on' : ''}" id="ar-lote" title="Selecionar várias (ações em lote)">${I('selecao')}</button><button class="ar-ic" id="ar-csv" title="Exportar a lista (CSV)">${I('baixar')}</button>`); } }
@@ -417,10 +419,10 @@
   if (typeof groq === 'function') { const _g = groq; groq = function (messages, max) { try { if (TOM && Array.isArray(messages) && messages[0] && messages[0].role === 'system') messages = [{ ...messages[0], content: messages[0].content + `\n\nTom da resposta pedido pela equipe: ${TOM}.` }, ...messages.slice(1)]; } catch (e) { self.__eng && __eng(e); } return _g.call(this, messages, max); }; }
   function menuIA(btn) {
     const i = atual(); if (!i) return; const tom = LS.get('crmnx:tom', '');
-    const d = popover(btn, `<div class="ar-pop-h">Inteligência artificial</div><div class="ar-pop-f"><label for="ar-tom">Tom da resposta</label><select class="inp" id="ar-tom">${opts(TONS, tom)}</select></div><button class="ar-pop-b" id="ar-ia-r">${I('ia')}Sugerir resposta</button><button class="ar-pop-b" id="ar-ia-p">${I('calendario')}Sugerir a próxima ação</button><p class="hint" style="margin:6px 8px 2px">A IA só sugere: revise antes de enviar ou salvar.</p>`);
+    const d = popover(btn, `<div class="ar-pop-h">Inteligência artificial</div><div class="ar-pop-f"><label for="ar-tom">Tom da resposta</label><select class="inp" id="ar-tom">${opts(TONS, tom)}</select></div><button class="ar-pop-b" id="ar-ia-r">${I('ia')}Sugerir resposta</button>${PROXIMA_ACAO ? `<button class="ar-pop-b" id="ar-ia-p">${I('calendario')}Sugerir a próxima ação</button>` : ''}<p class="hint" style="margin:6px 8px 2px">A IA só sugere: revise antes de enviar ou salvar.</p>`);
     $('#ar-tom', d).onchange = e => LS.set('crmnx:tom', e.target.value);
     $('#ar-ia-r', d).onclick = () => { const v = $('#ar-tom', d).value; LS.set('crmnx:tom', v); d.remove(); TOM = v; try { const p = sugerirIA(i, btn); TOM = ''; if (p && p.then) p.then(() => { btn.innerHTML = I('ia') + 'Sugerir com IA'; }); } catch (e) { TOM = ''; self.__eng && __eng(e); } };
-    $('#ar-ia-p', d).onclick = () => { d.remove(); proximaIA(i, btn); };
+    if ($('#ar-ia-p', d)) $('#ar-ia-p', d).onclick = () => { d.remove(); proximaIA(i, btn); };
   }
   async function proximaIA(i, btn) {
     const l = typeof linhasConversa === 'function' ? fx(linhasConversa, i, 14) : ''; const txt = Array.isArray(l) ? l.join('\n') : String(l || ''); if (!txt.trim()) return toast('Ainda não há mensagens para a IA ler.', true);
@@ -490,7 +492,7 @@
     $$('.col', el).forEach(col => {
       let soma = 0; $$('.kc[data-kc]', col).forEach(d => {
         const i = mapa.get(d.dataset.kc); if (!i) return; const val = valorDe(i), t = tempDe(i), p = prox(i), id = idadeDias(i); soma += val;
-        const pa = aberto(i) && i.etapa !== 'novo' ? (p ? `<span class="${new Date(p.quando) < new Date() ? 'bad' : ''}" title="${esc(p.nota)}">${I('calendario')}${esc(p.nota.slice(0, 40))}${p.nota.length > 40 ? '…' : ''} · ${dataHora(p.quando)}</span>` : `<span class="warn">${I('calendario')}Sem próxima ação</span>`) : '';
+        const pa = aberto(i) && i.etapa !== 'novo' ? (p ? `<span class="${new Date(p.quando) < new Date() ? 'bad' : ''}" title="${esc(p.nota)}">${I('calendario')}${esc(p.nota.slice(0, 40))}${p.nota.length > 40 ? '…' : ''} · ${dataHora(p.quando)}</span>` : PROXIMA_ACAO ? `<span class="warn">${I('calendario')}Sem próxima ação</span>` : '') : '';
         d.insertAdjacentHTML('beforeend', `<div class="ar-kx"><div class="ar-kn">${val ? `<b>${brl(val)}<small>/mês</small></b>` : '<b class="mut">sem valor</b>'}<span title="Dias desde que chegou">${id} dia${id === 1 ? '' : 's'}</span>${t ? `<span class="ar-sc ${t.k}" title="${esc(t.motivos.join(' · ') || 'Pontuação do lead')}">${t.p} pts</span>` : ''}</div>${t && t.motivos.length ? `<p class="ar-mot">${esc(t.motivos.slice(0, 2).join(' · '))}</p>` : ''}${pa ? `<div class="ar-pa">${pa}</div>` : ''}${slaPill(i)}</div>`);
       });
       const h = col.querySelector('.col-h'); if (h && soma) h.insertAdjacentHTML('beforeend', `<em class="ar-soma" title="Soma do valor mensal dos cartões">${brl(soma)}</em>`);
