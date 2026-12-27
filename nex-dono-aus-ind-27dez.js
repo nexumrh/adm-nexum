@@ -38,7 +38,7 @@
 `;
   document.head.appendChild(css);
 
-  const RG = 'COLAR-TUDO-27-dez-v19';
+  const RG = 'COLAR-TUDO-27-dez-v30';
   const semRegra = e => /permission|insufficient/i.test((e && (e.code || e.message)) || '');
   const avisoQ = e => semRegra(e) ? `<div class="alerta wa">${ic('alerta')}<span>Esta parte ainda não tem permissão no banco. Cole as regras do Firestore da pasta <b>${RG}</b> (item 2) e toque em Atualizar.</span></div>` : e ? `<div class="alerta wa">${ic('alerta')}<span>Não foi possível carregar agora. Toque em Atualizar.</span></div>` : '';
   const erroQ = e => semRegra(e) ? `Sem permissão no banco. Cole as regras do Firestore da pasta ${RG} (item 2).` : (e && e.message) || 'Não foi possível salvar.';
