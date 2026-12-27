@@ -22,29 +22,41 @@ var NXRM = (function () {
   const noMes = (v, m) => dia(v).slice(0, 7) === m;
   const SIS = { NEXUM_RH: 'NEXUM RH', NEXUMCELL: 'NexumCell', DATACON: 'DATACON' };
 
+  /* receita do mês: as mesmas três fontes da tela Lucro do mês (lucro-mes-27dez.js), sem contar duas vezes:
+     faturas pagas do NEXUM PAY + links do Asaas pagos (cobrancas que não são fatura do PAY) + pagamentos anotados à mão
+     no Painel (sem os que vieram do Asaas, cartão, link e cortesia). nexConfig/finDono.cfg pode tirar as duas últimas. */
+  const cliMap = D => { const c = {}; (D.clientesPay || []).forEach(x => { c[x.id] = x; }); return c; };
+  const PAGO_ASAAS = ['RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH'];
   function receitaDe(D, m) {
-    const por = {}, add = (k, v) => { por[k] = (por[k] || 0) + v; };
-    let painel = 0, pay = 0, qtd = 0, cortesias = 0;
-    (D.pagamentos || []).forEach(p => {
-      if (!noMes(p.data || p.registradoEm, m)) return;
-      const v = num(p.valor);
-      if (v <= 0) { if (/cortesia/i.test(p.forma || '') || v === 0) cortesias++; return; }
-      if (p.fatura || p.faturaId || p.origem === 'nexum-pay') return; // já conta pela fatura do NEXUM PAY
-      painel += v; qtd++; add(/sele/i.test(p.plano || '') ? 'Seleção terceirizada' : 'NEXUM RH', v);
-    });
+    const por = {}, add = (k, v) => { por[k] = (por[k] || 0) + v; }, cfg = D.finCfg || {}, cli = cliMap(D);
+    let pay = 0, asaas = 0, painel = 0, qtd = 0, cortesias = 0;
+    const idsPay = new Set((D.faturas || []).map(f => f.asaas && f.asaas.id).filter(Boolean));
     (D.faturas || []).forEach(f => {
-      if (f.situacao !== 'PAGA' || !noMes(f.pagoData || f.pagoEm, m)) return;
+      if ((f.situacao && f.situacao !== 'PAGA') || !noMes(f.pagoData || f.pagoEm, m)) return;
       const v = num(f.valorPago != null ? f.valorPago : f.valor); if (v <= 0) return;
-      pay += v; qtd++; add(SIS[f.origem] || 'Outros', v);
+      pay += v; qtd++; add(SIS[f.origem || (cli[f.matricula] || {}).origem] || 'Outros (NEXUM PAY)', v);
     });
-    const total = Math.round((painel + pay) * 100) / 100;
-    return { total, painel: Math.round(painel * 100) / 100, pay: Math.round(pay * 100) / 100, qtd, cortesias, porSistema: Object.entries(por).map(([nome, valor]) => ({ nome, valor: Math.round(valor * 100) / 100 })).sort((a, b) => b.valor - a.valor) };
+    if (cfg.somarAsaas !== false) (D.cobrancas || []).forEach(c => {
+      if (!PAGO_ASAAS.includes(c.status) || !c.pagoEm || !noMes(c.pagoEm, m)) return;
+      if (idsPay.has(c.id) || idsPay.has(c.asaasId) || idsPay.has(c.paymentId)) return;
+      const v = num(c.valor); if (v <= 0) return; asaas += v; qtd++; add('Links do Asaas', v);
+    });
+    (D.pagamentos || []).forEach(p => {
+      if (!noMes(p.data, m)) return;
+      const v = num(p.valor);
+      if (/cortesia/i.test(p.forma || '') || v === 0) { cortesias++; return; }
+      if (v < 0 || cfg.somarManual === false || /^asaas_/.test(p.id || '') || /cart|link|asaas/i.test(p.forma || '')) return;
+      painel += v; qtd++; add(/sele/i.test(p.plano || '') ? 'Seleção terceirizada (anotado no Painel)' : 'Anotado no Painel', v);
+    });
+    const r2 = x => Math.round(x * 100) / 100;
+    return { total: r2(pay + asaas + painel), pay: r2(pay), asaas: r2(asaas), painel: r2(painel), qtd, cortesias, porSistema: Object.entries(por).map(([nome, valor]) => ({ nome, valor: r2(valor) })).sort((a, b) => b.valor - a.valor) };
   }
 
   function primeiroPagamento(D) {
-    const p1 = {}, marca = (tid, d) => { if (!tid || !d) return; if (!p1[tid] || d < p1[tid]) p1[tid] = d; };
-    (D.pagamentos || []).forEach(p => { if (num(p.valor) > 0) marca(p.tid, dia(p.data || p.registradoEm)); });
-    (D.faturas || []).forEach(f => { if (f.situacao === 'PAGA' && f.origem === 'NEXUM_RH' && num(f.valorPago != null ? f.valorPago : f.valor) > 0) marca(f.origemId, dia(f.pagoData || f.pagoEm)); });
+    const p1 = {}, cli = cliMap(D), marca = (tid, d) => { if (!tid || !d) return; if (!p1[tid] || d < p1[tid]) p1[tid] = d; };
+    (D.pagamentos || []).forEach(p => { if (num(p.valor) > 0 && !/cortesia/i.test(p.forma || '')) marca(p.tid, dia(p.data || p.registradoEm)); });
+    (D.cobrancas || []).forEach(c => { if (PAGO_ASAAS.includes(c.status) && c.pagoEm && num(c.valor) > 0) marca(c.tid, dia(c.pagoEm)); });
+    (D.faturas || []).forEach(f => { const c = cli[f.matricula] || {}, orig = f.origem || c.origem; if ((!f.situacao || f.situacao === 'PAGA') && orig === 'NEXUM_RH' && num(f.valorPago != null ? f.valorPago : f.valor) > 0) marca(f.origemId || c.origemId, dia(f.pagoData || f.pagoEm)); });
     return p1;
   }
 
@@ -117,7 +129,7 @@ var NXRM = (function () {
 <table role="presentation" width="640" cellspacing="0" cellpadding="0" style="width:100%;max-width:640px;background:#ffffff;border-radius:16px;overflow:hidden">
 <tr><td style="background:${C.navy};background-image:linear-gradient(125deg,${C.navy},${C.azul});padding:24px;color:#ffffff"><div style="font-size:13px;font-weight:700;letter-spacing:.12em;color:#AFC4F5">NEXUM · RESUMO DO MÊS</div><div style="font-size:24px;font-weight:800;margin-top:6px">${esc(R.mesNome.charAt(0).toUpperCase() + R.mesNome.slice(1))}</div>${R.parcial ? `<div style="font-size:13px;color:#D6E2FF;margin-top:4px">Mês ainda em andamento: números até ${esc(new Date(new Date(R.geradoEm).getTime() - 3 * 36e5).toISOString().slice(0, 10).split('-').reverse().join('/'))}.</div>` : ''}</td></tr>
 <tr><td style="padding:20px 24px 14px"><table role="presentation" width="100%" cellspacing="6" cellpadding="0"><tr>${kpi(R.empresasNovas.n, 'empresas novas')}${kpi(R.viraramClientes.n, 'testes viraram clientes', C.ok)}${kpi(R.cancelamentos.n, 'cancelamentos', R.cancelamentos.n ? C.bad : '')}</tr></table></td></tr>
-${box('Receita', big(brl(r.total), comp) + (r.porSistema.length ? tab(r.porSistema.map(x => linha(esc(x.nome), brl(x.valor))).join('') + linha('Total recebido', brl(r.total), true)) : `<p style="margin:8px 0 0;font-size:13.5px;color:${C.mut}">Nenhum recebimento registrado no mês.</p>`) + `<p style="margin:8px 0 0;font-size:12px;color:${C.mut}">Pagamentos registrados no Painel e no Asaas (${brl(r.painel)}) mais as faturas pagas no NEXUM PAY (${brl(r.pay)}).${r.cortesias ? ` ${r.cortesias} cortesia${r.cortesias > 1 ? 's' : ''} (sem valor) no mês.` : ''}</p>`)}
+${box('Receita', big(brl(r.total), comp) + (r.porSistema.length ? tab(r.porSistema.map(x => linha(esc(x.nome), brl(x.valor))).join('') + linha('Total recebido', brl(r.total), true)) : `<p style="margin:8px 0 0;font-size:13.5px;color:${C.mut}">Nenhum recebimento registrado no mês.</p>`) + `<p style="margin:8px 0 0;font-size:12px;color:${C.mut}">Faturas pagas no NEXUM PAY (${brl(r.pay)}), links do Asaas pagos (${brl(r.asaas)}) e pagamentos anotados no Painel (${brl(r.painel)}), as mesmas contas da tela Lucro do mês.${r.cortesias ? ` ${r.cortesias} cortesia${r.cortesias > 1 ? 's' : ''} (sem valor) no mês.` : ''}</p>`)}
 ${box('Clientes', `<div style="font-size:14.5px;color:${C.txt}"><b>${R.empresasNovas.n} empresa${R.empresasNovas.n === 1 ? ' nova' : 's novas'}</b>${R.empresasNovas.testes ? `, ${R.empresasNovas.testes} em teste grátis` : ''}</div>${lista(R.empresasNovas.lista, x => `<li>${esc(x.nome)}${x.teste ? ` <span style="color:${C.mut}">(teste)</span>` : ''}</li>`)}
   <div style="font-size:14.5px;color:${C.txt};margin-top:14px"><b>${R.viraramClientes.n} teste${R.viraramClientes.n === 1 ? ' virou cliente' : 's viraram clientes'}</b> <span style="color:${C.mut}">(primeiro pagamento no mês)</span></div>${lista(R.viraramClientes.lista, x => `<li>${esc(x.nome)} <span style="color:${C.mut}">em ${esc(x.dia.split('-').reverse().slice(0, 2).join('/'))}</span></li>`)}
   <div style="font-size:14.5px;color:${C.txt};margin-top:14px"><b>${R.cancelamentos.n} cancelamento${R.cancelamentos.n === 1 ? '' : 's'}</b>${R.cancelamentos.ficaram ? ` · ${R.cancelamentos.ficaram} ficaram com a oferta` : ''}${R.cancelamentos.desistiram ? ` · ${R.cancelamentos.desistiram} desistiram de cancelar` : ''}</div>${lista(R.cancelamentos.lista, x => `<li><b>${esc(x.empresa)}</b>: ${esc(x.motivo)}${x.detalhe ? ` <span style="color:${C.mut}">(${esc(String(x.detalhe).slice(0, 140))})</span>` : ''}${x.status === 'saiu' ? ` <span style="color:${C.mut}">· saiu sem avisar</span>` : ''}</li>`, 15)}

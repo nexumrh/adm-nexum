@@ -29,9 +29,10 @@
   async function lerTudo(forcar) {
     if (ST.dados && !forcar && Date.now() - ST.em < 120e3) return ST.dados;
     const col = async c => { try { return (await FB.db.collection(c).get()).docs.map(d => Object.assign({ id: d.id }, d.data())); } catch (e) { return []; } };
-    const [pagamentos, faturas, tenants, cancelamentos, suporte, incidentes, tecFila] = await Promise.all(['pagamentos', 'pay_faturas', 'tenants', 'cancelamentos', 'suporte', 'incidentes', 'tecFila'].map(col));
-    let status = {}; try { const s = await FB.db.doc('plataforma/status').get(); status = s.exists ? s.data() : {}; } catch (e) { }
-    ST.dados = { pagamentos, faturas, tenants, cancelamentos, suporte, incidentes, tecFila, status }; ST.em = Date.now();
+    const [pagamentos, faturas, clientesPay, cobrancas, tenants, cancelamentos, suporte, incidentes, tecFila] = await Promise.all(['pagamentos', 'pay_faturas', 'pay_clientes', 'cobrancas', 'tenants', 'cancelamentos', 'suporte', 'incidentes', 'tecFila'].map(col));
+    const doc = async c => { try { const s = await FB.db.doc(c).get(); return s.exists ? s.data() : {}; } catch (e) { return {}; } };
+    const [status, fin] = await Promise.all([doc('plataforma/status'), doc('nexConfig/finDono')]);
+    ST.dados = { pagamentos, faturas, clientesPay: clientesPay.map(c => ({ id: c.id, origem: c.origem, origemId: c.origemId })), cobrancas, tenants, cancelamentos, suporte, incidentes, tecFila, status, finCfg: fin.cfg || {} }; ST.em = Date.now();
     return ST.dados;
   }
   async function lerCfg() { try { const s = await FB.db.doc('nexConfig/relatorioMes').get(); ST.cfg = s.exists ? s.data() : {}; } catch (e) { ST.cfg = { erro: e.code || e.message }; } return ST.cfg; }
