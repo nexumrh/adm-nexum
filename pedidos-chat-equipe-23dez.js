@@ -394,6 +394,8 @@
     try { peAviso(); } catch (e) { }
   }; }
   function redesenharPq() { const el = $('#view'); if (!el || !semModal()) return; if (A.view === 'peqx') { const sc = $('.content').scrollTop; telaPedidos(el); $('.content').scrollTop = sc; } else if (A.view === 'meusp') { const sc = $('.content').scrollTop; telaMeusPedidos(el); $('.content').scrollTop = sc; } }
+  /* [27/12] o Meu dia do Painel do Dono aprova e recusa daqui (meu-dia-27dez.js) */
+  W.nxPedEq = { aprovar, recusar, feito: id => { const x = (A.pe || []).find(y => y.id === id); if (x) concluirManual(x); }, acaoDe, efeito };
   /* quando os pedidos mudam, atualiza a tela aberta */
   let ultPe = null; setInterval(() => { try { if (A.pe !== ultPe) { ultPe = A.pe; badges(); const fi = document.activeElement && document.activeElement.id === 'pq-f'; if (!fi) redesenharPq(); } } catch (e) { } }, 1000);
   setInterval(() => { try { if (A.user && FB_ON) { botoes(); ouvirChat(); } } catch (e) { } }, 1500);
