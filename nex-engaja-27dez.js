@@ -171,14 +171,14 @@
   }
 
   /* ---------- 4. ranking de treinamento: a conta (NEX dono) ---------- */
-  function rankTreino(pessoas, treinos, trilha) {
-    var tv = trilha && trilha.versao;
+  function rankTreino(pessoas, treinos, trilha, mods) {
+    var tv = trilha && trilha.versao; mods = mods || {};
     var l = pessoas.map(function (p) {
       var t = treinos[NB.ch(p.email)] || null, ok = !!(t && t.status === 'aprovado'), pct = t && +t.total ? Math.round(+t.acertos / +t.total * 100) : null;
       var dia = t && t.em ? (function () { try { return NB.diaDe(t.em.toDate ? t.em : (t.em.seconds ? new Date(t.em.seconds * 1000) : t.em)); } catch (e) { return ''; } })() : '';
-      return { ch: NB.ch(p.email), email: p.email, nome: p.nome || p.email, ok: ok, pct: pct, dia: dia, tent: t ? +t.tentativas || 1 : 0, fez: !!t, velha: !!(t && tv && t.versao && t.versao !== tv) };
+      return { ch: NB.ch(p.email), email: p.email, nome: p.nome || p.email, ok: ok, pct: pct, dia: dia, tent: t ? +t.tentativas || 1 : 0, fez: !!t || !!mods[NB.ch(p.email)], velha: !!(t && tv && t.versao && t.versao !== tv), mods: mods[NB.ch(p.email)] || 0 };
     });
-    l.sort(function (a, b) { return (b.ok - a.ok) || (a.ok && b.ok ? String(a.dia).localeCompare(String(b.dia)) : 0) || ((b.pct || 0) - (a.pct || 0)) || (a.tent - b.tent) || String(a.nome).localeCompare(String(b.nome)); });
+    l.sort(function (a, b) { return (b.ok - a.ok) || (b.mods - a.mods) || (a.ok && b.ok ? String(a.dia).localeCompare(String(b.dia)) : 0) || ((b.pct || 0) - (a.pct || 0)) || (a.tent - b.tent) || String(a.nome).localeCompare(String(b.nome)); });
     var pos = 0; l.forEach(function (x, i) { if (!x.ok && !x.fez) { x.pos = null; return; } pos = i + 1; x.pos = pos; });
     return l;
   }
@@ -399,14 +399,14 @@
       var r = _rank.apply(this, arguments), d0 = N.d;
       Promise.resolve(r).then(async function () {
         var m = semErro(await muralDoc(), {}); if (N.d !== d0 || N.tab !== 'rank' || !document.body.contains(el)) return;
-        var rk = m.rankTreino || []; if (!rk.length || !rk.some(function (x) { return x.ok; })) return;
+        var rk = m.rankTreino || []; if (!rk.length || !rk.some(function (x) { return x.ok || x.mods; })) return;
         var me = NB.ch(alvoEmail()), cores = ['#B54708', '#667085', '#9A6B3A'], tudo = donoVendo();
-        var mostra = tudo ? rk : rk.filter(function (x) { return x.ok && x.pos && x.pos <= 3; });
+        var top3 = function (x) { return (x.ok || x.mods) && x.pos && x.pos <= 3; }, mostra = tudo ? rk : rk.filter(top3);
         var euL = rk.find(function (x) { return x.ch === me; });
-        var lin = function (x) { return '<div class="eg27-rk' + (x.ch === me ? ' eu' : '') + '"><div class="p">' + (x.pos ? x.pos + 'º' : '—') + '</div>' + (x.ok && x.pos && x.pos <= 3 ? ico('medalha', 18).replace('<svg', '<svg style="color:' + cores[x.pos - 1] + ';flex:none"') : '<span style="width:18px"></span>') + '<div class="t"><b>' + (x.ch === me && !tudo ? 'Você' : e2(x.nome)) + '</b><div class="u">' + (x.ok ? 'Concluiu o treinamento' + (x.dia ? ' em ' + ddmm(x.dia) : '') : x.fez ? 'Fez a prova e ainda não passou' : 'Ainda não fez o treinamento') + (x.pct != null && (tudo || x.ch === me) ? ' · ' + x.pct + '% de acertos' : '') + '</div></div></div>'; };
+        var lin = function (x) { return '<div class="eg27-rk' + (x.ch === me ? ' eu' : '') + '"><div class="p">' + (x.pos ? x.pos + 'º' : '—') + '</div>' + (top3(x) ? ico('medalha', 18).replace('<svg', '<svg style="color:' + cores[x.pos - 1] + ';flex:none"') : '<span style="width:18px"></span>') + '<div class="t"><b>' + (x.ch === me && !tudo ? 'Você' : e2(x.nome)) + '</b><div class="u">' + (x.ok ? 'Concluiu o treinamento' + (x.dia ? ' em ' + ddmm(x.dia) : '') : x.mods ? x.mods + ' módulo(s) concluído(s)' : x.fez ? 'Fez a prova e ainda não passou' : 'Ainda não fez o treinamento') + (x.pct != null && (tudo || x.ch === me) ? ' · ' + x.pct + '% de acertos' : '') + '</div></div></div>'; };
         var sec = document.createElement('section'); sec.className = 'card'; sec.style.marginTop = '16px';
         sec.innerHTML = '<h2>' + ico('capelo', 18) + ' Ranking de treinamento</h2><p class="h">Quem concluiu o treinamento da equipe primeiro. Reconhece quem se dedica a aprender, além das vendas.</p>'
-          + mostra.map(lin).join('') + (!tudo && euL && !(euL.ok && euL.pos && euL.pos <= 3) ? '<div style="border-top:1px dashed var(--line);margin-top:6px;padding-top:6px">' + lin(euL) + '</div>' : '')
+          + mostra.map(lin).join('') + (!tudo && euL && !top3(euL) ? '<div style="border-top:1px dashed var(--line);margin-top:6px;padding-top:6px">' + lin(euL) + '</div>' : '')
           + (!tudo && !euL ? '<div class="eg27-msg mu">' + ico('info', 16) + '<span>Você ainda não aparece neste ranking.</span></div>' : '')
           + '<p class="nota">' + (tudo ? 'A equipe vê os três primeiros e a própria posição. ' : 'Você vê os três primeiros e a sua posição. ') + 'O treinamento fica na aba Treinamento.</p>';
         el.appendChild(sec);
@@ -445,6 +445,12 @@
         var r = await fetch(u + '/api/nex/painel', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk }, body: JSON.stringify({ mes: mes }) });
         var j = await r.json().catch(function () { return {}; }); if (r.ok) v = j; } catch (e) { }
       Q.pn[mes] = { v: v, t: Date.now() }; return v;
+    }
+    // módulos do quiz aprovados por pessoa (nexTreinoMod/{chave}_{qid}, do thread do quiz)
+    async function modsTreino() {
+      var out = {}, ch = ativos().map(function (p) { return NB.ch(p.email); }).sort(function (a, b) { return b.length - a.length; });
+      try { (await FB.db.collection('nexTreinoMod').get()).docs.forEach(function (x) { var y = x.data() || {}; if (y.status !== 'aprovado') return; var k = y.email ? NB.ch(y.email) : ch.find(function (c) { return x.id.indexOf(c + '_') === 0; }); if (k) out[k] = (out[k] || 0) + 1; }); } catch (e) { }
+      return out;
     }
     var eqDe = function (d, email) { return ((d && d.equipe) || []).find(function (x) { return low(x.email) === low(email); }) || null; };
     async function lerDoc(id) { var s = await FB.db.collection('nexFechamentos').doc(id).get(); return s.exists ? s.data() : {}; }
@@ -520,7 +526,7 @@
           var tre = {}, tri = null;
           try { (await FB.db.collection('nexTreino').get()).docs.forEach(function (x) { tre[x.id] = x.data(); }); } catch (e) { }
           try { var st = await FB.db.doc('nexTrilha/atual').get(); tri = st.exists ? st.data() : null; } catch (e) { }
-          var rk = rankTreino(ativos(), tre, tri).map(function (x) { return { ch: x.ch, nome: curto(x.nome), ok: x.ok, pct: x.pct, dia: x.dia, fez: x.fez, pos: x.pos }; });
+          var rk = rankTreino(ativos(), tre, tri, await modsTreino()).map(function (x) { return { ch: x.ch, nome: curto(x.nome), ok: x.ok, pct: x.pct, dia: x.dia, fez: x.fez, pos: x.pos, mods: x.mods }; });
           var mu = { auto: auto, rankTreino: rk, sincEm: agora };
           await FB.db.doc('nexFechamentos/mural').set(mu, { merge: true }); Q.mural = Object.assign({}, Q.mural, mu); D.fech.mural = Q.mural;
           try { localStorage.setItem('nexd:eg27:sinc', String(Date.now())); } catch (e) { }
@@ -670,17 +676,17 @@
       var tre = {}, tri = null, erroT = null;
       try { (await FB.db.collection('nexTreino').get()).docs.forEach(function (x) { tre[x.id] = x.data(); }); } catch (e) { erroT = e; }
       try { var st = await FB.db.doc('nexTrilha/atual').get(); tri = st.exists ? st.data() : null; } catch (e) { }
-      var sq = await seqEquipe(false).catch(function () { return null; });
+      var sq = await seqEquipe(false).catch(function () { return null; }), mods = await modsTreino();
       if (D.view !== 'treinorank') return;
-      var rk = rankTreino(ativos(), tre, tri), cores = ['#B54708', '#667085', '#9A6B3A'];
+      var rk = rankTreino(ativos(), tre, tri, mods), cores = ['#B54708', '#667085', '#9A6B3A'];
       var nOk = rk.filter(function (x) { return x.ok; }).length;
       var seqs = ativos().map(function (p) { return { p: p, s: sq && sq[low(p.email)] }; }).sort(function (a, b) { return ((b.s && b.s.atual) || 0) - ((a.s && a.s.atual) || 0) || ((b.s && b.s.melhor) || 0) - ((a.s && a.s.melhor) || 0) || String(a.p.nome).localeCompare(String(b.p.nome)); });
       el.innerHTML = '<div class="kpis"><div class="kpi"><span class="ic" style="background:#EEF3FF;color:#1A5CFF">' + ic('eg_capelo') + '</span><div><b>' + nOk + ' de ' + rk.length + '</b><span>concluíram o treinamento</span></div></div>'
         + '<div class="kpi"><span class="ic" style="background:#FFF1DA;color:#B54708">' + ic('eg_raio') + '</span><div><b>' + (seqs[0] && seqs[0].s ? seqTxt(seqs[0].s.atual) : '—') + '</b><span>maior sequência agora' + (seqs[0] && seqs[0].s && seqs[0].s.atual ? ' · ' + esc(curto(seqs[0].p.nome)) : '') + '</span></div></div></div>'
-        + '<section class="card"><h2>' + ic('eg_capelo') + 'Ranking de treinamento</h2><p class="h">Por ordem de conclusão da trilha (prova aprovada). Quem ainda não passou fica pelo % de acertos. A equipe vê os três primeiros e a própria posição, na aba Ranking do NEX.</p>'
+        + '<section class="card"><h2>' + ic('eg_capelo') + 'Ranking de treinamento</h2><p class="h">Por ordem de conclusão da trilha (prova aprovada) e de módulos concluídos no quiz. Quem ainda não passou fica pelo % de acertos. A equipe vê os três primeiros e a própria posição, na aba Ranking do NEX.</p>'
         + (erroT ? '<div class="alerta wa">' + ic('alerta') + '<span>' + (perm(erroT) ? 'O treinamento ainda não tem permissão no banco (precisa das regras da v14).' : 'Não foi possível ler o treinamento agora.') + '</span></div>' : '')
         + (!tri ? '<div class="alerta in">' + ic('alerta') + '<span>Ainda não existe trilha de treinamento. Monte em Treinamento.</span></div>' : '')
-        + (rk.length ? '<div class="tw"><table><thead><tr><th>Posição</th><th>Pessoa</th><th>Situação</th><th class="n">Acertos</th><th class="n">Tentativas</th></tr></thead><tbody>' + rk.map(function (x) { return '<tr><td><b>' + (x.pos ? x.pos + 'º' : '—') + '</b></td><td>' + (x.ok && x.pos <= 3 ? ic('eg_medalha', 15, cores[x.pos - 1]) + ' ' : '') + '<b>' + e2(x.nome) + '</b></td><td>' + (x.ok ? '<span class="pill ok">Concluiu' + (x.dia ? ' em ' + ddmm(x.dia) : '') + '</span>' + (x.velha ? ' <span class="pill wa">versão anterior da trilha</span>' : '') : x.fez ? '<span class="pill wa">Fez a prova, não passou</span>' : '<span class="pill mu">Não começou</span>') + '</td><td class="n">' + (x.pct != null ? x.pct + '%' : '—') + '</td><td class="n">' + (x.tent || '—') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="vazio">Ninguém ativo na equipe.</div>')
+        + (rk.length ? '<div class="tw"><table><thead><tr><th>Posição</th><th>Pessoa</th><th>Situação</th><th class="n">Módulos</th><th class="n">Acertos</th><th class="n">Tentativas</th></tr></thead><tbody>' + rk.map(function (x) { return '<tr><td><b>' + (x.pos ? x.pos + 'º' : '—') + '</b></td><td>' + (x.ok && x.pos <= 3 ? ic('eg_medalha', 15, cores[x.pos - 1]) + ' ' : '') + '<b>' + e2(x.nome) + '</b></td><td>' + (x.ok ? '<span class="pill ok">Concluiu' + (x.dia ? ' em ' + ddmm(x.dia) : '') + '</span>' + (x.velha ? ' <span class="pill wa">versão anterior da trilha</span>' : '') : x.fez ? '<span class="pill wa">Fez a prova, não passou</span>' : '<span class="pill mu">Não começou</span>') + '</td><td class="n">' + (x.mods || '—') + '</td><td class="n">' + (x.pct != null ? x.pct + '%' : '—') + '</td><td class="n">' + (x.tent || '—') + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<div class="vazio">Ninguém ativo na equipe.</div>')
         + '</section>'
         + '<section class="card"><h2>' + ic('eg_raio') + 'Sequência no ritmo</h2><p class="h">Dias úteis seguidos em que a pessoa ficou no ritmo de todas as metas que dá para contar por dia (vendas de planos, vagas, metas por produto, valor vendido e vendas do Recrutamento). Hoje ainda fora do ritmo não quebra. Cada pessoa vê a própria no Meu painel do NEX.</p>'
         + (!sq ? '<div class="alerta wa">' + ic('alerta') + '<span>Não consegui ler o conector agora. Toque em Atualizar.</span></div>'
@@ -702,6 +708,16 @@
       return out;
     });
     window.NEXD_ENG27 = { sincronizar: sincronizar, rankTreino: rankTreino, seqEquipe: seqEquipe };
+    // para a Reunião da equipe (thread do feedback/reunião): desafios valendo ou agendados nesta semana
+    window.NEXD_DESAFIO = { daSemana: async function () {
+      await lerTudo(); var h = hoje(), seg = segunda(h), dom = mais(seg, 6);
+      var l = (Q.des.lista || []).filter(function (d) { return !d.cancelado && d.fim >= seg && d.inicio <= dom; });
+      return Promise.all(l.map(async function (d) {
+        var ps = quemDe(d), pr = sitDes(d) === 'AGENDADO' ? [] : await Promise.all(ps.map(async function (p) { var r = await resPessoa(d, p.email); return { email: p.email, nome: p.nome || p.email, feito: r.feito, alvo: +d.alvo || 0, pend: r.pend, semDados: !!r.semDados }; }));
+        var ws = d.ganhadores || {}, venc = ps.filter(function (p) { return ws[NB.ch(p.email)] || pr.some(function (x) { return x.email === p.email && x.feito >= x.alvo && x.alvo > 0; }); }).map(function (p) { return p.email; });
+        return { id: d.id, titulo: d.titulo, texto: (d.fonte === 'prod' && d.produtoNome ? 'Lançamentos validados de ' + d.produtoNome : FONTES[d.fonte] || '') + ', meta ' + nm(d.alvo) + ', de ' + diaSem(d.inicio) + ' ' + ddmm(d.inicio) + ' a ' + diaSem(d.fim) + ' ' + ddmm(d.fim), premio: +d.premio || 0, ini: d.inicio, fim: d.fim, situacao: sitDes(d), vencedores: venc, progresso: pr };
+      }));
+    } };
   }
 
   window.NEX_ENG27 = { feitoDes: feitoDes, resultadoDes: resultadoDes, metasSeq: metasSeq, eventos: eventos, diaADia: diaADia, contar: contar, sequencia: sequencia, seqMes: seqMes, rankTreino: rankTreino, segunda: segunda };
