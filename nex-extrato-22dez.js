@@ -139,6 +139,8 @@
     if (pr && pr.posValor > 0) add('premio', { id: 'rp', desc: 'Prêmio pela posição no ranking', sub: pr.pos + 'º lugar', valor: r2(pr.posValor), sit: ['Posição', 'ok'] });
     // 6. ajustes (contestações aceitas e correções da proprietária)
     (x.ajustes || []).filter(function (a) { return a.mes === mes && !a.cancelado; }).forEach(function (a) { add('ajuste', { id: 'a' + a.id, data: a.criadoEm, desc: a.motivo || 'Ajuste', sub: a.contestacaoId ? 'Contestação aceita' : 'Correção da proprietária', valor: r2(a.valor), sit: [+a.valor < 0 ? 'Desconto' : 'Acréscimo', +a.valor < 0 ? 'bad' : 'ok'] }); });
+    // 7. extensões (27/12: acelerador de comissão) — cada uma acrescenta linhas com add(grupo, linha)
+    (window.NEXEXT_PLUGINS || []).forEach(function (f) { try { f(x, add); } catch (e) { console.error(e); } });
     var grupos = {}; ORDEM.forEach(function (g) { grupos[g] = { linhas: [], total: 0 }; });
     L.forEach(function (l) { grupos[l.grupo].linhas.push(l); if (l.conta) grupos[l.grupo].total = r2(grupos[l.grupo].total + l.valor); });
     var total = r2(L.reduce(function (s, l) { return s + (l.conta ? l.valor : 0); }, 0));
@@ -277,7 +279,7 @@
       var ext = calcular({ mes: d.mes, d: d, lanc: x.lanc, fechado: x.fechado, camp: x.camp, extras: d.extras || [], premCfg: x.premCfg, ajustes: x.ajustes });
       A.ext = ext; A.x = x;
       var nome = (d.eu && d.eu.nome) || '', rc = x.recibos[0], podeAgir = !N.quem;
-      var pagos = [x.pago ? 'produtos ' + rs(x.pago.valor) + ' em ' + dia(x.pago.em) : '', ext.pagoCom ? 'comissões ' + rs(ext.pagoCom.valor) + ' em ' + dia(ext.pagoCom.em) : ''].filter(Boolean);
+      var pagos = [x.pago ? (x.pago.tipo === 'total' ? 'PIX ' : 'produtos ') + rs(x.pago.valor) + ' em ' + dia(x.pago.em) : '', ext.pagoCom ? 'comissões ' + rs(ext.pagoCom.valor) + ' em ' + dia(ext.pagoCom.em) : ''].filter(Boolean);
       var sub = esc2(mesTxt(d.mes)) + (x.fechado ? ' · mês fechado' : ' · mês em andamento, os valores ainda podem mudar') + (pagos.length ? '. Pagamento registrado: ' + esc2(pagos.join('; ')) + '.' : '.');
       var acoes = '<button class="btn sec sm" id="x22pdf">' + ico('imprimir', 15) + ' Extrato em PDF</button>' + (podeAgir ? '<button class="btn sec sm" id="x22ct">' + ico('duvida', 15) + ' Contestar um valor</button>' : '');
       el.innerHTML = barraTopo() + htmlHero(ext, 'Extrato de ' + mesTxt(d.mes), sub, acoes) +
@@ -405,6 +407,8 @@
     }
     var reciboDe = function (email) { return (D.x22rec || []).find(function (r) { return r.email === email && r.status !== 'cancelado'; }) || null; };
     var fechadoMes = function () { return !!(D.fech[D.mes] && D.fech[D.mes].fechado); };
+    // 27/12: outras telas do NEX dono (lista de PIX, informe anual) usam a mesma conta
+    window.NEXEXT.dono = { extratoDe: extratoDe, reciboDe: reciboDe, contratante: contratante, imprimirRecibo: imprimirRecibo, abrirHtml: abrirHtml };
 
     /* ----- Fechamento: extrato e recibo de cada pessoa ----- */
     var _fechar = VIEWS.fechar;
