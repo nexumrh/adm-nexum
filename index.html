@@ -3114,7 +3114,7 @@ async function vTrein(el) {
   el.innerHTML = `<section class="panel"><h2 style="margin:0 0 4px">Treinamento em vídeo dos clientes</h2><p class="hint" style="margin:0 0 12px">As aulas seguem em ordem e não dá para adiantar, então “assistiu tudo” quer dizer que alguém da empresa viu todas até o fim. A empresa conta pela pessoa que mais avançou.</p>
     ${treinLinksHtml()}<div class="kpis" style="margin-bottom:12px">${kpi(linhas.length, 'empresas', 'todos')}${kpi(n('ok'), 'assistiram tudo', 'ok')}${kpi(n('and'), 'pararam no meio', 'and')}${kpi(n('nao'), 'não começaram', 'nao')}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><input class="inp" id="tr-q" placeholder="Buscar empresa" value="${esc(A.treinQ || '')}" style="flex:1;min-width:200px" aria-label="Buscar empresa"><button class="btn sec sm" id="tr-at">Atualizar</button></div>
-    ${vis.length ? `<ul class="list">${vis.map(l => `<li><div class="av">${esc((l.t.nome || '?').slice(0, 2).toUpperCase())}</div><div class="t" style="flex:1;min-width:0"><div><b>${esc(l.t.nome)}</b> ${pill[l.st]}</div>
+    ${vis.length ? `<ul class="list">${vis.map(l => `<li data-trtid="${esc(l.t.id)}"><div class="av">${esc((l.t.nome || '?').slice(0, 2).toUpperCase())}</div><div class="t" style="flex:1;min-width:0"><div><b>${esc(l.t.nome)}</b> ${pill[l.st]}</div>
       <div>${l.d.concluidoEm && !l.d.concluido ? 'concluiu o treinamento (as aulas novas são opcionais para quem já concluiu)' : l.total ? `${l.feitas} de ${l.total} aulas · ${l.pct}%` : 'nenhuma aula assistida'}${l.ultimo ? ` · última atividade ${quando(l.ultimo)}` : ''}${l.st === 'and' && l.d.ultimaAula ? ` · parou em “${esc(l.d.ultimaAula)}”` : ''}${l.d.concluidoEm ? ` · concluiu em ${new Date(l.d.concluidoEm).toLocaleDateString('pt-BR')}` : ''}</div>
       ${l.total ? `<div class="tr-bar"><i style="width:${l.pct}%"></i></div>` : ''}
       ${l.users.length ? `<div class="hint" style="font-size:12px">${l.users.map(u => `${esc(u.nome)}: ${u.n} aula${u.n === 1 ? '' : 's'}${u.quiz ? ` · quiz ${esc(u.quiz)}` : ''}`).join(' · ')}</div>` : ''}</div>${l.st !== 'ok' ? wa(l) : `<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><button class="btn ghost sm" data-trm="${esc(l.t.id)}" data-trv="${l.d.mostrar ? 1 : 0}" title="${l.d.mostrar ? 'A aba Treinamento está aparecendo no sistema do cliente' : 'O treinamento sumiu do sistema do cliente porque ele já concluiu'}">${l.d.mostrar ? 'Esconder as aulas de novo' : 'Liberar as aulas de novo'}</button><button class="btn ghost sm" data-trr="1">Agendar reunião</button></div>`}</li>`).join('')}</ul>` : '<div class="empty">Nenhuma empresa neste filtro.</div>'}</section>${treinDuvidasHTML()}${treinLinksHTML(quando, pill)}`;
@@ -4969,5 +4969,6 @@ async function vNexM68(el) {
 <script src="painel-telas-modais-23dez.js?v=20261223a"></script>
 <script src="equipe-solucao-23dez.js?v=20261223a"></script>
 <script src="asaas-precos-23dez.js?v=20261223a"></script>
+<script src="treino-liberar-27dez.js?v=20261227a"></script>
 </body>
 </html>
