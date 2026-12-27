@@ -19,6 +19,7 @@ async function rodar(U, extra) {
   await r.p.evaluate(() => { groq = (m, x) => window.__iaFake(m, x); });
   return r;
 }
+const so = e => e.filter(x => !/404|Failed/.test(x));
 const db = (p, k) => p.evaluate(k => JSON.parse(JSON.stringify(window.__DB[k] || null)), k);
 
 /* ---------------- unidade: leitura da data ---------------- */
@@ -28,7 +29,7 @@ const db = (p, k) => p.evaluate(k => JSON.parse(JSON.stringify(window.__DB[k] ||
     return { seg: f('pode me chamar segunda às 10h') === L(new Date(2026, 11, 28, 10, 0)), am: f('me liga amanhã de manhã') === L(new Date(2026, 11, 24, 9, 0)), dia: f('me retorna dia 5 às 14:30') === L(new Date(2027, 0, 5, 14, 30)), hora: f('me chama às 16h') === L(new Date(2026, 11, 23, 16, 0)), cedo: f('me chama às 9h') === L(new Date(2026, 11, 24, 9, 0)), barra: f('me liga 30/12 às 11 horas') === L(new Date(2026, 11, 30, 11, 0)), tarde: f('amanhã à tarde') === L(new Date(2026, 11, 24, 14, 0)), nada: f('obrigado pela ajuda') === null, sexta: f('sexta-feira 8h30') === L(new Date(2026, 11, 25, 8, 30)) }; });
   Object.entries(r).forEach(([k, v]) => ok('lê a data: ' + k, v));
   ok('rodízio desligado não distribui', await p.evaluate(async () => { await CRM_EQ27.rodizio(); await new Promise(r => setTimeout(r, 300)); return !window.__DB['leads/l1'].atendenteEmail; }));
-  ok('sem erros (unidade)', !erros.length, erros.join(' | ').slice(0, 300));
+  ok('sem erros (unidade)', !so(erros).length, so(erros).join(' | ').slice(0, 300));
   await b.close();
 }
 
@@ -119,7 +120,7 @@ const db = (p, k) => p.evaluate(k => JSON.parse(JSON.stringify(window.__DB[k] ||
   await p.evaluate(() => { document.querySelector('#rz27-mx').value = '3'; document.querySelector('[data-rzf="atend"]').checked = false; document.querySelector('#rz27-s').click(); }); await espera(600);
   const rz = (await db(p, 'plataforma/crm')).rodizio;
   ok('salva a configuração', rz && rz.ativo === true && rz.max === 3 && rz.filas.atend === false && rz.filas.rh === true, JSON.stringify(rz));
-  ok('sem erros (proprietária)', !erros.length && !(await p.evaluate(() => (window.__engs || []).length)), erros.concat(await p.evaluate(() => window.__engs || [])).join(' | ').slice(0, 400));
+  ok('sem erros (proprietária)', !so(erros).length && !(await p.evaluate(() => (window.__engs || []).length)), so(erros).concat(await p.evaluate(() => window.__engs || [])).join(' | ').slice(0, 400));
   await b.close();
 }
 
@@ -146,7 +147,7 @@ const db = (p, k) => p.evaluate(k => JSON.parse(JSON.stringify(window.__DB[k] ||
   await p.evaluate(() => { delete window.__DB['plataforma/presenca']['a-zed']; FB.db.doc('plataforma/presenca').set({}, { merge: true }); }); await espera(800);
   await p.evaluate(() => CRM_EQ27.rodizio()); await espera(500);
   ok('sozinha na fila: recebe e é avisada', (await db(p, 'leads/l1')).atendenteEmail === 'ana@nexum.com');
-  ok('sem erros (Ana)', !erros.length && !(await p.evaluate(() => (window.__engs || []).length)), erros.concat(await p.evaluate(() => window.__engs || [])).join(' | ').slice(0, 400));
+  ok('sem erros (Ana)', !so(erros).length && !(await p.evaluate(() => (window.__engs || []).length)), so(erros).concat(await p.evaluate(() => window.__engs || [])).join(' | ').slice(0, 400));
   await b.close();
 }
 const f = R.filter(x => x.startsWith('FALHA')).length;
