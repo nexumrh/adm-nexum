@@ -74,7 +74,7 @@
     if (colab.length >= 3) s += 15; else if (colab.length) { s += 7; f.push('Poucos funcionários cadastrados'); } else f.push('Nenhum funcionário cadastrado');
     const esperado = Math.max(1, colab.length * 5 * 2), uso = Math.min(1, batidas / esperado); s += Math.round(uso * 25); if (colab.length && uso < .3) f.push(batidas ? 'Pouca batida de ponto na semana' : 'Nenhuma batida de ponto na semana');
     if (colab.length && portal / colab.length >= .5) s += 10; else if (colab.length) f.push('Portal liberado para poucos funcionários');
-    return { pts: Math.round(Math.min(100, s) / 100 * PESO.u), f, colab: colab.length, batidas, rh: rh.length };
+    return { pts: Math.round(Math.min(100, s) / 100 * PESO.u), f, colab: colab.length, batidas, rh: rh.length, ultRh };
   }
   function medirPag(t, pags) {
     const h = hojeISO(), f = []; let p = PESO.p;
@@ -113,7 +113,7 @@
           /* motivos na ordem do que mais pesou */
           const cat = [[PESO.p - p.pts, p.f], [PESO.u - u.pts, u.f], [PESO.c - c.pts, c.f]].sort((a, b) => b[0] - a[0]);
           cat.forEach(([, l]) => { if (l[0]) f.push(l[0]); }); cat.forEach(([, l]) => f.push(...l.slice(1))); /* primeiro o principal de cada parte, depois o resto */
-          emp[t.id] = { n: Math.max(0, Math.min(100, Math.round(n))), u: u.pts, p: p.pts, c: c.pts, f: f.slice(0, 6) };
+          emp[t.id] = { n: Math.max(0, Math.min(100, Math.round(n))), u: u.pts, p: p.pts, c: c.pts, f: f.slice(0, 6), ...(u.ultRh ? { ur: u.ultRh } : {}) }; /* ur: último acesso do RH (27/12, usado no grupo Sem uso da mensagem para grupo) */
         } catch (e) { self.__eng && __eng(e); }
       }
       const hoje = hojeISO(), hist = { ...SC.hist, [hoje]: Object.fromEntries(Object.entries(emp).map(([k, v]) => [k, v.n])) }; Object.keys(hist).sort().slice(0, -35).forEach(k => delete hist[k]);
