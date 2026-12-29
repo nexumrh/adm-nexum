@@ -111,7 +111,7 @@
       catch (e) { L.colOk = /permission/i.test(String(e.code || e.message || '')) ? false : null; }
       await Promise.all(itens.filter(i => i.fonte === 'portal' && i.colabId).map(async i => { i.nome = await nomeColab(i.tid, i.colabId); }));
       itens.sort((a, b) => String(a.prazo || '').localeCompare(String(b.prazo || '')));
-      L.itens = itens; L.em = Date.now();
+      L.itens = itens; L.nT = ts.length; L.em = ts.length ? Date.now() : 0; /* 29/12: lido antes das empresas chegarem (Meu dia na entrada) não vale como lido */
     } finally { L.lendo = false; pintar(); }
     return L.itens;
   }
@@ -223,7 +223,7 @@
     const sd = D.getElementById('side'); if (sd) sd.classList.remove('open');
     const tv = D.getElementById('t-view'); if (tv) tv.textContent = TIT;
     pintar();
-    if (dono() && !L.lendo && (!L.em || Date.now() - L.em > 3 * 60000)) carregar();
+    if (dono() && !L.lendo && (!L.em || Date.now() - L.em > 3 * 60000 || L.nT !== tenants().length)) carregar();
   }
   function filtrados() {
     const b = L.busca.trim().toLowerCase();
