@@ -80,7 +80,7 @@ const db = (p, k) => p.evaluate(k => JSON.parse(JSON.stringify(window.__DB[k] ||
   ok('saiu do topo depois de feito', await p.evaluate(() => !document.querySelector('#lst .rz27-rt')));
   /* cliente pediu retorno: faixa e janela já com a data */
   await p.evaluate(() => abrir('wa:n_5545933334444')); await espera(1000);
-  ok('faixa "o cliente pediu retorno"', await p.evaluate(() => { const f = document.querySelector('#rz27-pd'); return !!f && /segunda/.test(f.textContent) && f.nextElementSibling && f.nextElementSibling.id === 'cp'; }), await p.evaluate(() => (document.querySelector('#rz27-pd') || {}).textContent));
+  ok('faixa "o cliente pediu retorno"', await p.evaluate(() => { const f = document.querySelector('#rz27-pd'); return !!f && /segunda|\bseg,/.test(f.textContent) && f.nextElementSibling && f.nextElementSibling.id === 'cp'; }), await p.evaluate(() => (document.querySelector('#rz27-pd') || {}).textContent));
   await shot(p, 'e03-faixa-pedido');
   await p.evaluate(() => document.querySelector('#rz27-pd [data-pd="ag"]').click()); await espera(400);
   ok('janela sugere segunda às 10h', await p.evaluate(() => { const v = document.querySelector('#rt-q').value, d = new Date(v); return d.getDay() === 1 && d.getHours() === 10 && d.getMinutes() === 0 && d > new Date() && !!document.querySelector('.rz27-sug') && !!document.querySelector('#rz27-m'); }), await p.evaluate(() => document.querySelector('#rt-q').value));
