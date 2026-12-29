@@ -16,7 +16,7 @@ await p.evaluate(() => { const d = document.querySelector('#of-de'); d.value = 3
 ok('desconto passa de 50 só para dona (limite)', await p.evaluate(() => +document.querySelector('#of-de').value <= 50));
 await p.evaluate(() => { const d = document.querySelector('#of-de'); d.value = 10; d.dispatchEvent(new Event('input')); document.querySelector('#of-ok').click(); }); await espera(1800);
 ok('resultado da oferta', await p.evaluate(() => /Oferta enviada/.test(document.querySelector('#mr .md h3').textContent)), await p.evaluate(() => document.querySelector('#mr .of-rs') && document.querySelector('#mr .of-rs').textContent));
-ok('gravou a oferta na empresa', await p.evaluate(async t => { const s = await FB.db.collection(`tenants/${t}/ofertasNexum`).get(); return s.docs.length === 1 && s.docs[0].data().link.startsWith('https://vendas.nexumdp.com.br/proposta.html?t=') && s.docs[0].data().canais.pay === true; }, tid));
+ok('gravou a oferta na empresa', await p.evaluate(async t => { const s = await FB.db.collection(`tenants/${t}/ofertasNexum`).get(); return s.docs.length === 1 && s.docs[0].data().link.startsWith('https://rh.nexumdp.com.br/proposta.html?t=') && s.docs[0].data().canais.pay === true; }, tid));
 ok('criou a proposta online', await p.evaluate(async () => (await FB.db.collection('propostasWeb').get()).docs.length >= 2));
 await shot(p, '14-oferta-enviada');
 await p.evaluate(() => fechar());

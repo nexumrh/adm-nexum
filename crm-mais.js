@@ -199,7 +199,7 @@
 
   /* =================== 5a. PROPOSTA ONLINE COM AVISO DE ABERTURA =================== */
   const PROP = { ult: null, l: [], int: {}, visto: {}, primeira: true, erro: '' };
-  const SITE = 'https://vendas.nexumdp.com.br/proposta.html';
+  const SITE = 'https://rh.nexumdp.com.br/proposta.html';
   if (typeof gerarPdfProposta === 'function') { const _g = gerarPdfProposta; gerarPdfProposta = async function (p) { try { PROP.ult = { p: { ...p }, c: typeof calcProposta === 'function' ? calcProposta(p) : null, em: Date.now() }; } catch (e) { self.__eng && __eng(e); } return _g.apply(this, arguments); }; }
   async function criarLink(i) {
     const u = PROP.ult; if (!u || Date.now() - u.em > 120e3) return '';

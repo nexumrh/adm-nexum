@@ -30,7 +30,7 @@
   const dia = n => { const d = new Date(Date.now() + n * 864e5); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
   const dataBR = s => { try { return new Date(String(s).slice(0, 10) + 'T12:00:00').toLocaleDateString('pt-BR'); } catch (e) { return s; } };
   const pnome = s => String(s || '').trim().split(/\s+/)[0] || '';
-  const PAY = 'https://pay.nexumdp.com.br/', SITE = 'https://vendas.nexumdp.com.br/proposta.html';
+  const PAY = 'https://pay.nexumdp.com.br/', SITE = 'https://rh.nexumdp.com.br/proposta.html';
   const ORDEM = ['essencial', 'profissional', 'empresa'];
   const NOMES = { essencial: 'Ponto Essencial', profissional: 'Profissional', empresa: 'Empresarial' };
   const LIM = { essencial: 'até 10 funcionários', profissional: 'até 50 funcionários', empresa: 'funcionários ilimitados' };

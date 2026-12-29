@@ -4,7 +4,7 @@
    1. Mudar de plano com link: a equipe escolhe o plano novo (com o mesmo
       limite de desconto de sempre: equipe 20%, proprietária 50%, cliente
       no Plano Fidelidade sem desconto) e o link da proposta vai na conversa.
-      O cliente abre o link (vendas.nexumdp.com.br/proposta.html), confere
+      O cliente abre o link (rh.nexumdp.com.br/proposta.html), confere
       e assina com nome e CPF, sem abrir o NEXUM PAY. Ao assinar, o servidor
       nexumrh muda o plano e a mensalidade da empresa na hora (o NEXUM PAY
       cobra o valor novo na próxima fatura) e avisa na conversa.
@@ -22,7 +22,7 @@
   if (typeof desenharPerfil !== 'function' || typeof C === 'undefined' || window.__crmPlano27) return;
   window.__crmPlano27 = true;
   const W = window, D = document;
-  const SITE = 'https://vendas.nexumdp.com.br/proposta.html', CRIAR = 'https://rh.nexumdp.com.br/';
+  const SITE = 'https://rh.nexumdp.com.br/proposta.html', CRIAR = 'https://rh.nexumdp.com.br/';
   const NOMES = { essencial: 'Ponto Essencial', profissional: 'Profissional', empresa: 'Empresarial' };
   const LIMITE = { essencial: 'até 10 funcionários, só ponto', profissional: 'até 50 funcionários', empresa: 'funcionários ilimitados' };
   const ORDEM = { essencial: 1, profissional: 2, empresa: 3 };

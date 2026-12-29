@@ -5,7 +5,7 @@
    quantos meses) e os serviços extras. Sai:
    - o PDF da proposta com a marca da NEXUM, a tabela com o valor de cada mês
      e o link para aceitar;
-   - o link vendas.nexumdp.com.br/proposta.html?t=... (propostasWeb, tipo
+   - o link rh.nexumdp.com.br/proposta.html?t=... (propostasWeb, tipo
      'nova'), que mostra a proposta e tem o botão Aceitar (nome, CPF, cargo).
    Aceitar não cobra nada e não muda o plano de ninguém: só registra o aceite
    (pelo servidor nexumrh, rota /api/proposta/assinar, que precisa do item 1
@@ -36,7 +36,7 @@
     novo: '<path d="M12 5v14M5 12h14"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', lixo: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>'
   };
   const PL = { essencial: ['Ponto Essencial', 189, 10, 'até 10 funcionários, só ponto'], profissional: ['Profissional', 349, 50, 'até 50 funcionários'], empresa: ['Empresarial', 589, 1e9, 'funcionários ilimitados'] };
-  const FIEL_PADRAO = { essencial: 149, profissional: 299, empresa: 539 }, PRECO_RS = 289, SITE = 'https://vendas.nexumdp.com.br/proposta.html', SRV = 'https://nexumrh.wevellenerrera21.workers.dev';
+  const FIEL_PADRAO = { essencial: 149, profissional: 299, empresa: 539 }, PRECO_RS = 289, SITE = 'https://rh.nexumdp.com.br/proposta.html', SRV = 'https://nexumrh.wevellenerrera21.workers.dev';
   const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
   const mesCurto = m => { const [a, n] = String(m).split('-').map(Number); return `${MES[n - 1]}/${a}`; };
   const addMes = (m, k) => { const [a, n] = String(m).split('-').map(Number); return new Date(Date.UTC(a, n - 1 + k, 1)).toISOString().slice(0, 7); };
