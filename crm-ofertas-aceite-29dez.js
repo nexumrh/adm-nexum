@@ -119,14 +119,16 @@
     if (!t) return toast('Não achei a empresa desta proposta.', true);
     const atual = t.plano || '', novo = x.plano, tipo = atual && ORDEM[novo] > ORDEM[atual] ? 'upgrade' : 'venda', v = r2(x.mensal);
     const mensAtual = r2(t.mensalidade != null ? t.mensalidade : (x.mensalAtual || 0));
+    /* o mesmo upgrade pedido e aprovado pelo NEXUM PAY já mudou o plano e entra na fila Vendas para efetivar: não lança no NEX de novo */
+    const viaPay = atual === novo && t.planoAlterado && t.planoAlterado.via === 'nexum-pay';
     modal('Concluir oferta aceita', `<div class="oa29-m">
       <div class="oa29-top"><span class="oa29-ic">${SV(IC.feito)}</span><div><b>${E(t.nome || x.empresa || 'Empresa')}</b><span>Proposta ${E(x.numero || '')} · aceita por ${E(x.aceita.nome || 'cliente')} em ${E(fd(x.aceita.em))}</span></div></div>
       <div class="oa29-cmp"><div class="c"><small>Hoje</small><b>${E(NOMES[atual] || atual || 'Sem plano')}</b><span>${mensAtual ? R(mensAtual) + ' por mês' : ''}</span></div><div class="sx">${SV(IC.seta)}</div><div class="c on"><small>Com a proposta</small><b>${E(NOMES[novo] || novo)}</b><span>${R(v)} por mês · ${E(LIMITE[novo] || '')}</span></div></div>
-      ${atual === novo ? '<p class="oa29-av">A empresa já está neste plano. Concluir só ajusta a mensalidade e lança no NEX.</p>' : ''}
+      ${viaPay ? '<p class="oa29-av">A empresa já mudou para este plano pelo NEXUM PAY, e essa venda já está na fila Vendas para efetivar do SOLUTION. Concluir aqui só marca a oferta como concluída, sem lançar no NEX de novo.</p>' : atual === novo ? '<p class="oa29-av">A empresa já está neste plano. Concluir só ajusta a mensalidade e lança no NEX.</p>' : ''}
       <div class="oa29-pass"><small>Ao concluir</small>
-        <label class="oa29-p"><input type="checkbox" id="oa29-pl" checked><span>${SV(IC.cad)}</span><div><b>O plano muda no NEXUM RH</b><em>${E(t.nome || 'A empresa')} passa para o ${E(NOMES[novo] || novo)} por ${R(v)} por mês agora.</em></div></label>
+        <label class="oa29-p"><input type="checkbox" id="oa29-pl" ${viaPay ? '' : 'checked'}><span>${SV(IC.cad)}</span><div><b>O plano muda no NEXUM RH</b><em>${E(t.nome || 'A empresa')} passa para o ${E(NOMES[novo] || novo)} por ${R(v)} por mês agora.</em></div></label>
         <div class="oa29-p"><span>${SV(IC.pay)}</span><div><b>O NEXUM PAY cobra o valor novo</b><em>A partir da próxima fatura em aberto.</em></div></div>
-        ${ehDono() ? '' : `<label class="oa29-p"><input type="checkbox" id="oa29-nx" checked><span>${SV(IC.nex)}</span><div><b>Lançamento no seu NEX</b><em>${tipo === 'upgrade' ? 'Upgrade de plano' : 'Venda do produto'} no seu nome, aguardando a validação da proprietária.</em></div></label>`}
+        ${ehDono() ? '' : `<label class="oa29-p"><input type="checkbox" id="oa29-nx" ${viaPay ? '' : 'checked'}><span>${SV(IC.nex)}</span><div><b>Lançamento no seu NEX</b><em>${tipo === 'upgrade' ? 'Upgrade de plano' : 'Venda do produto'} no seu nome, aguardando a validação da proprietária.</em></div></label>`}
       </div><div class="err" id="oa29-e" role="alert"></div></div>`,
       { foot: `<button class="btn sec" data-close>Cancelar</button><button class="btn" id="oa29-ok">${SV(IC.ok)}Concluir</button>`, onMount: m => {
         const q = s => m.querySelector(s);
@@ -144,6 +146,7 @@
               if (r.id) { reg.nex = r.id; feito.push('lançado no seu NEX'); } else if (r.erro) avisos.push(r.erro);
             }
             if (!reg.aplicado && !reg.nex && avisos.length) throw new Error(avisos.join(' '));
+            if (viaPay) reg.viaPay = true;
             await FB.db.doc(`propostasWebInt/${x.id}`).set({ concluida: reg }, { merge: true });
             P.int[x.id] = { ...(P.int[x.id] || {}), concluida: reg };
             fechar(); toast(avisos.length ? `Concluída com aviso: ${avisos.join(' ')}` : `Pronto: ${feito.join(' e ') || 'oferta concluída'}.`, !!avisos.length);

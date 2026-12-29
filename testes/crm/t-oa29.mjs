@@ -26,6 +26,17 @@ ok(r.plano === 'profissional' && r.mens === 314.1 && r.via === 'oferta-aceita', 
 ok(r.nex === 1, 'upgrade lançado no NEX da Ana (meta dela)');
 ok(r.conc, 'proposta marcada como concluída (quem, quando, NEX)');
 ok(!r.cartao, 'cartão some depois de concluir');
+// upgrade que já veio pelo NEXUM PAY: não lança no NEX de novo
+await p.evaluate(async () => { await FB.db.doc('tenants/t1').update({ plano: 'empresa', planoAlterado: { via: 'nexum-pay', em: new Date().toISOString() } }); });
+const { b: b2, p: p2 } = await abrir({ user: { email: 'bruno@nexum.com', uid: 'bruno' }, w: W, h: 900, antes: antes + "; S0['tenants/t1'].plano = 'empresa'; S0['tenants/t1'].planoAlterado = { via: 'nexum-pay', em: '2026-12-29T18:00:00Z' };" });
+await espera(800); await p2.evaluate(() => crmIr('a:hoje')); await espera(1500);
+await p2.evaluate(() => document.querySelector('#oa29 [data-oa29a="ok"]').click()); await espera(1200);
+r = await p2.evaluate(() => ({ av: /pelo NEXUM PAY/.test(document.querySelector('#mr').innerText), nx: document.querySelector('#oa29-nx').checked, pl: document.querySelector('#oa29-pl').checked }));
+ok(r.av && !r.nx && !r.pl, 'upgrade já feito pelo PAY: avisa e não marca lançar no NEX ' + JSON.stringify(r));
+await p2.evaluate(() => document.querySelector('#oa29-ok').click()); await espera(1500);
+r = await p2.evaluate(async () => ({ nex: (await FB.db.collection('nexLancamentos').get()).docs.filter(d => d.data().email === 'bruno@nexum.com').length, conc: ((await FB.db.doc('propostasWebInt/ofbr29ofbr29ofbr29ofbr29ofbr29ofbr').get()).data().concluida || {}).viaPay }));
+ok(r.nex === 0 && r.conc === true, 'concluiu sem lançar no NEX ' + JSON.stringify(r));
+await b2.close();
 const fora = erros.filter(e => !/favicon|ERR_|net::/i.test(e));
 ok(!fora.length, 'sem erro na tela ' + fora.join(' | '));
 await b.close(); process.exit(falhas ? 1 : 0);
