@@ -8,9 +8,10 @@ let { b, p, erros } = await abrir({ user: U, w: W, h: 800, antes: `try{localStor
 let r = await p.evaluate(() => ({ risco: C.f.risco, salvo: JSON.parse(localStorage.getItem('crmnx:f')).risco }));
 ok(!r.risco && !r.salvo, 'abrir o CRM de novo não traz o filtro Clientes em risco ligado');
 const contar = () => p.evaluate(() => { const t = [...document.querySelectorAll('#lst .mt > div')].map(d => d.innerText.replace(/\s+/g, ' ')); return { ab: parseInt(t[0]) || 0, sr: parseInt(t[1]) || 0, lista: document.querySelectorAll('#lst [data-it]').length, esperando: itens().filter(i => crmSistemaDe(i) === 'rh' && i.etapa !== 'fim' && i.ultimaDe === 'cliente').length, abertosRh: itens().filter(i => crmSistemaDe(i) === 'rh' && i.etapa !== 'fim').length }; });
-// 2. liga Clientes em risco pelo menu e depois clica em NEXUM RH no menu
-await p.evaluate(() => document.querySelector('#nav #nv-risco').click()); await espera(300);
-ok(await p.evaluate(() => C.f.risco === true), 'o item Clientes em risco do menu liga o filtro');
+// 2. liga o filtro pela lista Clientes em risco do menu e depois clica em NEXUM RH no menu
+await p.evaluate(() => document.querySelector('#nav #nv-risco').click()); await espera(800);
+await p.evaluate(() => document.querySelector('#rk29-cv').click()); await espera(600);
+ok(await p.evaluate(() => C.f.risco === true && C.view === 'inbox'), 'Clientes em risco > Ver só as conversas destes clientes liga o filtro');
 await p.evaluate(() => document.querySelector('#nav [data-ss23n="rh"]').click()); await espera(400);
 r = await contar();
 ok(r.ab === r.abertosRh && r.ab > 0 && r.lista === r.abertosRh, `NEXUM RH no menu: ${r.ab} abertos na conta e ${r.lista} na lista (o sistema tem ${r.abertosRh})`);

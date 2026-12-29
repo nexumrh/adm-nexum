@@ -26,6 +26,8 @@ const TESTES = [
   ['t-camp', 'o mesmo no celular', { W: '390' }],
   ['t-pa29', 'sem Tempo de resposta e Placar; propostas abertas fora do Para aprovar'],
   ['t-pa29', 'o mesmo no celular', { W: '390' }],
+  ['t-risco', 'Clientes em risco abre a lista de empresas de qualquer tela'],
+  ['t-risco', 'o mesmo no celular', { W: '390' }],
   ['r-rev1', 'cada item do menu abre sem erro'],
   ['r-rev1', 'cada item do menu no celular', { W: '390' }],
   ['r-rev2', 'atender, responder, finalizar e reabrir em cada sistema'],

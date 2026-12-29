@@ -13,7 +13,7 @@ ok('Ver todos volta a fila e a aba de antes', await p.evaluate(() => C.f.fila ==
 await p.evaluate(() => { C.f.fila = 'todas'; C.f.etapa = 'abertos'; desenhar(); }); await espera(400);
 await p.evaluate(() => { const n = document.querySelector('#nav'); n.scrollTop = n.scrollHeight; n.dispatchEvent(new Event('scroll')); }); await espera(200);
 const s0 = await p.evaluate(() => document.querySelector('#nav').scrollTop);
-await p.evaluate(() => document.querySelector('#nv-risco').click()); await espera(700);
+await p.evaluate(() => document.querySelector('#nv-meus').click()); await espera(700);
 ok('menu fica parado ao clicar item que redesenha', Math.abs((await p.evaluate(() => document.querySelector('#nav').scrollTop)) - s0) < 3, s0 + ' -> ' + await p.evaluate(() => document.querySelector('#nav').scrollTop));
 await p.evaluate(() => document.querySelector('[data-vw="kanban"]').click()); await espera(700);
 ok('menu parado ao abrir o Kanban', Math.abs((await p.evaluate(() => document.querySelector('#nav').scrollTop)) - s0) < 40, s0 + ' -> ' + await p.evaluate(() => document.querySelector('#nav').scrollTop));
