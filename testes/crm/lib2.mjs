@@ -30,6 +30,8 @@ export async function abrir({ w = 1366, h = 768, url = 'crm.html', user, semRegr
   p.on('request', r => {
     const u = r.url();
     if (r.method() === 'OPTIONS') return r.respond({ status: 204, headers: H });
+    // o Chrome completo (o do GitHub Actions) pede o favicon.ico, que o site não tem: responde vazio para não virar erro 404 no console
+    if (/\/favicon\.ico(\?|$)/.test(u)) return r.respond({ status: 204, body: '' });
     if (u.includes('pay.nexumdp.com.br/api.json')) return J(r, { api: '' });
     if (u.startsWith('https://pay.test/api/dono/')) { const rota = u.split('/').pop(), d = JSON.parse(r.postData() || '{}'); PEDIDOS.push([rota, d]);
       if (rota === 'documentos' && global.__ANTIGO) return J(r, { erro: 'Rota não existe.' }, 404);
