@@ -24,6 +24,8 @@ const TESTES = [
   ['t-indeq', 'indicação da equipe pelo NEX: etiqueta e situação do lead na indicação'],
   ['t-camp', 'termômetro do cliente e mensagem para grupo'],
   ['t-camp', 'o mesmo no celular', { W: '390' }],
+  ['t-pa29', 'sem Tempo de resposta e Placar; propostas abertas fora do Para aprovar'],
+  ['t-pa29', 'o mesmo no celular', { W: '390' }],
   ['r-rev1', 'cada item do menu abre sem erro'],
   ['r-rev1', 'cada item do menu no celular', { W: '390' }],
   ['r-rev2', 'atender, responder, finalizar e reabrir em cada sistema'],
