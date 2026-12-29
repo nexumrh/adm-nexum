@@ -1,0 +1,31 @@
+// 29/12: oferta aceita pelo cliente (link ou NEXUM PAY) cai para quem mandou concluir; Concluir muda o plano e lança no NEX.
+import { abrir, espera } from './lib2.mjs';
+let falhas = 0; const ok = (c, m) => { console.log((c ? 'OK   ' : 'ERRO ') + m); if (!c) falhas++; };
+const W = +process.env.W || 1366, sfx = W < 600 ? '-cel' : '';
+const antes = `
+  { const ag = Date.now(), iso = m => new Date(ag - m * 60000).toISOString();
+    S0['propostasWeb/ofac29ofac29ofac29ofac29ofac29ofac'] = { tipo: 'nova', origem: 'oferta', ofertaTipo: 'upgrade', numero: 'PRP-20261229-OF01', empresa: 'Studio Lima', plano: 'profissional', planoAtual: 'essencial', mensalAtual: 189, mensal: 314.1, total: 314.1, meses: 1, criadoPor: 'Ana Souza', criadoEm: iso(300), aberturas: 2, aceita: { em: iso(20), nome: 'Carla Mendes', cpf: '***.982.247-**' } };
+    S0['propostasWebInt/ofac29ofac29ofac29ofac29ofac29ofac'] = { tipo: 'nova', origem: 'oferta', tid: 't1', conv: 'tenant:t1', criadoPor: 'Ana Souza', criadoPorEmail: 'ana@nexum.com', criadoEm: iso(300) };
+    S0['propostasWeb/ofbr29ofbr29ofbr29ofbr29ofbr29ofbr'] = { tipo: 'nova', origem: 'oferta', numero: 'PRP-20261229-OF02', empresa: 'Studio Lima', plano: 'empresa', planoAtual: 'essencial', mensal: 589, total: 589, meses: 1, criadoPor: 'Bruno Lima', criadoEm: iso(300), aberturas: 1, aceita: { em: iso(25), nome: 'Carla Mendes' } };
+    S0['propostasWebInt/ofbr29ofbr29ofbr29ofbr29ofbr29ofbr'] = { tipo: 'nova', origem: 'oferta', tid: 't1', conv: 'tenant:t1', criadoPor: 'Bruno Lima', criadoPorEmail: 'bruno@nexum.com', criadoEm: iso(300) };
+    S0['nexProdutos/up1'] = { nome: 'Upgrade NEXUM RH', sistema: 'nexumrh', tipo: 'upgrade', valor: 50, ativo: true };
+  }`;
+const { b, p, erros } = await abrir({ user: { email: 'ana@nexum.com', uid: 'ana' }, w: W, h: 900, antes });
+await espera(800);
+await p.evaluate(() => crmIr('a:hoje')); await espera(1500);
+let r = await p.evaluate(() => [...document.querySelectorAll('#oa29 [data-oa29]')].map(d => d.innerText));
+ok(r.length === 1 && /Studio Lima/.test(r[0]) && /Profissional/.test(r[0]), 'Hoje mostra só a oferta aceita que a Ana mandou: ' + r.join(' | '));
+await p.screenshot({ path: `m2/oa29-hoje${sfx}.png` });
+await p.evaluate(() => document.querySelector('#oa29 [data-oa29a="ok"]').click()); await espera(1200);
+ok(await p.evaluate(() => /Concluir oferta aceita/.test((document.querySelector('#mr .md h3') || {}).textContent || '')), 'janela Concluir abre');
+await p.screenshot({ path: `m2/oa29-concluir${sfx}.png` });
+await p.evaluate(() => document.querySelector('#oa29-ok').click()); await espera(2000);
+r = await p.evaluate(async () => { const t = (await FB.db.doc('tenants/t1').get()).data(), n = (await FB.db.collection('nexLancamentos').get()).docs.map(d => d.data()), i = (await FB.db.doc('propostasWebInt/ofac29ofac29ofac29ofac29ofac29ofac').get()).data();
+  return { plano: t.plano, mens: t.mensalidade, via: t.planoAlterado && t.planoAlterado.via, nex: n.filter(x => x.email === 'ana@nexum.com' && x.tipo === 'upgrade').length, conc: !!(i.concluida && i.concluida.aplicado && i.concluida.nex), cartao: !!document.querySelector('#oa29') }; });
+ok(r.plano === 'profissional' && r.mens === 314.1 && r.via === 'oferta-aceita', 'plano e mensalidade mudaram na empresa: ' + JSON.stringify(r));
+ok(r.nex === 1, 'upgrade lançado no NEX da Ana (meta dela)');
+ok(r.conc, 'proposta marcada como concluída (quem, quando, NEX)');
+ok(!r.cartao, 'cartão some depois de concluir');
+const fora = erros.filter(e => !/favicon|ERR_|net::/i.test(e));
+ok(!fora.length, 'sem erro na tela ' + fora.join(' | '));
+await b.close(); process.exit(falhas ? 1 : 0);

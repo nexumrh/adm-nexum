@@ -121,8 +121,8 @@
         };
         const textoPadrao = () => { const d = dados(), ola = `Olá${contato ? ', ' + contato : ''}!`;
           if (tipo === 'fidelidade') return `${ola} Preparamos para a ${t.nome} o Plano Fidelidade do NEXUM RH: o ${NOMES[d.plano]} sai de ${real(d.cheio)} por ${real(d.mensal)} por mês, por ${d.meses} meses de permanência.\n\nPara escolher e assinar, é só entrar no NEXUM PAY com a sua matrícula. O desconto já vale nas próximas faturas e o contrato chega em PDF por e-mail.\n\nA oferta vale até ${dataBR(d.validade)}. ${CFG.assinatura || ''}`.trim();
-          if (tipo === 'upgrade') return `${ola} A ${t.nome} está crescendo no NEXUM RH. O plano ${NOMES[d.plano]} (${LIM[d.plano]}) sai por ${real(d.mensal)} por mês${d.desconto ? ` (com ${d.desconto}% de desconto)` : ''} e libera mais recursos para a sua equipe.\n\nVeja a proposta e contrate pelo link abaixo. A oferta vale até ${dataBR(d.validade)}. ${CFG.assinatura || ''}`.trim();
-          return `${ola} Segue a proposta da NEXUM para a ${t.nome}: plano ${NOMES[d.plano]} (${LIM[d.plano]}) por ${real(d.mensal)} por mês${d.meses > 1 ? `, ${d.meses} meses, total de ${real(d.total)}` : ''}${d.desconto ? `, com ${d.desconto}% de desconto` : ''}.\n\nVeja e contrate pelo link abaixo. A proposta vale até ${dataBR(d.validade)}. ${CFG.assinatura || ''}`.trim(); };
+          if (tipo === 'upgrade') return `${ola} A ${t.nome} está crescendo no NEXUM RH. O plano ${NOMES[d.plano]} (${LIM[d.plano]}) sai por ${real(d.mensal)} por mês${d.desconto ? ` (com ${d.desconto}% de desconto)` : ''} e libera mais recursos para a sua equipe.\n\nVeja a proposta e aceite pelo link abaixo. A oferta vale até ${dataBR(d.validade)}. ${CFG.assinatura || ''}`.trim();
+          return `${ola} Segue a proposta da NEXUM para a ${t.nome}: plano ${NOMES[d.plano]} (${LIM[d.plano]}) por ${real(d.mensal)} por mês${d.meses > 1 ? `, ${d.meses} meses, total de ${real(d.total)}` : ''}${d.desconto ? `, com ${d.desconto}% de desconto` : ''}.\n\nVeja e aceite pelo link abaixo. A proposta vale até ${dataBR(d.validade)}. ${CFG.assinatura || ''}`.trim(); };
         let editou = false;
         const atualizar = () => { const d = dados(), r = v('of-res'); if (r) r.innerHTML = `<div><span>Mensalidade</span><b>${real(d.mensal)}</b></div>${d.meses > 1 ? `<div><span>Total em ${d.meses} meses</span><b>${real(d.total)}</b></div>` : ''}${d.desconto ? `<div><span>Desconto</span><b>${d.desconto}%</b></div>` : ''}<div><span>Hoje paga</span><b>${real(+t.mensalidade > 0 ? +t.mensalidade : PRECO(atual) + (t.recrutamento && typeof PRECO_RS !== 'undefined' ? PRECO_RS : 0))}</b></div>`; if (!editou) v('of-tx').value = textoPadrao(); };
         v('of-tx').oninput = () => { editou = true; };
@@ -146,8 +146,16 @@
   async function criarPropostaWeb(t, d, titulo) {
     const tok = [...crypto.getRandomValues(new Uint8Array(18))].map(b => b.toString(16).padStart(2, '0')).join('');
     const hoje = new Date().toISOString().slice(0, 10).replace(/-/g, ''), numero = `PRP-${hoje}-${tok.slice(0, 4).toUpperCase()}`;
-    await FB.db.doc(`propostasWeb/${tok}`).set({ numero, empresa: String(t.nome || '').slice(0, 120), contato: String(t.responsavel || '').slice(0, 120), plano: d.plano, rs: !!t.recrutamento, meses: d.meses, desconto: d.desconto, mensal: d.mensal, total: d.total, validade: d.validade, obs: titulo.slice(0, 600), criadoPor: C.nome, criadoEm: agoraISO(), aberturas: 0 });
-    await FB.db.doc(`propostasWebInt/${tok}`).set({ conv: 'tenant:' + t.id, criadoPor: C.nome, criadoPorEmail: C.user.email, criadoEm: agoraISO() }).catch(eng);
+    /* 29/12: a proposta da oferta é do tipo 'nova' (a página tem o botão Aceitar e o servidor só registra o aceite, sem mudar
+       o plano). Quem mandou conclui no CRM (crm-ofertas-aceite-29dez.js): o plano muda e a venda entra no NEX dessa pessoa. */
+    const meses = Math.max(1, +d.meses || 1), mes0 = new Date(), cada = [];
+    for (let k = 0; k < Math.min(meses, 24); k++) { const m = new Date(mes0.getFullYear(), mes0.getMonth() + k, 1); cada.push({ m: `${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, '0')}`, v: d.mensal, x: 0, t: d.mensal }); }
+    const atual = t.plano || '', mensAtual = +t.mensalidade > 0 ? +t.mensalidade : PRECO(atual);
+    const itens = [{ n: `NEXUM RH · Plano ${NOMES[d.plano] || d.plano}`, d: `${LIM[d.plano] || ''}${d.desconto ? `, com ${d.desconto}% de desconto (de ${real(d.cheio)} por ${real(d.mensal)})` : ''}`.slice(0, 200), tipo: 'mensal', v: d.mensal }];
+    await FB.db.doc(`propostasWeb/${tok}`).set({ tipo: 'nova', origem: 'oferta', ofertaTipo: titulo.indexOf('Upgrade') === 0 ? 'upgrade' : 'proposta', numero, empresa: String(t.nome || '').slice(0, 120), contato: String(t.responsavel || '').slice(0, 120),
+      plano: d.plano, planoAtual: atual, mensalAtual: r2(mensAtual), rs: !!t.recrutamento, fidelidade: false, meses, desconto: d.desconto, descMeses: 0, mensal: d.mensal, mensalDepois: d.mensal, mensalCheio: d.cheio || d.mensal, unicos: 0, total: d.total,
+      economia: r2(Math.max(0, ((d.cheio || d.mensal) - d.mensal) * meses)), itens, cada, validade: d.validade, obs: '', criadoPor: C.nome, criadoEm: agoraISO(), aberturas: 0 });
+    await FB.db.doc(`propostasWebInt/${tok}`).set({ tipo: 'nova', origem: 'oferta', tid: t.id, conv: 'tenant:' + t.id, criadoPor: C.nome, criadoPorEmail: String(C.user.email || '').toLowerCase(), criadoEm: agoraISO() }).catch(eng);
     return { link: `${SITE}?t=${tok}`, numero };
   }
 
@@ -157,7 +165,7 @@
     let link = '', numero = '';
     if (tipo === 'fidelidade') link = `${PAY}?fidelidade=1&sistema=NEXUM_RH&plano=${encodeURIComponent(d.plano)}`;
     else { try { const p = await criarPropostaWeb(t, d, titulo); link = p.link; numero = p.numero; } catch (e) { throw new Error('Não consegui criar a proposta online: ' + (e.code || e.message)); } }
-    const corpo = `${texto}\n\n${tipo === 'fidelidade' ? 'Escolher e assinar' : 'Ver a proposta e contratar'}: ${link}`;
+    const corpo = `${texto}\n\n${tipo === 'fidelidade' ? 'Escolher e assinar' : 'Ver e aceitar a proposta'}: ${link}`;
     if (ch.cPay || ch.cRh) {
       try { await FB.db.collection(`tenants/${t.id}/ofertasNexum`).add({ tipo, titulo: titulo.slice(0, 140), texto: texto.slice(0, 1500), link, numero, plano: d.plano, mensal: d.mensal, cheio: d.cheio, meses: d.meses, desconto: d.desconto, total: d.total, validade: d.validade, status: 'enviada', canais: { pay: !!ch.cPay, rh: !!ch.cRh, email: ch.cEm ? ch.para : '' }, por: C.nome, porEmail: C.user.email, criadoEm: agoraISO() });
         if (ch.cPay) R.push(['ok', 'NEXUM PAY', 'Aparece quando a empresa entrar com a matrícula.']);
